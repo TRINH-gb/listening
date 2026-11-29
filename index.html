@@ -2848,7 +2848,7 @@
       const isMonotalk = format === "monotalk";
       const soloSpeaker = getSoloSpeakerInfo();
       const formatRule = isMonotalk
-        ? `solo Monotalk (single-speaker mini-talk) delivered by ONE speaker ("${soloSpeaker.name}" as "host" with "gender": "${soloSpeaker.gender}"). Do NOT include a second host or co-host banter.`
+        ? `solo Monotalk (genuine single-speaker mini-talk/speech) delivered by ONE speaker ("${soloSpeaker.name}" as "host" with "gender": "${soloSpeaker.gender}"). STRICTLY ONE VOICE ONLY: NEVER greet a co-host ("Hi Maya!", "Hi Liam!"), NEVER thank another host, and NEVER write conversational Q&A back-and-forth.`
         : `two-host English Podcast conversation between a female host ("Maya" as "host" with "gender": "female") and a male guest ("Liam" as "guest" with "gender": "male")`;
 
       const isEasyLevel = (level === "A1" || level === "A2");
@@ -2867,7 +2867,10 @@ ${levelGuide}
 
 STRICT QUALITY & FORMAT RULES:
 1. "title": Short, punchy 3–6 word episode title (NO hashtags, NO generic "Podcast #123").
-2. "sentences": Array of ${isMonotalk ? "8–12 cohesive spoken talk segments by " + soloSpeaker.name : "10–14 natural spoken dialogue turns between Maya (female host) and Liam (male guest)"}. COHERENCE RULE: Keep EVERY single turn strictly unified around ONE natural storyline — NEVER jump abruptly to unrelated facts (e.g., never insert public transit/city pollution into a family chores talk). Every target vocabulary item MUST appear naturally in this storyline. Each item has: { "speaker": ${isMonotalk ? '"host"' : '"host" | "guest"'}, "name": "${isMonotalk ? soloSpeaker.name : '...'}", "gender": ${isMonotalk ? `"${soloSpeaker.gender}"` : '"female" | "male"'}, "en": "...", "vi": "..." }.
+2. "sentences": Array of ${isMonotalk ? "8–12 cohesive solo talk sentences by " + soloSpeaker.name : "10–14 natural spoken dialogue turns between Maya (female host) and Liam (male guest)"}.
+   - AUTHENTICITY & SEGMENTATION RULE: If all target words naturally belong together in one realistic topic, keep them in 1 unified story ("part": 1). However, if the words cover 2–3 unrelated themes where forcing one story would feel fake, split them cleanly into 2 or 3 short natural listening extracts ("part": 1, 2, or 3, each with a concise "partTitle" like "Extract 1: Home Life", "Extract 2: Eco Habits")!
+   - MONOTALK RULE (if single speaker): Write genuine solo speech — NEVER write dialogue greetings like "Hi Liam!" or "Thanks Maya!".
+   - Each item has: { "part": 1, "partTitle": "...", "speaker": ${isMonotalk ? '"host"' : '"host" | "guest"'}, "name": "${isMonotalk ? soloSpeaker.name : '...'}", "gender": ${isMonotalk ? `"${soloSpeaker.gender}"` : '"female" | "male"'}, "en": "...", "vi": "..." }.
 3. "task1": Array of at least 6–8 fill-in-the-blank listening items taken DIRECTLY from "sentences", ordered STRICTLY chronologically by "sentenceIndex" ascending. IMPORTANT: Pick a natural variety of key Nouns, Verbs, Adjectives, and Adverbs across the sentences. CRITICAL: Each blank ("_____") MUST replace the ENTIRE spoken word (including plural -s or -ed/-ing endings — NEVER write "_____s" or "_____ed"), and "answer" MUST match the exact single word spoken in that slot. Include "answer", "posHint" ("Noun", "Verb", "Adjective", or "Adverb"), "maskedSentence", "fullSentence", "sentenceVi", "sentenceIndex".
 4. "task2": Array of 6–8 True/False comprehension statements (half true, half false) ordered chronologically by "sentenceIndex" ascending that PARAPHRASE the audio ideas (NEVER copy-paste sentences verbatim with "According to the podcast", and NEVER use awkward templates). Make false items plausible misunderstandings. Include "statement", "isTrue", "evidence" (exact sentence from "sentences"), "evidenceVi", "sentenceIndex".
 5. "vocabEntries": Array covering strictly the user's Target vocabulary items ONLY (${JSON.stringify(words)}) with "term", "pos", "ipa" (accurate IPA), "vi" (concise Vietnamese gloss), and "def" (clear, accurate English definition matching Oxford Learner's style — NEVER put the target word itself inside "def").
@@ -2875,7 +2878,7 @@ STRICT QUALITY & FORMAT RULES:
 Return strictly valid JSON:
 {
   "title": "...",
-  "sentences": [{ "speaker": "host", "name": "${isMonotalk ? soloSpeaker.name : "Maya"}", "gender": "${isMonotalk ? soloSpeaker.gender : "female"}", "en": "...", "vi": "..." }],
+  "sentences": [{ "part": 1, "partTitle": "...", "speaker": "host", "name": "${isMonotalk ? soloSpeaker.name : "Maya"}", "gender": "${isMonotalk ? soloSpeaker.gender : "female"}", "en": "...", "vi": "..." }],
   "task1": [{ "answer": "...", "posHint": "...", "maskedSentence": "...", "fullSentence": "...", "sentenceVi": "...", "sentenceIndex": 0 }],
   "task2": [{ "statement": "...", "isTrue": true, "evidence": "...", "evidenceVi": "...", "sentenceIndex": 0 }],
   "vocabEntries": [{ "term": "...", "pos": "...", "ipa": "...", "vi": "...", "def": "..." }]
@@ -2913,19 +2916,25 @@ Return strictly valid JSON:
 
           const turns = parsed.sentences
             .map((s, idx) => {
+              const partNum = Number.isFinite(Number(s.part)) && Number(s.part) >= 1 ? Number(s.part) : 1;
+              const partTitle = String(s.partTitle || "").trim();
               if (isMonotalk) {
                 return {
+                  part: partNum,
+                  partTitle,
                   speaker: "host",
                   name: soloSpeaker.name,
                   gender: soloSpeaker.gender,
-                  en: String(s.en || "").trim(),
-                  vi: String(s.vi || "").trim()
+                  en: adaptTextToMonotalk(String(s.en || "").trim(), false),
+                  vi: adaptTextToMonotalk(String(s.vi || "").trim(), true)
                 };
               }
               const speaker = s.speaker === "guest" ? "guest" : (s.speaker === "host" ? "host" : (idx % 2 === 1 ? "guest" : "host"));
               const name = speaker === "guest" ? "Liam" : "Maya";
               const gender = speaker === "guest" ? "male" : "female";
               return {
+                part: partNum,
+                partTitle,
                 speaker,
                 name,
                 gender,
@@ -2934,6 +2943,7 @@ Return strictly valid JSON:
               };
             })
             .filter(t => t.en);
+          const partCount = new Set(turns.map(t => t.part || 1)).size;
 
           const sentences = turns.map(t => t.en);
           const translationVi = turns.map(t => `${t.name}: ${t.vi}`).filter(Boolean).join("\n\n");
@@ -2989,7 +2999,8 @@ Return strictly valid JSON:
             title: String(parsed.title || (isMonotalk ? `AI Solo Monotalk (${level})` : `AI Podcast Studio (${level})`)),
             level,
             formatMode: isMonotalk ? "monotalk" : "podcast",
-            format: isMonotalk ? "AI Solo Monotalk" : "AI Two-Host Podcast",
+            format: `${isMonotalk ? "AI Solo Monotalk" : "AI Two-Host Podcast"}${partCount > 1 ? ` • ${partCount} Parts` : ""}`,
+            partCount,
             passageEn,
             translationVi,
             turns,
@@ -3011,6 +3022,26 @@ Return strictly valid JSON:
     const UNIT_PODCAST_BLUEPRINTS = {
       "10-0": {
         title: "Sharing the Load at Home",
+        soloEasyTurns: [
+          ["host", "Hi everyone! Today I want to talk about how families share household chores at home.", "Chào mọi người! Hôm nay mình muốn chia sẻ về cách gia đình cùng làm việc nhà."],
+          ["host", "When I was young, my dad was the breadwinner and my mom worked hard indoors every day.", "Hồi nhỏ, bố mình là trụ cột kinh tế và mẹ mình làm việc vất vả trong nhà mỗi ngày."],
+          ["host", "Back then, many mothers were full-time homemakers who cooked meals and cleaned the house.", "Ngày trước, nhiều người mẹ là nội trợ toàn thời gian, nấu ăn và dọn dẹp nhà cửa."],
+          ["host", "Nowadays, both my sister and her husband have jobs, so they share the responsibility equally.", "Ngày nay, cả chị gái và anh rể mình đều đi làm, nên họ chia sẻ trách nhiệm rất công bằng."],
+          ["host", "Splitting the daily work keeps life fair. My sister always buys the groceries on Friday.", "Chia việc hằng ngày giúp mọi thứ công bằng. Chị mình luôn mua thực phẩm vào thứ Sáu."],
+          ["host", "On Saturday mornings, her teenage son helps with the laundry while breakfast is ready.", "Vào sáng thứ Bảy, con trai lớn của anh chị phụ giặt giũ ngay sau bữa sáng."],
+          ["host", "Their daughter also remembers to put out the rubbish before dinner every evening.", "Con gái nhỏ của anh chị cũng nhớ mang rác ra đổ trước bữa tối mỗi ngày."],
+          ["host", "These simple daily habits strengthen family bonds and make life much happier for everyone.", "Những thói quen giản dị ấy gắn kết tình cảm gia đình và giúp cả nhà vui vẻ hơn."]
+        ],
+        soloTurns: [
+          ["host", "Welcome to today's short talk on how modern families divide household chores without turning weekends into stress.", "Chào mừng đến bài nói ngắn hôm nay về cách gia đình hiện đại phân chia việc nhà mà không biến cuối tuần thành áp lực."],
+          ["host", "Growing up, my father was the sole breadwinner, so everyone simply expected my mother to handle everything indoors.", "Ngày nhỏ, bố tôi là trụ cột kinh tế duy nhất nên mọi người mặc định mẹ tôi tự lo hết mọi việc trong nhà."],
+          ["host", "For generations, a full-time homemaker carried out endless invisible work from morning till night.", "Suốt nhiều thế hệ, người nội trợ toàn thời gian đảm nhận vô số công việc thầm lặng từ sáng đến tối."],
+          ["host", "Today, both my sister and her husband work full-time, so sharing responsibility fairly keeps nobody from burning out.", "Ngày nay, chị gái và anh rể tôi đều đi làm toàn thời gian nên chia sẻ trách nhiệm công bằng giúp không ai kiệt sức."],
+          ["host", "They keep a clear weekly routine: my sister picks up the groceries while her husband prepares dinner.", "Họ giữ lịch sinh hoạt rõ ràng hằng tuần: chị tôi mua thực phẩm còn anh rể chuẩn bị bữa tối."],
+          ["host", "Meanwhile, their teenage son handles the laundry every Saturday morning before heading out with friends.", "Trong khi đó, cậu con trai lo phần giặt giũ mỗi sáng thứ Bảy trước khi đi chơi với bạn."],
+          ["host", "Their younger daughter takes care of getting the rubbish out on collection evenings.", "Cô em gái thì phụ trách mang rác ra đổ vào những buổi tối xe rác đến."],
+          ["host", "Honestly, small shared routines like these strengthen family bonds because everyone contributes as one team.", "Thật lòng mà nói, những thói quen nhỏ như vậy gắn kết tình cảm gia đình vì ai cũng đóng góp như một tập thể."]
+        ],
         easyTurns: [
           ["host", "Hi everyone, I'm Maya. Today Liam and I are talking about how families share household chores at home.", "Chào mọi người, mình là Maya. Hôm nay mình và Liam sẽ nói về cách gia đình chia sẻ việc nhà."],
           ["guest", "Hi Maya! When I was young, my dad was the breadwinner and my mom worked hard at home every day.", "Chào Maya! Hồi nhỏ bố mình là trụ cột kinh tế, còn mẹ mình làm việc nhà rất chăm chỉ mỗi ngày."],
@@ -3056,6 +3087,16 @@ Return strictly valid JSON:
       },
       "10-1": {
         title: "Small Habits, Smaller Footprint",
+        soloEasyTurns: [
+          ["host", "Hello everyone! Today let's talk about a simple question: how can small daily habits lower our carbon footprint?", "Xin chào mọi người! Hôm nay hãy cùng nói về câu hỏi đơn giản: thói quen nhỏ hằng ngày giảm dấu chân carbon như thế nào?"],
+          ["host", "Small choices really help when we follow sustainable habits every single week.", "Những lựa chọn nhỏ thực sự hiệu quả khi ta duy trì thói quen bền vững mỗi tuần."],
+          ["host", "For example, carrying your own water bottle to school is very eco-friendly.", "Ví dụ, mang theo bình nước cá nhân đi học rất thân thiện với môi trường."],
+          ["host", "I also ride my bike on sunny mornings to cut my daily travel emission.", "Mình cũng đạp xe vào những buổi sáng nắng đẹp để giảm khí thải đi lại mỗi ngày."],
+          ["host", "You never need lots of money to adopt a green lifestyle at home.", "Bạn chẳng cần tốn nhiều tiền mới có thể bắt đầu lối sống xanh ngay tại nhà."],
+          ["host", "Turning off unused lights and keeping clean glass jars to reuse are both easy steps.", "Tắt đèn khi không dùng và giữ lại lọ thủy tinh để tái sử dụng đều là những bước rất dễ."],
+          ["host", "At the same time, cities support clean living by building solar and wind farms for renewable energy.", "Đồng thời, các thành phố cũng hỗ trợ bằng cách phát triển điện mặt trời và điện gió cho năng lượng tái tạo."],
+          ["host", "Protecting green forests and stopping deforestation keep our air fresh and healthy for future generations.", "Bảo vệ rừng xanh và ngăn chặn nạn phá rừng giúp bầu không khí luôn trong lành cho thế hệ mai sau."]
+        ],
         easyTurns: [
           ["host", "Hi everyone, I'm Maya. Today we are asking a simple question: can small habits reduce our carbon footprint?", "Chào mọi người, mình là Maya. Hôm nay chúng ta hỏi một câu đơn giản: thói quen nhỏ có thể giảm dấu chân carbon không?"],
           ["guest", "Yes, they really help when we choose sustainable habits every week.", "Có chứ, chúng thực sự giúp ích khi chúng ta chọn thói quen bền vững mỗi tuần."],
@@ -3101,6 +3142,15 @@ Return strictly valid JSON:
       },
       "10-2": {
         title: "Behind the Music Stage",
+        soloEasyTurns: [
+          ["host", "Hi everyone! Today I want to share my short story about singing on a national TV talent show.", "Chào mọi người! Hôm nay mình muốn chia sẻ câu chuyện ngắn về lần đi hát ở một chương trình tìm kiếm tài năng trên TV."],
+          ["host", "Backstage, dozens of young players quietly tuned every musical instrument before stepping into the lights.", "Ở hậu trường, hàng chục bạn trẻ lặng lẽ lên dây từng nhạc cụ trước khi bước ra ánh đèn."],
+          ["host", "Before that night, I had only played at friendly school concerts for classmates and teachers.", "Trước đêm hôm đó, mình mới chỉ từng biểu diễn ở các buổi hòa nhạc thân thiện tại trường."],
+          ["host", "On television, every judge watched closely and wrote quick notes whenever anyone missed a note.", "Trên truyền hình, mỗi giám khảo đều quan sát rất kỹ và ghi chép ngay khi có người hát lệch nốt."],
+          ["host", "Still, getting to perform on a real studio stage felt exciting and unforgettable.", "Dù vậy, cảm giác được biểu diễn trên sân khấu trường quay thật sự rất hào hứng và khó quên."],
+          ["host", "Once the music started, the warm audience clapped along and helped my stage nerves fade away.", "Ngay khi nhạc cất lên, khán giả vỗ tay theo nhịp khiến sự hồi hộp của mình tan biến."],
+          ["host", "After the show ended, one talented singer released her first single and it quickly went platinum!", "Sau khi chương trình khép lại, một ca sĩ tài năng đã phát hành đĩa đơn đầu tay và nhanh chóng đạt đĩa bạch kim!"]
+        ],
         easyTurns: [
           ["host", "Hi everyone! Liam, did you once sing on a TV talent show?", "Chào mọi người! Liam, ngày trước bạn từng hát trên một chương trình tìm kiếm tài năng trên TV à?"],
           ["guest", "Yes, I did! Backstage, many young players checked each musical instrument before going on stage.", "Đúng rồi! Ở hậu trường, nhiều bạn trẻ kiểm tra từng nhạc cụ trước khi bước ra sân khấu."],
@@ -3167,13 +3217,74 @@ Return strictly valid JSON:
       return null;
     }
 
-    function buildNaturalUnitDialogueFromMetadata(unitObj, level) {
+    function buildNaturalUnitDialogueFromMetadata(unitObj, level, format = "podcast") {
       const words = unitObj.words || [];
       const cleanTopic = unitObj.unit.replace(/^Unit \d+:\s*/i, "");
       const infoList = words.map(w => getVocabLexicalInfo(w));
       const isEasy = (level === "A1" || level === "A2");
+      const isMonotalk = (format === "monotalk");
+      const soloSpeaker = getSoloSpeakerInfo();
       const turns = [];
       const wordLocations = [];
+
+      if (isMonotalk) {
+        turns.push({
+          speaker: "host",
+          name: soloSpeaker.name,
+          gender: soloSpeaker.gender,
+          en: isEasy
+            ? `Hi everyone! Today I want to talk about "${cleanTopic}" through simple examples from daily life.`
+            : `Hello everyone. In today's talk, I'd like to explore "${cleanTopic}" and share how it shapes real life.`,
+          vi: `Xin chào mọi người! Hôm nay mình muốn chia sẻ về "${cleanTopic}" qua những ví dụ thực tế gần gũi.`
+        });
+
+        const soloLeadIns = isEasy
+          ? [
+              w => `First, let's look at ${w.term} in everyday routines.`,
+              w => `Another important point is ${w.term}.`,
+              w => `Next, think about how ${w.term} helps people around us.`
+            ]
+          : [
+              w => `Let's start with a closer look at ${w.term} in daily life.`,
+              w => `That also connects directly to ${w.term}, which many people notice right away.`,
+              w => `Moving to the next point, consider how ${w.term} shows up in practical situations.`
+            ];
+
+        infoList.forEach((info, idx) => {
+          if (idx % 2 === 0 && idx > 0) {
+            turns.push({
+              speaker: "host",
+              name: soloSpeaker.name,
+              gender: soloSpeaker.gender,
+              en: soloLeadIns[(idx / 2) % soloLeadIns.length | 0](info),
+              vi: `Tiếp theo, hãy cùng nhìn vào ý nghĩa thực tế của "${info.vi || info.term}" trong cuộc sống.`
+            });
+          }
+          const dictWordCount = info.en ? info.en.trim().split(/\s+/).length : 99;
+          const sentEn = isEasy
+            ? `In daily life, ${info.term} helps people work better and feel happier together.`
+            : (info.en || `More and more people are paying closer attention to ${info.term} today.`);
+          const sentVi = isEasy
+            ? `Trong cuộc sống hằng ngày, ${info.vi || info.term} giúp mọi người làm việc tốt hơn và vui hơn.`
+            : (info.viSent || `Ngày càng nhiều người quan tâm hơn tới ${info.vi || info.term}.`);
+          const chosenEn = (isEasy && dictWordCount > 14) ? sentEn : (info.en || sentEn);
+          const chosenVi = (isEasy && dictWordCount > 14) ? sentVi : (info.viSent || sentVi);
+          const sentenceIndex = turns.length;
+          turns.push({ speaker: "host", name: soloSpeaker.name, gender: soloSpeaker.gender, en: chosenEn, vi: chosenVi });
+          wordLocations.push({ info, sentenceIndex, sentence: chosenEn, sentenceVi: chosenVi });
+        });
+
+        turns.push({
+          speaker: "host",
+          name: soloSpeaker.name,
+          gender: soloSpeaker.gender,
+          en: isEasy
+            ? `Thank you for listening! Try using one or two of these words in your own day this week.`
+            : `Thank you for listening today. Try noticing one of these practical ideas in your own week!`,
+          vi: `Cảm ơn các bạn đã lắng nghe—hãy thử vận dụng những từ này vào cuộc sống tuần này nhé!`
+        });
+        return { title: cleanTopic, turns, wordLocations };
+      }
 
       turns.push({
         speaker: "host",
@@ -3220,7 +3331,6 @@ Return strictly valid JSON:
         const sentVi = isEasy
           ? `Trong cuộc sống hằng ngày, ${info.vi || info.term} giúp mọi người làm việc tốt hơn và vui hơn cùng nhau.`
           : (info.viSent || `Mọi người đang quan tâm nhiều hơn tới ${info.vi || info.term} trong đời sống hằng ngày.`);
-        // Prefer rich contextual dictionary sentence for B1+ and keep crisp clear sentences for A1/A2 if dictionary sentence is long (>16 words)
         const dictWordCount = info.en ? info.en.trim().split(/\s+/).length : 99;
         const chosenEn = (isEasy && dictWordCount > 14) ? sentEn : (info.en || sentEn);
         const chosenVi = (isEasy && dictWordCount > 14) ? sentVi : (info.viSent || sentVi);
@@ -3358,25 +3468,28 @@ Return strictly valid JSON:
       };
     }
 
-    function adaptTextToMonotalk(text, isVi = false, soloName = "Maya") {
+    function adaptTextToMonotalk(text, isVi = false) {
       let s = String(text || "").trim();
       if (!s) return "";
       if (isVi) {
         s = s
-          .replace(/^(Đúng vậy|Chính xác|Chuẩn rồi|Thật vậy|Chuẩn luôn|Rất vui được tham gia|Cảm ơn|Đúng rồi)[,!.]?\s*(Maya|Liam)?[,!.]?\s*/iu, "")
+          .replace(/^(Chào\s+(Maya|Liam)[!.,]?\s*)/iu, "")
+          .replace(/^(Cảm ơn\s+(Maya|Liam)[!.,]?\s*)/iu, "")
+          .replace(/^(Đúng vậy|Chính xác|Chuẩn rồi|Thật vậy|Chuẩn luôn|Rất vui được tham gia|Đúng rồi)[,!.]?\s*(Maya|Liam)?[,!.]?\s*/iu, "")
           .replace(/^(Maya|Liam)[,:]\s*/iu, "")
           .replace(/\b(mình|tôi) và (Liam|Maya) sẽ\b/giu, "$1 sẽ")
           .replace(/\b(mình|tôi) và (Liam|Maya)\b/giu, "$1")
           .replace(/,\s*(Maya|Liam)([.!?])/giu, "$2")
-          .replace(/\b(Maya|Liam)\b/gu, soloName);
+          .replace(/\b(Maya|Liam)\b[!.,]?\s*/giu, "");
       } else {
         s = s
-          .replace(/^(Right|Exactly|True|Totally|Yeah|Sure|Indeed|Definitely|Good point|Fair point|Great question|Glad to be here)[,!.]?\s*(Maya|Liam)?[,!.]?\s*/i, "")
+          .replace(/^(Hi|Hey|Hello|Thanks|Thank you|Right|Yes|Yeah|Sure|Indeed|Definitely|Exactly|True|Totally|Well|Good point|Fair point|Great question|Glad to be here)[,!.]?\s*(Maya|Liam)[!.,]?\s*/i, "")
+          .replace(/^(Right|Exactly|True|Totally|Yeah|Sure|Indeed|Definitely|Good point|Fair point|Great question|Glad to be here)[,!.]?\s*/i, "")
           .replace(/^(Maya|Liam)[,:]\s*/i, "")
-          .replace(/\bToday\s+(Liam|Maya)\s+and\s+I\s+are\b/gi, "Today I'm")
+          .replace(/\bToday\s+(Liam|Maya)\s+and\s+I\s+are\b/gi, "Today I want to talk")
           .replace(/\b(Liam|Maya)\s+and\s+I\b/gi, "I")
           .replace(/,\s*(Maya|Liam)([.!?])/gi, "$2")
-          .replace(/\b(Maya|Liam)\b/g, soloName);
+          .replace(/\b(Maya|Liam)\b[!.,]?\s*/g, "");
       }
       s = s.replace(/\s{2,}/g, " ").trim();
       if (s.length) s = s.charAt(0).toUpperCase() + s.slice(1);
@@ -3414,209 +3527,369 @@ Return strictly valid JSON:
       };
     }
 
-    function generateUniquePodcastLesson(words, level, format = appState.format || "podcast") {
-      const cleanedWords = [...words];
-      const isMonotalk = format === "monotalk";
-      const soloSpeaker = getSoloSpeakerInfo();
-      const unitMatch = getUnitBlueprintMatch(cleanedWords);
-
-      let title = "";
-      let turns = [];
-      let wordLocations = [];
-      let task2Raw = null;
-
-      if (unitMatch) {
-        const blueprint = UNIT_PODCAST_BLUEPRINTS[unitMatch.key];
-        if (blueprint) {
-          title = blueprint.title;
-          const useEasyBlueprint = (level === "A1" || level === "A2") && Array.isArray(blueprint.easyTurns);
-          const chosenTurns = useEasyBlueprint ? blueprint.easyTurns : blueprint.turns;
-          const chosenTf = (useEasyBlueprint && Array.isArray(blueprint.easyTf)) ? blueprint.easyTf : blueprint.tf;
-
-          turns = chosenTurns.map(([sp, en, vi]) => ({
-            speaker: sp,
-            name: sp === "guest" ? "Liam" : "Maya",
-            en,
-            vi
-          }));
-
-          // Map strictly user-selected words (no unrequested padding)
-          const allTargetSet = new Map();
-          cleanedWords.forEach(w => allTargetSet.set(w.toLowerCase(), w));
-
-          const extraWords = [];
-          allTargetSet.forEach((origWord, lower) => {
-            const normWord = origWord.replace(/-/g, "[-\\s]");
-            const foundIdx = turns.findIndex(t => new RegExp(`\\b${normWord}\\b`, "i").test(t.en));
-            if (foundIdx >= 0) {
-              wordLocations.push({
-                info: getVocabLexicalInfo(origWord),
-                sentenceIndex: foundIdx,
-                sentence: turns[foundIdx].en,
-                sentenceVi: turns[foundIdx].vi
+    function clusterWordsIntoNaturalSegments(cleanedWords) {
+      const unitIndexMap = new Map();
+      Object.keys(SGK_DATA).forEach(grade => {
+        SGK_DATA[grade].forEach((uObj, uIdx) => {
+          const key = `${grade}-${uIdx}`;
+          uObj.words.forEach(w => {
+            if (!unitIndexMap.has(w.toLowerCase())) {
+              unitIndexMap.set(w.toLowerCase(), {
+                key,
+                topicTitle: uObj.unit.replace(/^Unit \d+:\s*/i, ""),
+                unitObj: uObj
               });
-            } else {
-              extraWords.push(origWord);
             }
           });
+        });
+      });
 
-          // Weave any extra words seamlessly into the unit's own theme before the outro
-          if (extraWords.length) {
-            const outro = turns.pop();
-            extraWords.forEach((ew, eIdx) => {
-              const info = getVocabLexicalInfo(ew);
-              const bridged = buildThemeBridgedTurn(info, unitMatch.unitObj.unit, level);
-              const sp = eIdx % 2 === 0 ? "guest" : "host";
-              const idx = turns.length;
-              turns.push({ speaker: sp, name: sp === "guest" ? "Liam" : "Maya", en: bridged.en, vi: bridged.vi });
-              wordLocations.push({ info, sentenceIndex: idx, sentence: bridged.en, sentenceVi: bridged.vi });
-            });
-            if (outro) turns.push(outro);
+      const buckets = new Map();
+      const customWords = [];
+      cleanedWords.forEach(w => {
+        const match = unitIndexMap.get(w.toLowerCase());
+        if (match) {
+          if (!buckets.has(match.key)) {
+            buckets.set(match.key, { key: match.key, topicTitle: match.topicTitle, unitObj: match.unitObj, words: [] });
           }
+          buckets.get(match.key).words.push(w);
+        } else {
+          customWords.push(w);
+        }
+      });
 
-          task2Raw = chosenTf.map(([statement, isTrue, sentIdx], idx) => {
-            const safeIdx = Math.min(sentIdx, turns.length - 1);
+      const unitClusters = Array.from(buckets.values()).sort((a, b) => b.words.length - a.words.length);
+
+      // Single unit dominates (or <=1 extra word that fits naturally as a bridged sentence)
+      if (unitClusters.length === 1 && customWords.length <= 1) {
+        return [{
+          key: unitClusters[0].key,
+          topicTitle: unitClusters[0].topicTitle,
+          unitObj: unitClusters[0].unitObj,
+          words: cleanedWords
+        }];
+      }
+
+      // Multiple distinct unit themes (e.g. Family Life + Environment + AI) -> split cleanly into 2 or 3 natural short extracts
+      const segments = [];
+      unitClusters.forEach(c => {
+        if (segments.length < 3) {
+          segments.push({ key: c.key, topicTitle: c.topicTitle, unitObj: c.unitObj, words: [...c.words] });
+        } else {
+          segments[segments.length - 1].words.push(...c.words);
+        }
+      });
+
+      if (customWords.length) {
+        if (!segments.length) {
+          // Pure custom words: if >4 diverse custom words, split into 2 natural mini-extracts; otherwise 1 focused clip
+          if (customWords.length >= 5) {
+            const mid = Math.ceil(customWords.length / 2);
+            segments.push({ key: "custom-1", topicTitle: customWords.slice(0, 2).join(" & "), unitObj: null, words: customWords.slice(0, mid) });
+            segments.push({ key: "custom-2", topicTitle: customWords.slice(mid, mid + 2).join(" & "), unitObj: null, words: customWords.slice(mid) });
+          } else {
+            segments.push({ key: "custom-1", topicTitle: customWords.slice(0, 2).join(" & "), unitObj: null, words: customWords });
+          }
+        } else if (customWords.length >= 2 && segments.length < 3) {
+          segments.push({ key: "custom-extra", topicTitle: customWords.slice(0, 2).join(" & "), unitObj: null, words: customWords });
+        } else {
+          segments[segments.length - 1].words.push(...customWords);
+        }
+      }
+
+      return segments.slice(0, 3);
+    }
+
+    function buildSingleCohesiveSegment(segmentWords, segmentUnitObj, level, format, soloSpeaker, partNum, totalParts, partTitle) {
+      const isMonotalk = (format === "monotalk");
+      const isEasy = (level === "A1" || level === "A2");
+      const segTurns = [];
+      const segLocations = [];
+      let segTf = null;
+
+      let matchedKey = null;
+      if (segmentUnitObj) {
+        Object.keys(SGK_DATA).forEach(g => {
+          SGK_DATA[g].forEach((u, ui) => {
+            if (u.unit === segmentUnitObj.unit) matchedKey = `${g}-${ui}`;
+          });
+        });
+      }
+      const blueprint = (matchedKey && totalParts === 1) ? UNIT_PODCAST_BLUEPRINTS[matchedKey] : null;
+
+      if (blueprint) {
+        const useSoloBlueprint = isMonotalk && (isEasy ? Array.isArray(blueprint.soloEasyTurns) : Array.isArray(blueprint.soloTurns));
+        const chosenTurns = useSoloBlueprint
+          ? (isEasy ? blueprint.soloEasyTurns : blueprint.soloTurns)
+          : ((isEasy && Array.isArray(blueprint.easyTurns)) ? blueprint.easyTurns : blueprint.turns);
+        const chosenTf = (!isMonotalk && isEasy && Array.isArray(blueprint.easyTf))
+          ? blueprint.easyTf
+          : (!isMonotalk ? blueprint.tf : null);
+
+        chosenTurns.forEach(([sp, en, vi]) => {
+          segTurns.push({
+            part: partNum,
+            partTitle,
+            speaker: isMonotalk ? "host" : sp,
+            name: isMonotalk ? soloSpeaker.name : (sp === "guest" ? "Liam" : "Maya"),
+            gender: isMonotalk ? soloSpeaker.gender : (sp === "guest" ? "male" : "female"),
+            en: isMonotalk && !useSoloBlueprint ? adaptTextToMonotalk(en, false) : en,
+            vi: isMonotalk && !useSoloBlueprint ? adaptTextToMonotalk(vi, true) : vi
+          });
+        });
+
+        const extraWords = [];
+        segmentWords.forEach(origWord => {
+          const normWord = origWord.replace(/-/g, "[-\\s]");
+          const foundIdx = segTurns.findIndex(t => new RegExp(`\\b${normWord}\\b`, "i").test(t.en));
+          if (foundIdx >= 0) {
+            segLocations.push({
+              info: getVocabLexicalInfo(origWord),
+              sentenceIndex: foundIdx,
+              sentence: segTurns[foundIdx].en,
+              sentenceVi: segTurns[foundIdx].vi
+            });
+          } else {
+            extraWords.push(origWord);
+          }
+        });
+
+        if (extraWords.length) {
+          const outro = segTurns.pop();
+          extraWords.forEach((ew, eIdx) => {
+            const info = getVocabLexicalInfo(ew);
+            const bridged = buildThemeBridgedTurn(info, segmentUnitObj.unit, level);
+            const sp = isMonotalk ? "host" : (eIdx % 2 === 0 ? "guest" : "host");
+            const idx = segTurns.length;
+            segTurns.push({
+              part: partNum,
+              partTitle,
+              speaker: sp,
+              name: isMonotalk ? soloSpeaker.name : (sp === "guest" ? "Liam" : "Maya"),
+              gender: isMonotalk ? soloSpeaker.gender : (sp === "guest" ? "male" : "female"),
+              en: bridged.en,
+              vi: bridged.vi
+            });
+            segLocations.push({ info, sentenceIndex: idx, sentence: bridged.en, sentenceVi: bridged.vi });
+          });
+          if (outro) segTurns.push(outro);
+        }
+
+        if (chosenTf) {
+          segTf = chosenTf.map(([statement, isTrue, sentIdx], idx) => {
+            const safeIdx = Math.min(sentIdx, segTurns.length - 1);
             return {
               id: idx + 1,
               statement,
               isTrue,
-              evidence: turns[safeIdx]?.en || turns[0].en,
-              evidenceVi: turns[safeIdx]?.vi || "",
+              evidence: segTurns[safeIdx]?.en || segTurns[0].en,
+              evidenceVi: segTurns[safeIdx]?.vi || "",
               sentenceIndex: safeIdx
             };
           });
-        } else {
-          // Use unit-cohesive dialogue builder strictly for the selected words
-          const unitOrderWords = [];
-          const seen = new Set();
-          cleanedWords.forEach(w => {
-            if (!seen.has(w.toLowerCase())) { seen.add(w.toLowerCase()); unitOrderWords.push(w); }
-          });
-          const builtUnit = buildNaturalUnitDialogueFromMetadata({ unit: unitMatch.unitObj.unit, words: unitOrderWords }, level);
-          title = builtUnit.title;
-          turns = builtUnit.turns;
-          wordLocations = builtUnit.wordLocations;
         }
-      } else {
-        // Custom Selected Words Only: cohesive conversation strictly around the user's selected words
-        const isEasy = (level === "A1" || level === "A2");
-        const topicLabel = cleanedWords.slice(0, 2).join(" & ");
-        title = cleanedWords.length === 1
-          ? `Spotlight: ${cleanedWords[0].replace(/\b\w/g, c => c.toUpperCase())}`
-          : (isEasy ? `Everyday Talk: ${topicLabel}` : `Real Talk: ${topicLabel}`);
-
-        turns.push({
-          speaker: "host",
-          name: "Maya",
-          en: isEasy
-            ? `Hi everyone, I'm Maya! Today Liam and I are talking about ${topicLabel} in simple daily life.`
-            : `Hey everyone, welcome back to ListenCraft Radio! Today Liam and I are exploring ${topicLabel} through real everyday stories.`,
-          vi: `Chào mọi người, mình là Maya! Hôm nay mình và Liam sẽ trò chuyện về ${topicLabel} trong đời sống hằng ngày.`
-        });
-        turns.push({
-          speaker: "guest",
-          name: "Liam",
-          en: isEasy
-            ? `Hi Maya! Let's share clear, easy examples about ${topicLabel} so everyone can practice.`
-            : `Glad to be here, Maya! Listeners love practical stories rather than dry textbook definitions, so let's jump right in.`,
-          vi: `Chào Maya! Hãy chia sẻ những ví dụ rõ ràng và thực tế về ${topicLabel} để mọi người dễ luyện tập nhé.`
-        });
-
-        cleanedWords.forEach((rawWord, idx) => {
-          const info = getVocabLexicalInfo(rawWord);
-          const built = buildSmartCustomTurnsForWord(info, idx, level);
-          if (built.lead && !isEasy) {
-            turns.push({ speaker: "host", name: "Maya", en: built.lead.en, vi: built.lead.vi });
-          }
-          const sp = idx % 2 === 0 ? "guest" : "host";
-          const useSimpleFallback = isEasy && (!info.en || info.en.trim().split(/\s+/).length > 14);
-          const mainEn = useSimpleFallback
-            ? `In everyday life, small habits related to ${info.term} help people stay happy and active.`
-            : built.main.en;
-          const mainVi = useSimpleFallback
-            ? `Trong cuộc sống hằng ngày, những thói quen nhỏ liên quan đến ${info.vi || info.term} giúp mọi người vui vẻ và năng động hơn.`
-            : built.main.vi;
-          const sIdx = turns.length;
-          turns.push({ speaker: sp, name: sp === "guest" ? "Liam" : "Maya", en: mainEn, vi: mainVi });
-          wordLocations.push({ info, sentenceIndex: sIdx, sentence: mainEn, sentenceVi: mainVi });
-        });
-
-        // If user selected only 1-3 words, add cohesive topic-focused follow-up turns (without inventing unrelated target vocab)
-        const followUps = isEasy
-          ? [
-              ["host", `That makes a lot of sense! Can students easily practice ${cleanedWords[0]} at school too?`, `Rất hợp lý! Học sinh cũng có thể dễ dàng áp dụng ${cleanedWords[0]} ở trường đúng không?`],
-              ["guest", `Yes, definitely! Even tiny steps with friends every week bring real positive results.`, `Chắc chắn rồi! Ngay cả những bước nhỏ cùng bạn bè mỗi tuần cũng mang lại kết quả tích cực.`],
-              ["host", `My younger brother started doing that last month, and now he feels proud every day.`, `Em trai mình bắt đầu làm vậy từ tháng trước, và giờ ngày nào em ấy cũng thấy rất tự hào.`],
-              ["guest", `And when families talk openly about small goals, everyone learns faster together.`, `Và khi cả gia đình cởi mở chia sẻ mục tiêu nhỏ, mọi người học cùng nhau nhanh hơn.`]
-            ]
-          : [
-              ["host", `What I love about discussing ${cleanedWords[0]} is how quickly small personal habits inspire friends nearby.`, `Điều mình thích khi bàn về ${cleanedWords[0]} là những thói quen cá nhân nhỏ có thể truyền cảm hứng rất nhanh cho bạn bè xung quanh.`],
-              ["guest", `Exactly! People often wait for huge changes, yet steady weekly routines actually deliver lasting results.`, `Chính xác! Mọi người hay chờ đợi thay đổi lớn lao, nhưng thói quen đều đặn hằng tuần mới mang lại kết quả bền vững.`],
-              ["host", `Especially at school or university, teamwork turns individual effort into a supportive community habit.`, `Đặc biệt ở trường học hoặc đại học, làm việc nhóm biến nỗ lực cá nhân thành thói quen tích cực của cộng đồng.`],
-              ["guest", `True—and noticing those moments in daily conversation helps learners remember useful English naturally.`, `Đúng vậy—và để ý những khoảnh khắc đó trong giao tiếp hằng ngày giúp người học nhớ tiếng Anh tự nhiên.`]
-            ];
-
-        let fIdx = 0;
-        while (turns.length < 7 && fIdx < followUps.length) {
-          const [fSp, fEn, fVi] = followUps[fIdx++];
-          turns.push({ speaker: fSp, name: fSp === "guest" ? "Liam" : "Maya", en: fEn, vi: fVi });
-        }
-
-        turns.push({
-          speaker: "host",
-          name: "Maya",
-          en: isEasy
-            ? `Thanks for listening today! Try using ${cleanedWords[0]} in one short sentence this week.`
-            : `Thanks for tuning in today! Try using ${topicLabel} naturally in a real conversation this week.`,
-          vi: `Cảm ơn bạn đã lắng nghe hôm nay! Hãy thử dùng ${topicLabel} trong một câu nói tự nhiên tuần này nhé.`
-        });
+        return { title: blueprint.title, turns: segTurns, wordLocations: segLocations, tf: segTf };
       }
 
+      if (segmentUnitObj && totalParts === 1) {
+        const builtUnit = buildNaturalUnitDialogueFromMetadata({ unit: segmentUnitObj.unit, words: segmentWords }, level, format);
+        return {
+          title: builtUnit.title,
+          turns: builtUnit.turns.map(t => ({ ...t, part: partNum, partTitle })),
+          wordLocations: builtUnit.wordLocations,
+          tf: null
+        };
+      }
+
+      // Multi-part short extract OR custom focused single clip
+      const cleanTopic = segmentUnitObj ? segmentUnitObj.unit.replace(/^Unit \d+:\s*/i, "") : segmentWords.slice(0, 2).join(" & ");
+      const partPrefix = totalParts > 1 ? `Extract ${partNum}: ` : "";
+
       if (isMonotalk) {
-        turns = turns.map((t, idx) => {
-          let en = adaptTextToMonotalk(t.en, false, soloSpeaker.name);
-          let vi = adaptTextToMonotalk(t.vi, true, soloSpeaker.name);
-          if (!unitMatch && idx === 0) {
-            en = `Hey everyone, welcome back to ListenCraft Solo! Today I'm connecting a fresh set of everyday expressions to real stories.`;
-            vi = `Chào mọi người trở lại với ListenCraft Solo! Hôm nay mình sẽ kết nối loạt cụm từ thực tế qua các câu chuyện đời thường.`;
-          } else if (!unitMatch && idx === 1) {
-            en = `Let's jump right in with practical examples instead of dry textbook definitions.`;
-            vi = `Hãy bắt đầu ngay với những ví dụ thực tế thay vì định nghĩa sách giáo khoa khô khan nhé.`;
-          }
-          return {
+        segTurns.push({
+          part: partNum,
+          partTitle,
+          speaker: "host",
+          name: soloSpeaker.name,
+          gender: soloSpeaker.gender,
+          en: totalParts > 1
+            ? `${partPrefix}Today I want to share a quick thought about ${cleanTopic}.`
+            : (isEasy ? `Hi everyone! Today I want to share some simple thoughts about ${cleanTopic}.` : `Hello everyone. Today I want to explore ${cleanTopic} through practical everyday examples.`),
+          vi: `${totalParts > 1 ? `Đoạn ${partNum}: ` : ""}Hôm nay mình muốn chia sẻ nhanh về chủ đề ${cleanTopic}.`
+        });
+
+        segmentWords.forEach((rawWord, idx) => {
+          const info = getVocabLexicalInfo(rawWord);
+          const dictWordCount = info.en ? info.en.trim().split(/\s+/).length : 99;
+          const useSimple = isEasy && dictWordCount > 14;
+          const en = useSimple
+            ? `In daily life, ${info.term} helps people stay organized and feel happier every day.`
+            : (info.en || buildThemeBridgedTurn(info, cleanTopic, level).en);
+          const vi = useSimple
+            ? `Trong cuộc sống hằng ngày, ${info.vi || info.term} giúp mọi người sống gọn gàng và vui vẻ hơn mỗi ngày.`
+            : (info.viSent || buildThemeBridgedTurn(info, cleanTopic, level).vi);
+          const sIdx = segTurns.length;
+          segTurns.push({ part: partNum, partTitle, speaker: "host", name: soloSpeaker.name, gender: soloSpeaker.gender, en, vi });
+          segLocations.push({ info, sentenceIndex: sIdx, sentence: en, sentenceVi: vi });
+        });
+
+        const firstInfo = getVocabLexicalInfo(segmentWords[0]);
+        const firstPos = String(firstInfo.pos || "").toLowerCase();
+        const naturalRef = firstPos.includes("adj")
+          ? `making ${firstInfo.term} choices`
+          : (firstPos.includes("verb") ? `learning to ${firstInfo.term}` : `practicing ${firstInfo.term}`);
+        const soloFollowUps = isEasy
+          ? [
+              [`For example, students can start ${naturalRef} with small habits at school.`, `Ví dụ, học sinh có thể bắt đầu ${firstInfo.vi || firstInfo.term} qua những thói quen nhỏ ở trường.`],
+              [`My younger brother tried this last week, and he noticed a positive change right away.`, `Em trai mình đã thử điều này tuần trước và nhận thấy thay đổi tích cực ngay lập tức.`],
+              [`Small regular steps really make everyday life smoother and happier.`, `Những bước nhỏ đều đặn thực sự giúp cuộc sống hằng ngày nhẹ nhàng hơn.`]
+            ]
+          : [
+              [`Focusing on ${naturalRef} in daily routines often creates noticeable progress over time.`, `Tập trung vào ${firstInfo.vi || firstInfo.term} trong sinh hoạt hằng ngày thường tạo ra tiến bộ rõ rệt.`],
+              [`When families or classmates share these habits together, staying consistent feels much easier.`, `Khi gia đình hoặc bạn cùng lớp cùng duy trì thói quen này, sự kiên trì trở nên dễ dàng hơn nhiều.`]
+            ];
+        const minLen = totalParts > 1 ? 4 : 7;
+        let fIdx = 0;
+        while (segTurns.length < minLen && fIdx < soloFollowUps.length) {
+          const [fEn, fVi] = soloFollowUps[fIdx++];
+          segTurns.push({ part: partNum, partTitle, speaker: "host", name: soloSpeaker.name, gender: soloSpeaker.gender, en: fEn, vi: fVi });
+        }
+
+        if (totalParts === 1) {
+          segTurns.push({
+            part: partNum,
+            partTitle,
             speaker: "host",
             name: soloSpeaker.name,
             gender: soloSpeaker.gender,
-            en,
-            vi
-          };
-        });
-        wordLocations.forEach(w => {
-          const matchedTurn = turns[w.sentenceIndex];
-          w.sentence = matchedTurn ? matchedTurn.en : adaptTextToMonotalk(w.sentence, false, soloSpeaker.name);
-          w.sentenceVi = matchedTurn ? matchedTurn.vi : adaptTextToMonotalk(w.sentenceVi, true, soloSpeaker.name);
-        });
-        if (task2Raw) {
-          task2Raw.forEach(item => {
-            const matchedTurn = turns[item.sentenceIndex];
-            item.statement = adaptTextToMonotalk(item.statement, false, soloSpeaker.name)
-              .replace(/\b(Both hosts|The speakers|Both speakers)\b/gi, soloSpeaker.name);
-            item.evidence = matchedTurn ? matchedTurn.en : adaptTextToMonotalk(item.evidence, false, soloSpeaker.name);
-            item.evidenceVi = matchedTurn ? matchedTurn.vi : adaptTextToMonotalk(item.evidenceVi, true, soloSpeaker.name);
+            en: isEasy ? `Thanks for listening! Try using ${segmentWords[0]} in one short sentence this week.` : `Thank you for listening! Notice how ${cleanTopic} connects to your own week.`,
+            vi: `Cảm ơn bạn đã lắng nghe! Hãy thử áp dụng ${cleanTopic} vào tuần này nhé.`
           });
         }
-      } else {
-        // Two-Host Podcast: strictly Female host (Maya) + Male guest (Liam)
-        turns = turns.map((t, idx) => {
-          const isGuest = t.speaker ? (t.speaker === "guest") : (idx % 2 === 1);
-          return {
-            ...t,
-            speaker: isGuest ? "guest" : "host",
-            name: isGuest ? "Liam" : "Maya",
-            gender: isGuest ? "male" : "female"
-          };
+        return { title: cleanTopic, turns: segTurns, wordLocations: segLocations, tf: null };
+      }
+
+      // Podcast 2-host extract
+      segTurns.push({
+        part: partNum,
+        partTitle,
+        speaker: "host",
+        name: "Maya",
+        gender: "female",
+        en: totalParts > 1
+          ? `In this next clip, Liam and I are looking closely at ${cleanTopic}.`
+          : (isEasy ? `Hi everyone, I'm Maya! Today Liam and I are talking about ${cleanTopic} in daily life.` : `Hey everyone, welcome back to ListenCraft Radio! Today Liam and I are exploring ${cleanTopic} through real stories.`),
+        vi: `Trong đoạn này, mình và Liam sẽ cùng tìm hiểu về ${cleanTopic}.`
+      });
+      if (totalParts === 1) {
+        segTurns.push({
+          part: partNum,
+          partTitle,
+          speaker: "guest",
+          name: "Liam",
+          gender: "male",
+          en: isEasy ? `Hi Maya! Let's share clear, easy examples about ${cleanTopic}.` : `Glad to be here, Maya! Listeners love practical examples, so let's dive right in.`,
+          vi: `Chào Maya! Hãy chia sẻ những ví dụ rõ ràng và thực tế về ${cleanTopic} nhé.`
         });
       }
+
+      segmentWords.forEach((rawWord, idx) => {
+        const info = getVocabLexicalInfo(rawWord);
+        const built = buildSmartCustomTurnsForWord(info, idx, level);
+        const sp = idx % 2 === 0 ? "guest" : "host";
+        const dictWordCount = info.en ? info.en.trim().split(/\s+/).length : 99;
+        const mainEn = (isEasy && dictWordCount > 14)
+          ? `In everyday life, small habits related to ${info.term} help people stay happy and active.`
+          : built.main.en;
+        const mainVi = (isEasy && dictWordCount > 14)
+          ? `Trong cuộc sống hằng ngày, thói quen liên quan đến ${info.vi || info.term} giúp mọi người vui vẻ và năng động hơn.`
+          : built.main.vi;
+        const sIdx = segTurns.length;
+        segTurns.push({
+          part: partNum,
+          partTitle,
+          speaker: sp,
+          name: sp === "guest" ? "Liam" : "Maya",
+          gender: sp === "guest" ? "male" : "female",
+          en: mainEn,
+          vi: mainVi
+        });
+        segLocations.push({ info, sentenceIndex: sIdx, sentence: mainEn, sentenceVi: mainVi });
+      });
+
+      const firstPodInfo = getVocabLexicalInfo(segmentWords[0]);
+      const firstPodPos = String(firstPodInfo.pos || "").toLowerCase();
+      const podNaturalRef = firstPodPos.includes("adj")
+        ? `making ${firstPodInfo.term} choices`
+        : (firstPodPos.includes("verb") ? `learning to ${firstPodInfo.term}` : `practicing ${firstPodInfo.term}`);
+      const podFollowUps = isEasy
+        ? [
+            ["host", `Can students also focus on ${podNaturalRef} at school?`, `Học sinh cũng có thể chú ý tới ${firstPodInfo.vi || firstPodInfo.term} ở trường đúng không?`],
+            ["guest", `Yes! Even tiny steps with friends every week bring real positive results.`, `Đúng vậy! Ngay cả những bước nhỏ cùng bạn bè mỗi tuần cũng mang lại kết quả tích cực.`],
+            ["host", `My younger brother started doing that last month, and now he feels proud every day.`, `Em trai mình bắt đầu làm vậy tháng trước và ngày nào cũng thấy tự hào.`]
+          ]
+        : [
+            ["host", `What stands out about ${podNaturalRef} is how small habits quickly inspire friends nearby.`, `Điều nổi bật ở ${firstPodInfo.vi || firstPodInfo.term} là thói quen nhỏ dễ truyền cảm hứng cho bạn bè.`],
+            ["guest", `Exactly! Steady weekly routines actually deliver lasting results in daily life.`, `Chính xác! Thói quen đều đặn hằng tuần mới mang lại kết quả bền vững.`]
+          ];
+      const minPodLen = totalParts > 1 ? 4 : 7;
+      let pIdx = 0;
+      while (segTurns.length < minPodLen && pIdx < podFollowUps.length) {
+        const [fSp, fEn, fVi] = podFollowUps[pIdx++];
+        segTurns.push({
+          part: partNum,
+          partTitle,
+          speaker: fSp,
+          name: fSp === "guest" ? "Liam" : "Maya",
+          gender: fSp === "guest" ? "male" : "female",
+          en: fEn,
+          vi: fVi
+        });
+      }
+
+      if (totalParts === 1) {
+        segTurns.push({
+          part: partNum,
+          partTitle,
+          speaker: "host",
+          name: "Maya",
+          gender: "female",
+          en: isEasy ? `Thanks for listening today! Try using ${segmentWords[0]} in a short sentence this week.` : `Thanks for tuning in today! Try using ${cleanTopic} naturally this week.`,
+          vi: `Cảm ơn bạn đã lắng nghe hôm nay!`
+        });
+      }
+
+      return { title: cleanTopic, turns: segTurns, wordLocations: segLocations, tf: null };
+    }
+
+    function generateUniquePodcastLesson(words, level, format = appState.format || "podcast") {
+      const cleanedWords = [...words];
+      const isMonotalk = format === "monotalk";
+      const soloSpeaker = getSoloSpeakerInfo();
+      const segments = clusterWordsIntoNaturalSegments(cleanedWords);
+      const totalParts = segments.length;
+
+      let title = "";
+      const turns = [];
+      const wordLocations = [];
+      let task2Raw = null;
+
+      segments.forEach((seg, segIdx) => {
+        const partNum = segIdx + 1;
+        const partTitle = totalParts > 1 ? `Extract ${partNum} • ${seg.topicTitle}` : seg.topicTitle;
+        const built = buildSingleCohesiveSegment(seg.words, seg.unitObj, level, format, soloSpeaker, partNum, totalParts, partTitle);
+        if (segIdx === 0) {
+          title = totalParts > 1
+            ? `${built.title} & More (${totalParts} Short Clips)`
+            : built.title;
+        }
+        const offset = turns.length;
+        built.turns.forEach(t => turns.push(t));
+        built.wordLocations.forEach(w => wordLocations.push({ ...w, sentenceIndex: w.sentenceIndex + offset }));
+        if (built.tf && totalParts === 1) {
+          task2Raw = built.tf.map(item => ({ ...item, sentenceIndex: item.sentenceIndex + offset }));
+        }
+      });
 
       wordLocations.sort((a, b) => {
         if (a.sentenceIndex !== b.sentenceIndex) return a.sentenceIndex - b.sentenceIndex;
@@ -3674,7 +3947,8 @@ Return strictly valid JSON:
         title,
         level,
         formatMode: isMonotalk ? "monotalk" : "podcast",
-        format: isMonotalk ? "Solo Monotalk" : "Two-Host Podcast",
+        format: `${isMonotalk ? "Solo Monotalk" : "Two-Host Podcast"}${totalParts > 1 ? ` • ${totalParts} Parts` : ""}`,
+        partCount: totalParts,
         passageEn,
         translationVi,
         turns,
@@ -4169,7 +4443,8 @@ Return strictly valid JSON:
 
         const nextTurn = turns[i + 1];
         if (nextTurn) {
-          const pauseMs = nextTurn.speaker !== turns[i].speaker ? 340 : 200;
+          const isPartBreak = (nextTurn.part || 1) !== (turns[i].part || 1);
+          const pauseMs = isPartBreak ? 600 : (nextTurn.speaker !== turns[i].speaker ? 340 : 200);
           await new Promise(r => setTimeout(r, pauseMs));
         }
       }
@@ -4244,9 +4519,15 @@ Return strictly valid JSON:
       const vocab = lesson.flashcards || [];
       const dateStr = new Date().toLocaleDateString("en-GB", { year: "numeric", month: "short", day: "numeric" });
 
+      const hasMultiPart = new Set(turns.map(t => t.part || 1)).size > 1;
+      let lastPart = null;
       const scriptRowsHtml = turns.map(t => {
         const speakerColor = t.speaker === "guest" ? "#6D28D9" : "#4338CA";
-        return `<p style="margin:0 0 8pt 0;line-height:1.45;font-size:11pt;"><span style="font-weight:bold;color:${speakerColor};text-transform:uppercase;font-size:9.5pt;">${escapeHtml(t.name || "Host")}:</span> ${escapeHtml(t.en)}</p>`;
+        const partHdr = (hasMultiPart && (t.part || 1) !== lastPart)
+          ? `<div style="margin:8pt 0 4pt 0;font-weight:bold;color:#1E1B4B;font-size:10.5pt;border-bottom:1pt solid #E2E8F0;padding-bottom:2pt;">${escapeHtml(t.partTitle || `Extract ${t.part || 1}`)}</div>`
+          : "";
+        lastPart = t.part || 1;
+        return `${partHdr}<p style="margin:0 0 8pt 0;line-height:1.45;font-size:11pt;"><span style="font-weight:bold;color:${speakerColor};text-transform:uppercase;font-size:9.5pt;">${escapeHtml(t.name || "Host")}:</span> ${escapeHtml(t.en)}</p>`;
       }).join("");
 
       const viLinesHtml = turns.filter(t => t.vi).map(t =>
@@ -4830,16 +5111,26 @@ Return strictly valid JSON:
       const lesson = appState.currentLesson;
       if (!lesson || !isTranscriptUnlocked()) return;
       const turns = lesson.turns || lesson.sentences.map(s => ({ speaker: "host", name: "Host", en: s }));
+      const isMono = lesson.formatMode === "monotalk";
+      const hasMultiPart = new Set(turns.map(t => t.part || 1)).size > 1;
       const passageEl = document.getElementById("readingPassageText");
       if (passageEl) {
+        let prevPart = null;
         passageEl.innerHTML = turns
           .map((t, idx) => {
+            const curPart = t.part || 1;
+            const partBanner = (hasMultiPart && curPart !== prevPart)
+              ? `<div class="pt-2 first:pt-0 pb-1 text-[11px] font-extrabold uppercase tracking-wider text-indigo-700 border-b border-indigo-100">${escapeHtml(t.partTitle || `Extract ${curPart}`)}</div>`
+              : "";
+            const showSpeakerBadge = !isMono || curPart !== prevPart;
+            prevPart = curPart;
             const badgeCls = t.speaker === "guest"
               ? "bg-violet-100 text-violet-800"
               : "bg-indigo-100 text-indigo-800";
             return `
-              <div data-sent-idx="${idx}" onclick="jumpToSentenceAudio(${idx})" title="Click badge to play line • Hover or click any word for meaning & flashcards" class="hover:bg-indigo-50/40 p-1.5 rounded-xl transition-colors">
-                <span class="inline-block px-1.5 py-0.5 rounded-md text-[10px] font-extrabold uppercase mr-1.5 cursor-pointer ${badgeCls}">${escapeHtml(t.name)}</span>
+              ${partBanner}
+              <div data-sent-idx="${idx}" onclick="jumpToSentenceAudio(${idx})" title="Click line to play • Hover or click any word for meaning & flashcards" class="hover:bg-indigo-50/40 p-1.5 rounded-xl transition-colors">
+                ${showSpeakerBadge ? `<span class="inline-block px-1.5 py-0.5 rounded-md text-[10px] font-extrabold uppercase mr-1.5 cursor-pointer ${badgeCls}">${escapeHtml(t.name)}${isMono ? " • Solo" : ""}</span>` : ""}
                 <span>${renderInteractiveTextHtml(t.en, t.en)}</span>
               </div>
             `;
