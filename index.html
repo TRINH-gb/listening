@@ -2687,88 +2687,29 @@
     }
 
     const GAPFILL_SAFE_PARAPHRASES = [
-      [/\bWhen I was young,\s*/gi, "During his childhood, "],
-      [/\bmy dad was\b/gi, "the speaker's father worked as"],
-      [/\bmy dad\b/gi, "the speaker's father"],
-      [/\bmy mom\b/gi, "the speaker's mother"],
-      [/\bmy brother\b/gi, "a family member"],
-      [/\bmy sister\b/gi, "a family member"],
-      [/\bmy parents\b/gi, "the speaker's parents"],
-      [/\bmy younger brother\b/gi, "a younger family member"],
-      [/\bmy family\b/gi, "the speaker's family"],
-      [/\bour family\b/gi, "families"],
-      [/\bour neighborhood\b/gi, "the local community"],
-      [/\bon my morning\b/gi, "during a morning"],
-      [/\bI see\b/gi, "one notices"],
-      [/\bI'm\b/gi, "the speaker is"],
-      [/\bI think\b/gi, "the speaker believes"],
-      [/\bI noticed\b/gi, "the speaker observed"],
-      [/\bwe can\b/gi, "people can"],
-      [/\bwe should\b/gi, "people should"],
-      [/\bwe need to\b/gi, "people need to"],
-      [/\bwe have to\b/gi, "people must"],
-      [/\bwe fold\b/gi, "families fold"],
-      [/\bafter dinner\b/gi, "following the evening meal"],
-      [/\bmakes parents smile and rest sooner\b/gi, "gives parents time to relax earlier"],
+      [/\bafter dinner\b/gi, "following dinner"],
+      [/\bmakes parents smile and rest sooner\b/gi, "helps parents relax earlier"],
       [/\bsmile and rest sooner\b/gi, "relax earlier"],
-      [/\bteaches teenagers practical life skills\b/gi, "helps young people develop useful everyday abilities"],
-      [/\bpractical life skills\b/gi, "useful everyday skills"],
-      [/\bboth parents often share the role of\b/gi, "mothers and fathers commonly divide the responsibility of"],
-      [/\brequires patience and strong organization\b/gi, "demands calm effort and careful planning"],
-      [/\bhousehold chores\b/gi, "routine tasks around the house"],
-      [/\bstrengthen family bonds\b/gi, "bring family members closer together"],
-      [/\bmake home happy\b/gi, "keep the home cheerful"],
-      [/^Remember to\b/i, "people should remember to"],
-      [/\bcleaned the house\b/gi, "tidied up indoors"],
-      [/\bclean the house\b/gi, "keep the home tidy"],
-      [/\bcooked meals\b/gi, "prepared food"],
-      [/\btake turns to\b/gi, "rotate duties to"],
-      [/\bput out the rubbish\b/gi, "take out the trash"],
-      [/\bput out the\b/gi, "carry out the"],
-      [/\bpublic transit\b/gi, "shared transport"],
-      [/\bcut air pollution\b/gi, "reduce harmful emissions"],
-      [/\breduce air pollution\b/gi, "lower harmful emissions"],
-      [/\bcarbon footprint\b/gi, "personal carbon impact"],
-      [/\bfull-time\b/gi, "dedicated"],
-      [/\bin modern families\b/gi, "in households today"],
-      [/\bin daily life\b/gi, "in everyday routines"],
-      [/\bin everyday conversations\b/gi, "in normal daily discussions"],
+      [/\bpractical life skills\b/gi, "useful daily skills"],
+      [/\bhousehold chores\b/gi, "daily chores at home"],
+      [/\bcleaned the house\b/gi, "tidied the house"],
+      [/\bclean the house\b/gi, "keep the house clean"],
+      [/\bput out the rubbish\b/gi, "take out the rubbish"],
+      [/\bcut air pollution\b/gi, "reduce air pollution"],
+      [/\bfull-time\b/gi, "full-time"],
       [/\bevery day\b/gi, "each day"],
-      [/\bevery week\b/gi, "each week"],
       [/\bat home\b/gi, "around the house"],
-      [/\bat school\b/gi, "on campus"],
       [/\bfor example,?\b/gi, "for instance,"],
       [/\bright away\b/gi, "immediately"],
-      [/\ba lot of\b/gi, "plenty of"],
-      [/\bmore and more people\b/gi, "an increasing number of people"],
-      [/\bpaying closer attention to\b/gi, "focusing more carefully on"],
-      [/\baffects real life\b/gi, "shapes everyday living"],
-      [/\bsmall steps\b/gi, "simple actions"],
       [/\bworked hard\b/gi, "worked steadily"],
-      [/\bfeel happier and calmer\b/gi, "feel more relaxed and positive"],
       [/\bfairly\b/gi, "equally"],
-      [/\bquickly\b/gi, "rapidly"],
-      [/\bregularly\b/gi, "on a regular basis"],
       [/\boften\b/gi, "frequently"],
-      [/\busually\b/gi, "typically"],
-      [/\balways\b/gi, "consistently"],
-      [/\bimportant\b/gi, "essential"],
-      [/\bsimple\b/gi, "straightforward"],
-      [/\beveryday\b/gi, "daily"],
-      [/\bmodern\b/gi, "present-day"],
+      [/\busually\b/gi, "normally"],
+      [/\bsimple\b/gi, "easy"],
       [/\bteenagers\b/gi, "young people"],
-      [/\bstudents\b/gi, "learners"],
-      [/\bparents\b/gi, "mothers and fathers"],
       [/\bkids\b/gi, "children"],
-      [/\bcities\b/gi, "urban areas"],
-      [/\bhabits\b/gi, "routines"],
-      [/\bmany\b/gi, "numerous"],
       [/\bmoms\b/gi, "mothers"],
-      [/\bdads\b/gi, "fathers"],
-      [/\bhelpful\b|\buseful\b/gi, "valuable"],
-      [/\bhappy\b/gi, "cheerful"],
-      [/\bcalm\b/gi, "relaxed"],
-      [/\btogether\b/gi, "as a group"]
+      [/\bdads\b/gi, "fathers"]
     ];
 
     function stripConversationalOpeners(text, protectedWord = "") {
@@ -2801,33 +2742,23 @@
         }
       }
 
-      const beforeTokens = maskedWork.toLowerCase().split(/\s+/).filter(Boolean);
       let out = maskedWork;
       GAPFILL_SAFE_PARAPHRASES.forEach(([re, rep]) => {
-        out = out.replace(re, rep);
+        out = out.replace(re, match => {
+          if (/^[A-Z]/.test(match) && rep && /^[a-z]/.test(rep)) {
+            return rep.charAt(0).toUpperCase() + rep.slice(1);
+          }
+          return rep;
+        });
       });
-      const afterTokens = out.toLowerCase().split(/\s+/).filter(Boolean);
-      const commonCount = beforeTokens.filter(t => afterTokens.includes(t)).length;
-      const unchangedRatio = beforeTokens.length ? (commonCount / beforeTokens.length) : 1;
 
       out = out.replace(/\s{2,}/g, " ").trim();
       if (out.length) out = out.charAt(0).toUpperCase() + out.slice(1);
-      return { core: out, unchangedRatio };
+      return { core: out, unchangedRatio: 1 };
     }
 
     function paraphraseGapFillStem(sentence, blankWord, isMonotalk = false, itemIdx = 0) {
-      let { core: out, unchangedRatio } = paraphraseGapFillCore(sentence, blankWord);
-
-      if (unchangedRatio > 0.85 && out.length > 0) {
-        const decap = /^[A-Z][a-z]/.test(out) ? out.charAt(0).toLowerCase() + out.slice(1) : out;
-        const notePrefixes = isMonotalk
-          ? ["The speaker explains that ", "The talk highlights that ", "Listeners learn that "]
-          : ["The hosts note that ", "Listeners hear that ", "A key point mentioned is that "];
-        if (!/^(the speaker|the hosts|listeners|a key point|the talk)/i.test(decap)) {
-          out = `${notePrefixes[itemIdx % notePrefixes.length]}${decap}`;
-        }
-      }
-
+      let { core: out } = paraphraseGapFillCore(sentence, blankWord);
       out = out.replace(/\s{2,}/g, " ").trim();
       if (out.length) out = out.charAt(0).toUpperCase() + out.slice(1);
       if (blankWord) {
@@ -3081,10 +3012,10 @@ STRICT QUALITY & PEDAGOGY RULES:
    - MONOTALK RULE (if single speaker): Write genuine solo speech — NEVER write dialogue greetings like "Hi Liam!" or "Thanks Maya!".
    - PODCAST COORDINATION RULE (if duo): Strictly alternate "host" and "guest" every turn; each speaker reacts directly to the previous speaker's point so the conversation flows naturally.
    - Each item has: { "part": 1, "partTitle": "...", "speaker": ${isMonotalk ? '"host"' : '"host" | "guest"'}, "name": "${isMonotalk ? soloSpeaker.name : '...'}", "gender": ${isMonotalk ? `"${soloSpeaker.gender}"` : '"female" | "male"'}, "en": "...", "vi": "..." }.
-3. "task1": Array of 6–8 IELTS/Cambridge-style Note-Completion / Gap-Fill listening items aligned strictly in chronological "sentenceIndex" order.
-   - CRITICAL ESL PEDAGOGY RULE FOR "maskedSentence": DO NOT copy-paste verbatim transcript sentences! Instead, write a concise PARAPHRASED note/summary stem (3rd-person objective wording, synonyms for surrounding context, ZERO conversational fillers like "Yes!", "Honestly,", "Hi Maya!") where the ONE missing slot ("_____") requires the EXACT single word ("answer") spoken in "sentences[sentenceIndex]".
+3. "task1": Array of 6–8 Gap-Fill listening items aligned strictly in chronological "sentenceIndex" order.
+   - CRITICAL ESL PEDAGOGY RULE FOR "maskedSentence": Either quote a clean listening sentence (stripping conversational fillers like "Yes!", "Honestly,", "Hi Maya!") OR use a simple, natural paraphrase at the target CEFR level — DO NOT rewrite first-person subjects into heavy reported speech ("the speaker's father", "A key point mentioned is that..."). Keep ONE missing slot ("_____") matching the EXACT single word ("answer") spoken in "sentences[sentenceIndex]".
    - GRAMMAR & POS VARIETY: Balance Nouns, finite Verbs (do NOT blank sentence-initial gerunds like "Sharing..." and label them Verb), Adjectives, and Adverbs inside clauses. Replace the ENTIRE word ("_____" only — NEVER "_____s" or "_____ed").
-   - Include "answer", "posHint" ("Noun", "Verb", "Adjective", or "Adverb"), "maskedSentence" (paraphrased stem with "_____"), "fullSentence" (exact verbatim sentence from "sentences[sentenceIndex]"), "sentenceVi", "sentenceIndex".
+   - Include "answer", "posHint" ("Noun", "Verb", "Adjective", or "Adverb"), "maskedSentence" (clean stem with "_____"), "fullSentence" (exact verbatim sentence from "sentences[sentenceIndex]"), "sentenceVi", "sentenceIndex".
 4. "task2": Array of 6–8 IELTS-style True/False comprehension statements (half true, half false) ordered chronologically by "sentenceIndex" ascending that PARAPHRASE the audio ideas cleanly and idiomatically (NEVER copy verbatim lines and NEVER use robotic templates). Make false items plausible factual contradictions (flipped frequency, negation, subject, reason, or timing). Include "statement", "isTrue", "evidence" (exact sentence from "sentences"), "evidenceVi", "sentenceIndex".
 5. "vocabEntries": Array covering strictly the user's Target vocabulary items ONLY (${JSON.stringify(words)}) with "term", "pos", "ipa" (accurate IPA), "vi" (concise Vietnamese gloss), and "def" (clear, accurate English definition matching Oxford Learner's style — NEVER put the target word itself inside "def").
 
@@ -3718,28 +3649,21 @@ Return strictly valid JSON:
     ];
 
     function buildFalseStatementFromEvidence(evidenceSentence, coreClause, isMonotalk, speakerName, idx) {
-      const base = stripConversationalOpeners(coreClause || evidenceSentence);
+      const base = stripConversationalOpeners(coreClause || evidenceSentence).replace(/^Remember to\b/i, "Everyone should remember to");
       for (const [re, rep] of FALSE_INVERSION_RULES) {
         if (re.test(base)) {
           re.lastIndex = 0;
           const flipped = base.replace(re, rep);
           if (flipped !== base) {
-            const decap = /^[A-Z][a-z]/.test(flipped) || /^A\s/.test(flipped)
-              ? flipped.charAt(0).toLowerCase() + flipped.slice(1)
-              : flipped;
-            const lead = isMonotalk
-              ? ["According to the speaker, ", "The talk suggests that "][idx % 2]
-              : ["The hosts state that ", "According to the podcast, "][idx % 2];
-            const alreadyPrefixed = /^(The speaker|The talk|The hosts|Listeners|A key point|In this|According to)/i.test(flipped);
-            return alreadyPrefixed ? flipped : `${lead}${decap}`;
+            return flipped.charAt(0).toUpperCase() + flipped.slice(1);
           }
         }
       }
       const cleanClause = base.replace(/[.!?]+$/, "");
       const decapClause = /^[A-Z][a-z]/.test(cleanClause) ? cleanClause.charAt(0).toLowerCase() + cleanClause.slice(1) : cleanClause;
       return isMonotalk
-        ? `${speakerName} argues against the idea that ${decapClause}.`
-        : `Both hosts disagree with the claim that ${decapClause}.`;
+        ? `${speakerName} disagrees with the idea that ${decapClause}.`
+        : `The speakers do not think that ${decapClause}.`;
     }
 
     function buildNaturalTrueFalsePair(item, idx, isMonotalk = false, speakerName = "Maya") {
@@ -3748,14 +3672,9 @@ Return strictly valid JSON:
       const { core } = paraphraseGapFillCore(s, "");
 
       if (isTrue) {
-        const cleanBody = stripConversationalOpeners(core);
-        const alreadyFramed = /^(The speaker|The talk|The hosts|Listeners|A key point|During|In )/i.test(cleanBody);
-        const decap = /^[A-Z][a-z]/.test(cleanBody) ? cleanBody.charAt(0).toLowerCase() + cleanBody.slice(1) : cleanBody;
-        const trueFraming = isMonotalk
-          ? [`In the talk, ${decap}`, `The speaker notes that ${decap}`]
-          : [`During the discussion, ${decap}`, `The hosts explain that ${decap}`];
+        const cleanBody = stripConversationalOpeners(core).replace(/^Remember to\b/i, "People should remember to");
         return {
-          statement: alreadyFramed ? cleanBody : trueFraming[idx % trueFraming.length],
+          statement: cleanBody.charAt(0).toUpperCase() + cleanBody.slice(1),
           isTrue: true,
           evidence: s,
           evidenceVi: item.sentenceVi,
