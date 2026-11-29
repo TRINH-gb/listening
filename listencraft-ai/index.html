@@ -631,6 +631,19 @@
               </div>
             </div>
 
+            <!-- Seekable Timeline / Scrubber -->
+            <div id="audioSeekWrap" class="pt-1.5 space-y-1">
+              <div class="flex items-center gap-2">
+                <button type="button" id="audioRewindBtn" onclick="stepAudioTurn(-1)" title="Tua lùi 1 câu (Rewind)" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 text-[11px] font-extrabold transition-colors">⏪</button>
+                <input type="range" id="audioSeekSlider" min="0" max="0" value="0" step="1" oninput="onAudioSeekInput(this.value)" onchange="onAudioSeekChange(this.value)" aria-label="Seek listening progress" class="flex-1 h-2 bg-slate-200 rounded-lg accent-indigo-600 cursor-pointer">
+                <button type="button" id="audioForwardBtn" onclick="stepAudioTurn(1)" title="Tua tới 1 câu (Forward)" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 text-[11px] font-extrabold transition-colors">⏩</button>
+              </div>
+              <div class="flex items-center justify-between text-[10px] font-bold text-slate-500">
+                <span id="audioSeekElapsed">0:00 • Line 1/1</span>
+                <span id="audioSeekDuration">0:00</span>
+              </div>
+            </div>
+
             <!-- Live Voice & Speed Switcher inside Player -->
             <div class="pt-2 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center gap-2">
               <div class="flex items-center gap-1.5 flex-1 min-w-0">
@@ -1555,14 +1568,180 @@
       return text;
     }
 
+    const COMMON_PHRASAL_IDIOMS = {
+      "from dawn till dusk": { pos: "Idiom", ipa: "/frəm dɔːn tɪl dʌsk/", vi: "từ sáng sớm đến tối mịt", def: "From early morning until late at night; all day long." },
+      "dawn till dusk": { pos: "Idiom", ipa: "/dɔːn tɪl dʌsk/", vi: "từ bình minh tới hoàng hôn", def: "Continuously throughout the entire day." },
+      "on her own": { pos: "Fixed Phrase", ipa: "/ɒn hɜːr əʊn/", vi: "tự mình, một mình", def: "Alone and without help from anyone else." },
+      "on his own": { pos: "Fixed Phrase", ipa: "/ɒn hɪz əʊn/", vi: "tự mình, một mình", def: "Alone and without help from anyone else." },
+      "on their own": { pos: "Fixed Phrase", ipa: "/ɒn ðeər əʊn/", vi: "tự lập, tự mình", def: "Independently, without help from others." },
+      "on my own": { pos: "Fixed Phrase", ipa: "/ɒn maɪ əʊn/", vi: "tự mình", def: "By oneself; independently." },
+      "burn out": { pos: "Phrasal Verb", ipa: "/bɜːn aʊt/", vi: "kiệt sức", def: "To become extremely tired or sick by working too hard over a long period." },
+      "put out": { pos: "Phrasal Verb", ipa: "/pʊt aʊt/", vi: "đổ (rác), dập tắt", def: "To place something outside for collection, or stop something burning." },
+      "take turns": { pos: "Fixed Phrase", ipa: "/teɪk tɜːnz/", vi: "thay phiên nhau", def: "To do the same task one after another so everyone shares fairly." },
+      "tidy up": { pos: "Phrasal Verb", ipa: "/ˈtaɪdi ʌp/", vi: "dọn dẹp gọn gàng", def: "To make a room or place clean and neat." },
+      "clean up": { pos: "Phrasal Verb", ipa: "/kliːn ʌp/", vi: "dọn dẹp sạch sẽ", def: "To remove dirt or mess and make something clean." },
+      "wash up": { pos: "Phrasal Verb", ipa: "/wɒʃ ʌp/", vi: "rửa chén bát", def: "To wash dishes, plates, and utensils after a meal." },
+      "help out": { pos: "Phrasal Verb", ipa: "/help aʊt/", vi: "giúp đỡ, phụ giúp", def: "To assist someone, especially by doing a task or sharing work." },
+      "pitch in": { pos: "Phrasal Verb", ipa: "/pɪtʃ ɪn/", vi: "chung tay góp sức", def: "To join in and help with a shared activity or job." },
+      "look after": { pos: "Phrasal Verb", ipa: "/lʊk ˈɑːftə(r)/", vi: "chăm sóc, trông nom", def: "To be responsible for taking care of someone or something." },
+      "take care of": { pos: "Fixed Phrase", ipa: "/teɪk keər əv/", vi: "chăm sóc, lo liệu", def: "To care for someone or handle an important task." },
+      "deal with": { pos: "Phrasal Verb", ipa: "/diːl wɪð/", vi: "xử lý, đối phó với", def: "To take action to manage a problem or situation." },
+      "focus on": { pos: "Phrasal Verb", ipa: "/ˈfəʊkəs ɒn/", vi: "tập trung vào", def: "To give special attention or effort to one particular thing." },
+      "pay attention to": { pos: "Fixed Phrase", ipa: "/peɪ əˈtenʃn tuː/", vi: "chú ý tới", def: "To watch, listen to, or think about something carefully." },
+      "cut down on": { pos: "Phrasal Verb", ipa: "/kʌt daʊn ɒn/", vi: "cắt giảm", def: "To reduce the amount or frequency of using something." },
+      "cut down": { pos: "Phrasal Verb", ipa: "/kʌt daʊn/", vi: "cắt giảm, chặt bỏ", def: "To use or do less of something, or fell a tree." },
+      "turn off": { pos: "Phrasal Verb", ipa: "/tɜːn ɒf/", vi: "tắt (đèn, thiết bị)", def: "To stop electricity, water, or a machine from working." },
+      "turn on": { pos: "Phrasal Verb", ipa: "/tɜːn ɒn/", vi: "bật (đèn, thiết bị)", def: "To start the flow of power or operate a device." },
+      "throw away": { pos: "Phrasal Verb", ipa: "/θrəʊ əˈweɪ/", vi: "vứt bỏ", def: "To get rid of something you no longer need." },
+      "carry out": { pos: "Phrasal Verb", ipa: "/ˈkæri aʊt/", vi: "tiến hành, thực hiện", def: "To perform and complete a planned task or research." },
+      "find out": { pos: "Phrasal Verb", ipa: "/faɪnd aʊt/", vi: "tìm hiểu, phát hiện", def: "To discover a fact or piece of information." },
+      "work out": { pos: "Phrasal Verb", ipa: "/wɜːk aʊt/", vi: "tập thể dục; tìm ra cách giải quyết", def: "To exercise physically or find a successful solution." },
+      "pick up": { pos: "Phrasal Verb", ipa: "/pɪk ʌp/", vi: "nhặt lên, đón, học lỏm", def: "To lift something up, collect someone, or learn naturally." },
+      "give up": { pos: "Phrasal Verb", ipa: "/ɡɪv ʌp/", vi: "từ bỏ", def: "To stop trying to do something or quit a habit." },
+      "grow up": { pos: "Phrasal Verb", ipa: "/ɡrəʊ ʌp/", vi: "lớn lên, trưởng thành", def: "To gradually develop from a child into an adult." },
+      "hang out": { pos: "Phrasal Verb", ipa: "/hæŋ aʊt/", vi: "đi chơi, tụ tập", def: "To spend relaxed social time with friends." },
+      "set up": { pos: "Phrasal Verb", ipa: "/set ʌp/", vi: "thiết lập, thành lập", def: "To organize, start, or arrange a system or event." },
+      "run out of": { pos: "Phrasal Verb", ipa: "/rʌn aʊt əv/", vi: "cạn kiệt, hết sạch", def: "To use all of something so none remains." },
+      "get along with": { pos: "Phrasal Verb", ipa: "/ɡet əˈlɒŋ wɪð/", vi: "hòa thuận với", def: "To have a friendly relationship with someone." },
+      "look forward to": { pos: "Phrasal Verb", ipa: "/lʊk ˈfɔːwəd tuː/", vi: "mong đợi", def: "To feel excited and pleased about something going to happen." },
+      "come up with": { pos: "Phrasal Verb", ipa: "/kʌm ʌp wɪð/", vi: "nghĩ ra (ý tưởng)", def: "To think of or produce a new idea, plan, or answer." },
+      "keep up with": { pos: "Phrasal Verb", ipa: "/kiːp ʌp wɪð/", vi: "theo kịp", def: "To move or progress at the same speed or level as others." },
+      "take part in": { pos: "Fixed Phrase", ipa: "/teɪk pɑːt ɪn/", vi: "tham gia vào", def: "To join and be actively involved in an event or activity." },
+      "depend on": { pos: "Phrasal Verb", ipa: "/dɪˈpend ɒn/", vi: "phụ thuộc vào", def: "To need support or be influenced by someone or something." },
+      "rely on": { pos: "Phrasal Verb", ipa: "/rɪˈlaɪ ɒn/", vi: "tin cậy, dựa vào", def: "To trust someone or need something to succeed." },
+      "make a difference": { pos: "Idiom", ipa: "/meɪk ə ˈdɪfrəns/", vi: "tạo ra sự khác biệt", def: "To have a significant positive effect on a situation." },
+      "role model": { pos: "Collocation", ipa: "/ˈrəʊl mɒdl/", vi: "tấm gương noi theo", def: "A person whose positive behavior others try to copy." },
+      "quality time": { pos: "Collocation", ipa: "/ˈkwɒləti taɪm/", vi: "thời gian chất lượng", def: "Time spent giving full attention to family or loved ones." },
+      "generation gap": { pos: "Collocation", ipa: "/ˌdʒenəˈreɪʃn ɡæp/", vi: "khoảng cách thế hệ", def: "Differences in attitudes and views between older and younger people." },
+      "nuclear family": { pos: "Collocation", ipa: "/ˌnjuːkliə ˈfæməli/", vi: "gia đình hạt nhân", def: "A family unit consisting of parents and their children." },
+      "extended family": { pos: "Collocation", ipa: "/ɪkˌstendɪd ˈfæməli/", vi: "gia đình đa thế hệ", def: "A family group that includes grandparents, aunts, uncles, and cousins." },
+      "public transit": { pos: "Collocation", ipa: "/ˈpʌblɪk ˈtrænzɪt/", vi: "giao thông công cộng", def: "Shared buses, trains, or subways available to all residents." },
+      "air pollution": { pos: "Collocation", ipa: "/eə pəˈluːʃn/", vi: "ô nhiễm không khí", def: "Harmful gases and particles in the atmosphere." },
+      "peer pressure": { pos: "Collocation", ipa: "/pɪə ˈpreʃə(r)/", vi: "áp lực đồng trang lứa", def: "Influence from people of your own age to act a certain way." },
+      "mental health": { pos: "Collocation", ipa: "/ˈmentl helθ/", vi: "sức khỏe tinh thần", def: "A person's emotional and psychological well-being." },
+      "screen time": { pos: "Collocation", ipa: "/ˈskriːn taɪm/", vi: "thời gian dùng thiết bị điện tử", def: "Time spent looking at phones, computers, or television screens." },
+      "each other": { pos: "Fixed Phrase", ipa: "/iːtʃ ˈʌðə(r)/", vi: "lẫn nhau", def: "Used to show mutual action between two or more people." },
+      "in real life": { pos: "Fixed Phrase", ipa: "/ɪn riːəl laɪf/", vi: "trong đời thực", def: "In actual everyday situations rather than only online or in theory." },
+      "day by day": { pos: "Idiom", ipa: "/deɪ baɪ deɪ/", vi: "từng ngày một", def: "Gradually over consecutive days." },
+      "step by step": { pos: "Idiom", ipa: "/step baɪ step/", vi: "từng bước một", def: "Progressing carefully from one stage to the next." },
+      "side by side": { pos: "Idiom", ipa: "/saɪd baɪ saɪd/", vi: "kề vai sát cánh", def: "Close together and working cooperatively." },
+      "face to face": { pos: "Idiom", ipa: "/feɪs tə feɪs/", vi: "trực tiếp, mặt đối mặt", def: "Meeting in person rather than through a screen or phone." },
+      "by heart": { pos: "Idiom", ipa: "/baɪ hɑːt/", vi: "thuộc lòng", def: "Memorized completely from memory." }
+    };
+
+    const PHRASAL_SURFACE_ALIASES = {
+      "burns out": "burn out", "burned out": "burn out", "burning out": "burn out",
+      "puts out": "put out", "putting out": "put out",
+      "takes turns": "take turns", "took turns": "take turns", "taking turns": "take turns",
+      "tidies up": "tidy up", "tidied up": "tidy up", "tidying up": "tidy up",
+      "cleans up": "clean up", "cleaned up": "clean up", "cleaning up": "clean up",
+      "washes up": "wash up", "washed up": "wash up",
+      "helps out": "help out", "helped out": "help out",
+      "pitches in": "pitch in", "pitched in": "pitch in",
+      "looks after": "look after", "looked after": "look after", "looking after": "look after",
+      "takes care of": "take care of", "took care of": "take care of", "taking care of": "take care of",
+      "deals with": "deal with", "dealt with": "deal with", "dealing with": "deal with",
+      "focuses on": "focus on", "focused on": "focus on", "focusing on": "focus on",
+      "pays attention to": "pay attention to", "paid attention to": "pay attention to",
+      "cuts down on": "cut down on", "cutting down on": "cut down on",
+      "cuts down": "cut down", "cutting down": "cut down",
+      "turns off": "turn off", "turned off": "turn off", "turning off": "turn off",
+      "turns on": "turn on", "turned on": "turn on", "turning on": "turn on",
+      "throws away": "throw away", "threw away": "throw away", "thrown away": "throw away",
+      "carries out": "carry out", "carried out": "carry out", "carrying out": "carry out",
+      "finds out": "find out", "found out": "find out", "finding out": "find out",
+      "works out": "work out", "worked out": "work out",
+      "picks up": "pick up", "picked up": "pick up", "picking up": "pick up",
+      "gives up": "give up", "gave up": "give up", "giving up": "give up",
+      "grows up": "grow up", "grew up": "grow up", "growing up": "grow up",
+      "hangs out": "hang out", "hung out": "hang out",
+      "sets up": "set up", "setting up": "set up",
+      "runs out of": "run out of", "ran out of": "run out of",
+      "gets along with": "get along with", "got along with": "get along with",
+      "looks forward to": "look forward to", "looked forward to": "look forward to",
+      "comes up with": "come up with", "came up with": "come up with",
+      "keeps up with": "keep up with", "kept up with": "keep up with",
+      "takes part in": "take part in", "took part in": "take part in", "taking part in": "take part in",
+      "depends on": "depend on", "depended on": "depend on",
+      "relies on": "rely on", "relied on": "rely on",
+      "makes a difference": "make a difference", "made a difference": "make a difference",
+      "putting out the rubbish": "put out the rubbish", "puts out the rubbish": "put out the rubbish",
+      "strengthens family bonds": "strengthen family bonds", "strengthening family bonds": "strengthen family bonds"
+    };
+
+    function getCanonicalPhraseTerm(rawPhrase) {
+      const clean = String(rawPhrase || "").trim().replace(/\s+/g, " ");
+      if (!clean) return "";
+      const lower = clean.toLowerCase();
+      return PHRASAL_SURFACE_ALIASES[lower] || clean;
+    }
+
+    function getKnownAtomicPhrasesList() {
+      const map = new Map();
+      const register = (phrase) => {
+        const clean = String(phrase || "").trim().replace(/\s+/g, " ");
+        if (!clean || !/[\s-]/.test(clean)) return;
+        const k = clean.toLowerCase();
+        if (!map.has(k)) map.set(k, clean);
+      };
+      Object.keys(VOCAB_DICTIONARY).forEach(register);
+      Object.keys(COMMON_PHRASAL_IDIOMS).forEach(register);
+      Object.keys(PHRASAL_SURFACE_ALIASES).forEach(register);
+      (appState.vocabulary || []).forEach(register);
+      (appState.currentLesson?.flashcards || []).forEach(fc => register(fc?.term));
+      return Array.from(map.values()).sort((a, b) => b.length - a.length);
+    }
+
+    function detectMultiWordPhrasesInText(text) {
+      const str = String(text || "");
+      const phrases = getKnownAtomicPhrasesList();
+      if (!str || !phrases.length) return [];
+      const found = [];
+      const seenCanon = new Set();
+      phrases.forEach(p => {
+        const pat = escapeRegExp(p).replace(/\\\s+/g, "\\s+").replace(/\\-/g, "[-\\s]");
+        const re = new RegExp(`\\b${pat}\\b`, "i");
+        if (re.test(str)) {
+          const canon = getCanonicalPhraseTerm(p).toLowerCase();
+          // Keep idioms, phrasal verbs, and fixed collocations unsplit
+          const isSubPhrase = Array.from(seenCanon).some(existing => existing.includes(canon));
+          if (!isSubPhrase && !seenCanon.has(canon)) {
+            seenCanon.add(canon);
+            found.push(getCanonicalPhraseTerm(p));
+          }
+        }
+      });
+      return found;
+    }
+
+    function buildEpisodeFlashcards(baseVocabEntries, turns) {
+      const flashcardsList = [...(baseVocabEntries || [])];
+      const fcSeen = new Set(flashcardsList.map(fc => String(fc.term || "").toLowerCase()));
+      const existingMultiTerms = Array.from(fcSeen);
+      (turns || []).forEach(t => {
+        const phrases = detectMultiWordPhrasesInText(t?.en || "");
+        phrases.forEach(p => {
+          const canonKey = p.toLowerCase();
+          const alreadySub = existingMultiTerms.some(et => et.includes(canonKey));
+          if (!fcSeen.has(canonKey) && !alreadySub) {
+            fcSeen.add(canonKey);
+            existingMultiTerms.push(canonKey);
+            flashcardsList.push(getVocabLexicalInfo(p));
+          }
+        });
+      });
+      return flashcardsList;
+    }
+
     function findVocabEntrySync(rawWord) {
       const clean = String(rawWord || "").trim().replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, "");
       if (!clean) return null;
       const lower = clean.toLowerCase();
-      const spaceNorm = lower.replace(/[-_]+/g, " ");
-      const hyphenNorm = lower.replace(/\s+/g, "-");
+      const canonLower = getCanonicalPhraseTerm(clean).toLowerCase();
+      const spaceNorm = canonLower.replace(/[-_]+/g, " ");
+      const hyphenNorm = canonLower.replace(/\s+/g, "-");
 
-      const candidates = [lower, spaceNorm, hyphenNorm];
+      const candidates = [lower, canonLower, spaceNorm, hyphenNorm];
       if (lower.endsWith("ies") && lower.length > 4) candidates.push(lower.slice(0, -3) + "y");
       if (lower.endsWith("es") && lower.length > 3) candidates.push(lower.slice(0, -2));
       if (lower.endsWith("s") && lower.length > 3) candidates.push(lower.slice(0, -1));
@@ -1575,6 +1754,9 @@
 
       for (const k of candidates) {
         if (VOCAB_DICTIONARY[k]) return { ...VOCAB_DICTIONARY[k], matchedKey: k };
+      }
+      for (const k of candidates) {
+        if (COMMON_PHRASAL_IDIOMS[k]) return { ...COMMON_PHRASAL_IDIOMS[k], matchedKey: k };
       }
       for (const k of candidates) {
         if (customVocabCache[k]) return { ...customVocabCache[k], matchedKey: k };
@@ -2714,7 +2896,7 @@
 
     function stripConversationalOpeners(text, protectedWord = "") {
       let stem = String(text || "").trim();
-      const fillerRe = /^(?:(?:Let's take a look|I see that too|You're right, and|Love that point|Good point|Fair point|Great question|That's true|I agree|Same here|Makes sense|No doubt|Totally agree|Thank you|Hi|Hey|Hello|Thanks|Well|So|Now|Right|Yes|Yeah|Sure|Indeed|Definitely|Exactly|True|Totally|Honestly|Wait|Actually|Also|Oh|Haha|You know)\b[,!.\-—]*(?:\s+(?:and|also)\b[,!.\-—]*)?(?:\s+(?:Maya|Liam)\b[,!.\-—]*)?\s*)/i;
+      const fillerRe = /^(?:(?:Let's take a look|I see that too|You're right, and|Love that point|Good point|Fair point|Great question|That's true|I agree|Same here|Makes sense|No doubt|Totally agree|Thank you|Hi|Hey|Hello|Thanks|Well|Right|Yes|Yeah|Sure|Indeed|Definitely|Exactly|True|Totally|Honestly|Wait|Actually|Also|Oh|Haha|You know)\b[,!.\-—]*|(?:So|Now)\b(?!\s+that\b)[,!.\-—]*)(?:\s+(?:and|also)\b[,!.\-—]*)?(?:\s+(?:Maya|Liam)\b[,!.\-—]*)?\s*/i;
       for (let pass = 0; pass < 4; pass++) {
         const m = stem.match(fillerRe);
         if (!m) break;
@@ -3017,7 +3199,7 @@ STRICT QUALITY & PEDAGOGY RULES:
    - GRAMMAR & POS VARIETY: Balance Nouns, finite Verbs (do NOT blank sentence-initial gerunds like "Sharing..." and label them Verb), Adjectives, and Adverbs inside clauses. Replace the ENTIRE word ("_____" only — NEVER "_____s" or "_____ed").
    - Include "answer", "posHint" ("Noun", "Verb", "Adjective", or "Adverb"), "maskedSentence" (clean stem with "_____"), "fullSentence" (exact verbatim sentence from "sentences[sentenceIndex]"), "sentenceVi", "sentenceIndex".
 4. "task2": Array of 6–8 IELTS-style True/False comprehension statements (half true, half false) ordered chronologically by "sentenceIndex" ascending that PARAPHRASE the audio ideas cleanly and idiomatically (NEVER copy verbatim lines and NEVER use robotic templates). Make false items plausible factual contradictions (flipped frequency, negation, subject, reason, or timing). Include "statement", "isTrue", "evidence" (exact sentence from "sentences"), "evidenceVi", "sentenceIndex".
-5. "vocabEntries": Array covering strictly the user's Target vocabulary items ONLY (${JSON.stringify(words)}) with "term", "pos", "ipa" (accurate IPA), "vi" (concise Vietnamese gloss), and "def" (clear, accurate English definition matching Oxford Learner's style — NEVER put the target word itself inside "def").
+5. "vocabEntries": Array covering strictly the user's Target vocabulary items ONLY (${JSON.stringify(words)}) — NEVER split any idiom, phrasal verb, or fixed multi-word collocation into separate single words! Include "term", "pos", "ipa" (accurate IPA), "vi" (concise Vietnamese gloss), and "def" (clear, accurate English definition matching Oxford Learner's style — NEVER put the target word itself inside "def").
 
 Return strictly valid JSON:
 {
@@ -3174,6 +3356,7 @@ Return strictly valid JSON:
             .filter(v => v.term && (v.def || v.vi));
 
           const task3 = buildTask3WithPoolDistractors(vocabEntries);
+          const flashcards = buildEpisodeFlashcards(vocabEntries, turns);
 
           return {
             title: String(parsed.title || (isMonotalk ? `AI Solo Monotalk (${level})` : `AI Podcast Studio (${level})`)),
@@ -3188,7 +3371,7 @@ Return strictly valid JSON:
             task1,
             task2,
             task3,
-            flashcards: vocabEntries,
+            flashcards,
             isAiGenerated: true
           };
         } catch (_) {
@@ -4466,6 +4649,7 @@ Return strictly valid JSON:
       });
 
       const task3Items = buildTask3WithPoolDistractors(uniqueVocabForTask3);
+      const flashcardsList = buildEpisodeFlashcards(uniqueVocabForTask3, turns);
 
       return {
         title,
@@ -4480,7 +4664,7 @@ Return strictly valid JSON:
         task1: task1Items,
         task2: task2Items,
         task3: task3Items,
-        flashcards: uniqueVocabForTask3,
+        flashcards: flashcardsList,
         isAiGenerated: false
       };
     }
@@ -4599,24 +4783,68 @@ Return strictly valid JSON:
       updateAudioPlayerUI();
     }
 
-    function updateAudioPlayerUI() {
-      const btn = document.getElementById("playAudioBtn");
-      const wave = document.getElementById("audioWave");
-      const prog = document.getElementById("audioProgressText");
-      const total = appState.currentLesson?.sentences?.length || 0;
-      if (btn) {
-        btn.innerHTML = appState.audioState.isPlaying ? `<span>❚❚</span> Pause` : `<span>▶</span> Listen`;
+      const formatDurationSec = (sec) => {
+        const s = Math.max(0, Math.round(sec));
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return `${m}:${r < 10 ? "0" : ""}${r}`;
+      };
+
+      const estimateAudioTimeline = (lesson, activeIdx, speechRate = 1) => {
+        const turns = lesson?.turns || (lesson?.sentences || []).map(s => ({ en: s }));
+        const wps = 2.4 * Math.max(0.6, Math.min(1.5, Number(speechRate || 1)));
+        let totalSec = 0;
+        let elapsedSec = 0;
+        turns.forEach((t, i) => {
+          const words = String(t?.en || "").trim().split(/\s+/).filter(Boolean).length;
+          const dur = Math.max(1.8, words / wps + 0.35);
+          if (i < activeIdx) elapsedSec += dur;
+          totalSec += dur;
+        });
+        return { total: turns.length, elapsedSec, totalSec };
+      };
+
+      function updateAudioPlayerUI(previewIdx = null) {
+        const btn = document.getElementById("playAudioBtn");
+        const wave = document.getElementById("audioWave");
+        const prog = document.getElementById("audioProgressText");
+        const slider = document.getElementById("audioSeekSlider");
+        const elapsedEl = document.getElementById("audioSeekElapsed");
+        const durEl = document.getElementById("audioSeekDuration");
+        const lesson = appState.currentLesson;
+        const total = lesson?.sentences?.length || 0;
+        const rawIdx = previewIdx !== null ? Number(previewIdx) : Number(appState.audioState.currentSentenceIdx || 0);
+        const curIdx = total > 0 ? Math.max(0, Math.min(total - 1, rawIdx)) : 0;
+
+        if (btn) {
+          btn.innerHTML = appState.audioState.isPlaying ? `<span>❚❚</span> Pause` : `<span>▶</span> Listen`;
+        }
+        if (wave) {
+          wave.classList.toggle("wave-paused", !appState.audioState.isPlaying);
+        }
+        if (prog) {
+          prog.textContent = total > 0 && (appState.audioState.isPlaying || curIdx > 0 || previewIdx !== null)
+            ? `Line ${curIdx + 1}/${total}`
+            : "Ready";
+        }
+        if (slider) {
+          slider.max = String(Math.max(0, total - 1));
+          slider.disabled = total <= 1;
+          if (previewIdx === null) {
+            slider.value = String(curIdx);
+          }
+        }
+        const tl = estimateAudioTimeline(lesson, curIdx, appState.speechRate);
+        if (elapsedEl) {
+          elapsedEl.textContent = total > 0
+            ? `${formatDurationSec(tl.elapsedSec)} • Line ${curIdx + 1}/${total}`
+            : "0:00";
+        }
+        if (durEl) {
+          durEl.textContent = formatDurationSec(tl.totalSec);
+        }
+        updateListenCountUI();
       }
-      if (wave) {
-        wave.classList.toggle("wave-paused", !appState.audioState.isPlaying);
-      }
-      if (prog) {
-        prog.textContent = appState.audioState.isPlaying && total > 0
-          ? `Line ${appState.audioState.currentSentenceIdx + 1}/${total}`
-          : "Ready";
-      }
-      updateListenCountUI();
-    }
 
     function updateListenCountUI() {
       const count = Number(appState.audioState.fullListenCount || 0);
@@ -4990,6 +5218,43 @@ Return strictly valid JSON:
         highlightPlayingSentence(-1);
         updateAudioPlayerUI();
       }
+    }
+
+    function seekAudioToIndex(targetIdx, autoPlay = appState.audioState.isPlaying) {
+      const total = appState.currentLesson?.sentences?.length || 0;
+      if (!total) return;
+      const clamped = Math.max(0, Math.min(total - 1, Number(targetIdx || 0)));
+      if (autoPlay) {
+        stopAllAudio();
+        appState.audioState.currentSentenceIdx = clamped;
+        runSentenceSequence(clamped);
+      } else {
+        stopAllAudio();
+        appState.audioState.currentSentenceIdx = clamped;
+        highlightPlayingSentence(clamped);
+        updateAudioPlayerUI();
+      }
+    }
+
+    function onAudioSeekInput(val) {
+      const total = appState.currentLesson?.sentences?.length || 0;
+      if (!total) return;
+      const idx = Math.max(0, Math.min(total - 1, Number(val || 0)));
+      appState.audioState.currentSentenceIdx = idx;
+      highlightPlayingSentence(idx);
+      updateAudioPlayerUI(idx);
+    }
+
+    function onAudioSeekChange(val) {
+      seekAudioToIndex(val, appState.audioState.isPlaying);
+    }
+
+    function stepAudioTurn(delta) {
+      const total = appState.currentLesson?.sentences?.length || 0;
+      if (!total) return;
+      const cur = Number(appState.audioState.currentSentenceIdx || 0);
+      const next = Math.max(0, Math.min(total - 1, cur + Number(delta || 0)));
+      seekAudioToIndex(next, appState.audioState.isPlaying);
     }
 
     function jumpToSentenceAudio(idx) {
@@ -5632,15 +5897,40 @@ Return strictly valid JSON:
     function renderInteractiveTextHtml(text, contextSentence = "") {
       const str = String(text || "");
       const ctxSafe = escapeHtml(contextSentence || str);
-      return str.split(/([A-Za-z][A-Za-z'’\-]*)/g).map((part, i) => {
-        if (i % 2 === 1) {
-          const cleanWord = part.replace(/^['’\-]+|['’\-]+$/g, "");
-          if (cleanWord.length >= 2) {
-            return `<span class="script-word rounded px-0.5 cursor-pointer hover:bg-amber-100 hover:text-indigo-900 underline decoration-dotted decoration-slate-300 hover:decoration-indigo-500 transition-colors" data-word="${escapeHtml(cleanWord)}" data-context="${ctxSafe}" onmouseenter="onScriptWordHover(event, this)" onmouseleave="scheduleHideWordTooltip()" onclick="onScriptWordClick(event, this)">${escapeHtml(part)}</span>`;
-          }
+      const atomicPhrases = getKnownAtomicPhrasesList();
+      const phrasePattern = atomicPhrases
+        .map(p => escapeRegExp(p).replace(/\\\s+/g, "\\s+").replace(/\\-/g, "[-\\s]"))
+        .join("|");
+      const tokenRe = phrasePattern
+        ? new RegExp(`(\\b(?:${phrasePattern})\\b|[A-Za-z][A-Za-z'’\\-]*)`, "gi")
+        : /([A-Za-z][A-Za-z'’\-]*)/g;
+
+      let out = "";
+      let lastIndex = 0;
+      let match;
+      while ((match = tokenRe.exec(str)) !== null) {
+        if (match.index > lastIndex) {
+          out += escapeHtml(str.slice(lastIndex, match.index));
         }
-        return escapeHtml(part);
-      }).join("");
+        const rawTok = match[0];
+        const isMultiPhrase = /[\s-]/.test(rawTok);
+        const cleanRaw = rawTok.replace(/^['’\-]+|['’\-]+$/g, "");
+        if (cleanRaw.length >= 2) {
+          const canonicalTerm = isMultiPhrase ? getCanonicalPhraseTerm(cleanRaw) : cleanRaw;
+          const styleCls = isMultiPhrase
+            ? "script-word script-phrase rounded px-1 py-0.5 cursor-pointer bg-indigo-50/60 hover:bg-amber-100 text-indigo-950 font-semibold underline decoration-solid decoration-indigo-400 transition-colors"
+            : "script-word rounded px-0.5 cursor-pointer hover:bg-amber-100 hover:text-indigo-900 underline decoration-dotted decoration-slate-300 hover:decoration-indigo-500 transition-colors";
+          const titleAttr = isMultiPhrase ? ` title="Idiom / Phrasal Verb / Phrase: click to save whole expression"` : "";
+          out += `<span class="${styleCls}" data-word="${escapeHtml(canonicalTerm)}" data-context="${ctxSafe}"${titleAttr} onmouseenter="onScriptWordHover(event, this)" onmouseleave="scheduleHideWordTooltip()" onclick="onScriptWordClick(event, this)">${escapeHtml(rawTok)}</span>`;
+        } else {
+          out += escapeHtml(rawTok);
+        }
+        lastIndex = tokenRe.lastIndex;
+      }
+      if (lastIndex < str.length) {
+        out += escapeHtml(str.slice(lastIndex));
+      }
+      return out;
     }
 
     function renderUnlockedScriptContent() {
