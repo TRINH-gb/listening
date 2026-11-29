@@ -85,6 +85,13 @@
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Saved Flashcard Decks Button -->
+        <button type="button" id="decksBtn" onclick="openDecksModal()" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition-all flex items-center gap-1 whitespace-nowrap">
+          <span>🗂️</span>
+          <span class="hidden sm:inline">Decks</span>
+          <span id="decksCountBadge" class="px-1.5 py-0.2 rounded-full bg-emerald-200 text-emerald-900 text-[10px] font-extrabold">0</span>
+        </button>
+
         <!-- Episode History Button -->
         <button type="button" id="historyBtn" onclick="openHistoryModal()" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition-all flex items-center gap-1 whitespace-nowrap">
           <span>📚</span>
@@ -269,6 +276,97 @@
           <button type="button" onclick="clearLessonHistory()" class="text-xs font-bold text-rose-600 hover:underline">Clear all</button>
         </div>
         <div id="historyListContainer" class="max-h-[55vh] overflow-y-auto space-y-2.5"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Script Hover Vietnamese Meaning Tooltip -->
+  <div id="scriptHoverTooltip" class="hidden fixed z-50 pointer-events-none max-w-xs rounded-2xl bg-slate-900 text-white px-3.5 py-2.5 shadow-2xl border border-slate-700 text-xs space-y-1">
+    <div class="flex items-center gap-2 flex-wrap">
+      <span id="ttWord" class="font-extrabold text-white text-sm"></span>
+      <span id="ttIpa" class="text-[11px] text-indigo-300 font-medium"></span>
+      <span id="ttPos" class="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-slate-200 font-bold"></span>
+    </div>
+    <div id="ttVi" class="text-emerald-300 font-bold text-xs leading-snug"></div>
+    <div class="text-[10px] text-slate-400">Click word to save as Flashcard</div>
+  </div>
+
+  <!-- Word Inspector & Save to Flashcard Deck Modal -->
+  <div id="wordSaveModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeWordSaveModal()">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-gradient-to-r from-indigo-600 to-violet-600 p-4 sm:p-5 text-white flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h3 id="wsWordTitle" class="text-lg font-extrabold truncate">word</h3>
+            <span id="wsWordIpa" class="text-xs text-indigo-100 font-medium"></span>
+            <span id="wsWordPos" class="px-2 py-0.5 rounded-full bg-white/20 text-[10px] font-extrabold uppercase"></span>
+          </div>
+          <p class="text-[11px] text-indigo-100 mt-0.5">Save word to a persistent Flashcard Deck</p>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="speakEnglishText(document.getElementById('wsWordTitle')?.textContent || '')" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold">🔊</button>
+          <button type="button" onclick="closeWordSaveModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white" aria-label="Close">✕</button>
+        </div>
+      </div>
+      <div class="p-4 sm:p-5 space-y-3.5">
+        <div id="wsContextBox" class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600 italic leading-relaxed"></div>
+
+        <div>
+          <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Vietnamese Meaning</label>
+          <input id="wsViInput" type="text" placeholder="Vietnamese meaning..."
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-indigo-600 outline-none text-xs sm:text-sm font-bold text-emerald-800">
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">English Definition</label>
+          <input id="wsDefInput" type="text" placeholder="Short English definition..."
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-indigo-600 outline-none text-xs font-medium text-slate-800">
+        </div>
+
+        <div class="p-3 rounded-2xl bg-indigo-50/70 border border-indigo-100 space-y-2.5">
+          <label class="block text-[11px] font-extrabold uppercase tracking-wider text-indigo-800">Choose or Create Flashcard Deck</label>
+          <div id="wsExistingDeckWrap" class="hidden space-y-1.5">
+            <select id="wsDeckSelect" onchange="onWsDeckSelectChange(this.value)" class="w-full px-3 py-2 rounded-xl border border-indigo-200 bg-white text-xs font-bold text-slate-800 outline-none focus:border-indigo-600"></select>
+          </div>
+          <div id="wsNewDeckWrap" class="space-y-1">
+            <input id="wsNewDeckNameInput" type="text" placeholder="Enter new deck name (e.g. Unit 1 Words)..."
+              class="w-full px-3 py-2 rounded-xl border border-indigo-300 bg-white focus:border-indigo-600 outline-none text-xs font-bold text-slate-900">
+            <p class="text-[10px] text-slate-500">Decks are saved permanently in your browser across sessions &amp; new episodes.</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 pt-1">
+          <button type="button" onclick="confirmSaveWordToDeck()" class="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-extrabold transition-colors">
+            💾 Save to Flashcard Deck
+          </button>
+          <button type="button" onclick="closeWordSaveModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Saved Flashcard Decks Manager Modal -->
+  <div id="decksModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeDecksModal()">
+    <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="bg-gradient-to-r from-emerald-700 to-teal-700 p-5 text-white flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-base font-extrabold flex items-center gap-2"><span>🗂️</span> Saved Flashcard Decks</h3>
+          <p class="text-xs text-emerald-100 mt-0.5">All words saved from scripts persist across sessions and new lessons.</p>
+        </div>
+        <button type="button" onclick="closeDecksModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white" aria-label="Close">✕</button>
+      </div>
+      <div class="p-4 sm:p-5 space-y-4 overflow-y-auto flex-1">
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="newDeckModalInput" type="text" placeholder="Create a new deck name (e.g. IELTS Listening)..."
+            class="flex-1 px-3 py-2 rounded-xl border border-slate-300 focus:border-emerald-600 outline-none text-xs font-bold">
+          <button type="button" onclick="createDeckFromModal()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold whitespace-nowrap">
+            + Create Deck
+          </button>
+        </div>
+
+        <div id="decksModalBody" class="space-y-3"></div>
       </div>
     </div>
   </div>
@@ -812,9 +910,12 @@
 
             <!-- 3D Flashcard Stage -->
             <div class="space-y-3">
-              <div class="flex items-center justify-between text-xs font-bold text-slate-500">
-                <span id="flashcardCounter">Card 1 / 1</span>
-                <span>Click card to flip</span>
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="flex items-center gap-2 text-xs font-bold text-slate-500">
+                  <span id="flashcardCounter">Card 1 / 1</span>
+                  <span>• Click card to flip</span>
+                </div>
+                <select id="flashcardDeckSourceSelect" onchange="onFlashcardSourceChange(this.value)" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 outline-none focus:border-indigo-500"></select>
               </div>
 
               <div class="perspective-1000 w-full">
@@ -1164,7 +1265,122 @@
       "curiosity": { pos: "Noun", ipa: "/ˌkjʊə.riˈɒs.ə.ti/", vi: "sự tò mò học hỏi", def: "A strong desire to learn and ask how things work.", en: "Natural curiosity turns ordinary podcasts into exciting discoveries.", viSent: "Sự tò mò học hỏi tự nhiên biến những tập podcast bình thường thành khám phá thú vị." },
       "self-study": { pos: "Noun", ipa: "/ˌselfˈstʌd.i/", vi: "sự tự học", def: "Learning independently without a classroom teacher.", en: "Structured self-study builds discipline before university entrance exams.", viSent: "Tự học có lộ trình rèn luyện tính kỷ luật trước kỳ thi đại học." },
       "adult education": { pos: "Noun phrase", ipa: "/ˌæd.ʌlt ed.jʊˈkeɪ.ʃən/", vi: "giáo dục cho người lớn", def: "Courses and training designed for working adults.", en: "Community centers expand adult education classes in digital accounting.", viSent: "Trung tâm cộng đồng mở rộng lớp học cho người lớn về kế toán số." },
-      "adapt": { pos: "Verb", ipa: "/əˈdæpt/", vi: "thích nghi", def: "To adjust smoothly to new tools, places, or expectations.", en: "Workers who adapt quickly to new tools thrive in modern teams.", viSent: "Những người nhanh chóng thích nghi với công cụ mới luôn tỏa sáng trong tập thể." }
+      "adapt": { pos: "Verb", ipa: "/əˈdæpt/", vi: "thích nghi", def: "To adjust smoothly to new tools, places, or expectations.", en: "Workers who adapt quickly to new tools thrive in modern teams.", viSent: "Những người nhanh chóng thích nghi với công cụ mới luôn tỏa sáng trong tập thể." },
+
+      // Common Unit & Everyday Custom Additions
+      "duty": { pos: "Noun", ipa: "/ˈdjuː.ti/", vi: "nghĩa vụ, bổn phận", def: "Something that you feel you ought to do because it is morally or practically right.", en: "Sharing cooking is a daily duty that brings the whole house closer.", viSent: "Chia sẻ việc nấu ăn là bổn phận hằng ngày giúp cả nhà gắn kết hơn." },
+      "heavy lifting": { pos: "Noun phrase", ipa: "/ˌhev.i ˈlɪf.tɪŋ/", vi: "việc nặng nhọc", def: "Strenuous physical work such as carrying heavy furniture or boxes.", en: "In our house, everyone helps with the heavy lifting when moving bags upstairs.", viSent: "Trong nhà tôi, mọi người đều phụ làm việc nặng khi mang đồ lên lầu." },
+      "washing-up": { pos: "Noun", ipa: "/ˌwɒʃ.ɪŋ ˈʌp/", vi: "việc rửa bát đĩa", def: "The task of cleaning plates, bowls, and pans after eating a meal.", en: "We take turns doing the washing-up right after dinner.", viSent: "Chúng tôi thay phiên nhau rửa bát đĩa ngay sau bữa tối." },
+      "do the washing-up": { pos: "Verb phrase", ipa: "/duː ðə ˌwɒʃ.ɪŋ ˈʌp/", vi: "rửa bát đĩa", def: "To wash the dirty dishes, pots, and cutlery after a meal.", en: "Whoever does not cook agrees to do the washing-up after dinner.", viSent: "Ai không nấu cơm sẽ nhận phần rửa bát đĩa sau bữa tối." },
+      "chore": { pos: "Noun", ipa: "/tʃɔːr/", vi: "việc vặt trong nhà", def: "A routine everyday task that must be done regularly around the house.", en: "Sweeping the kitchen floor is a quick morning chore before school.", viSent: "Quét sàn bếp là một việc vặt buổi sáng nhanh gọn trước khi đi học." },
+      "housework": { pos: "Noun", ipa: "/ˈhaʊs.wɜːk/", vi: "công việc nội trợ", def: "Everyday cleaning, cooking, and tidying tasks done inside a home.", en: "Splitting housework fairly gives parents extra time to relax.", viSent: "Chia đều việc nhà giúp cha mẹ có thêm thời gian nghỉ ngơi." },
+      "divide": { pos: "Verb", ipa: "/dɪˈvaɪd/", vi: "phân chia", def: "To separate work, time, or items fairly among several people.", en: "My parents divide Saturday chores evenly among all three kids.", viSent: "Bố mẹ tôi phân chia việc nhà thứ Bảy đều cho cả ba anh chị em." },
+      "split": { pos: "Verb", ipa: "/splɪt/", vi: "chia đều", def: "To share tasks or costs into equal parts between people.", en: "Roommates split groceries and kitchen cleaning down the middle.", viSent: "Bạn cùng phòng chia đôi tiền thực phẩm và việc dọn bếp." },
+      "share": { pos: "Verb", ipa: "/ʃeər/", vi: "chia sẻ", def: "To do, use, or experience something together with other people.", en: "When siblings share daily tasks, nobody feels tired or alone.", viSent: "Khi anh chị em chia sẻ việc hằng ngày, không ai thấy mệt mỏi hay đơn độc." },
+      "equally": { pos: "Adverb", ipa: "/ˈiː.kwə.li/", vi: "một cách công bằng, đều nhau", def: "In the same amounts, sizes, or degrees for every person.", en: "Housemates work better when weekend chores are divided equally.", viSent: "Bạn cùng nhà hòa thuận hơn khi việc cuối tuần được chia đều." },
+      "fair": { pos: "Adjective", ipa: "/feər/", vi: "công bằng", def: "Treating everyone in the same reasonable and honest way.", en: "A simple chart keeps weekend chores fair for everyone.", viSent: "Một bảng phân công đơn giản giúp việc nhà cuối tuần công bằng với mọi người." },
+      "gratitude": { pos: "Noun", ipa: "/ˈɡræt.ɪ.tʃuːd/", vi: "lòng biết ơn", def: "A warm feeling of thankfulness for someone's kindness or help.", en: "Saying thank you after dinner shows genuine gratitude.", viSent: "Nói lời cảm ơn sau bữa ăn thể hiện lòng biết ơn chân thành." },
+      "appreciate": { pos: "Verb", ipa: "/əˈpriː.ʃi.eɪt/", vi: "trân trọng, cảm kích", def: "To recognize and feel thankful for the true value of someone's effort.", en: "Children learn to appreciate their parents' hard work when they help cook.", viSent: "Trẻ em học cách trân trọng công sức của cha mẹ khi cùng phụ nấu ăn." },
+      "routine": { pos: "Noun", ipa: "/ruːˈtiːn/", vi: "thói quen hằng ngày", def: "A regular, usual way of doing things in a fixed order.", en: "A ten-minute tidy routine keeps the living room neat all week.", viSent: "Thói quen dọn dẹp mười phút giúp phòng khách gọn gàng cả tuần." },
+      "support": { pos: "Verb", ipa: "/səˈpɔːt/", vi: "hỗ trợ, ủng hộ", def: "To help, encourage, or look after someone during busy times.", en: "Family members support one another during busy exam weeks.", viSent: "Các thành viên trong gia đình hỗ trợ nhau trong những tuần thi bận rộn." },
+      "sole": { pos: "Adjective", ipa: "/səʊl/", vi: "duy nhất", def: "Being the single one; only.", en: "Decades ago, one parent was often the sole earner at home.", viSent: "Nhiều thập kỷ trước, một người thường là người kiếm thu nhập duy nhất." },
+      "invisible": { pos: "Adjective", ipa: "/ɪnˈvɪz.ə.bəl/", vi: "vô hình, không tên", def: "Unable to be seen or easily noticed.", en: "Tidying rooms often feels like invisible work until nobody does it.", viSent: "Dọn phòng thường giống công việc không tên cho tới khi chẳng ai làm." },
+      "battleground": { pos: "Noun", ipa: "/ˈbæt.əl.ɡraʊnd/", vi: "chiến trường, nơi tranh cãi", def: "A place or topic where people constantly fight or argue.", en: "A clear plan stops the kitchen from becoming a battleground.", viSent: "Kế hoạch rõ ràng giúp căn bếp không trở thành nơi tranh cãi." },
+      "burn out": { pos: "Verb phrase", ipa: "/bɜːn aʊt/", vi: "kiệt sức", def: "To become completely exhausted from working too hard without rest.", en: "Sharing tasks keeps working parents from burning out.", viSent: "Chia sẻ công việc giúp cha mẹ đi làm không bị kiệt sức." },
+      "indoors": { pos: "Adverb", ipa: "/ˌɪnˈdɔːz/", vi: "ở trong nhà", def: "Inside a house or building rather than outside.", en: "Rainy weekends keep most family activities indoors.", viSent: "Cuối tuần mưa khiến phần lớn hoạt động gia đình diễn ra trong nhà." },
+      "teamwork": { pos: "Noun", ipa: "/ˈtiːm.wɜːk/", vi: "tinh thần đồng đội", def: "The combined effort of a group working cooperatively together.", en: "Good teamwork turns big cleaning days into fun afternoons.", viSent: "Tinh thần đồng đội biến ngày tổng vệ sinh thành buổi chiều vui vẻ." },
+      "rubbish": { pos: "Noun", ipa: "/ˈrʌb.ɪʃ/", vi: "rác thải", def: "Things that are no longer wanted and are thrown away.", en: "Taking out the rubbish before bedtime keeps the kitchen fresh.", viSent: "Đổ rác trước khi đi ngủ giúp căn bếp luôn sạch thoáng." },
+      "trash": { pos: "Noun", ipa: "/træʃ/", vi: "rác", def: "Waste material or discarded household items.", en: "Please tie the trash bag before carrying it outside.", viSent: "Hãy buộc túi rác trước khi mang ra ngoài nhé." },
+      "burden": { pos: "Noun", ipa: "/ˈbɜː.dən/", vi: "gánh nặng", def: "A heavy responsibility or duty that causes stress.", en: "Fair rules keep chores from feeling like a silent burden.", viSent: "Quy tắc công bằng giúp việc nhà không trở thành gánh nặng thầm lặng." },
+      "teenage": { pos: "Adjective", ipa: "/ˈtiːn.eɪdʒ/", vi: "thuộc tuổi thiếu niên", def: "Aged between thirteen and nineteen years old.", en: "Many teenage students help cook simple dinners on weekdays.", viSent: "Nhiều học sinh tuổi thiếu niên phụ nấu bữa tối đơn giản trong tuần." },
+      "honestly": { pos: "Adverb", ipa: "/ˈɒn.ɪst.li/", vi: "thành thật mà nói", def: "Used to express a sincere personal opinion.", en: "Honestly, ten minutes of tidying saves hours on Sunday.", viSent: "Thành thật mà nói, dọn mười phút mỗi ngày tiết kiệm cả giờ Chủ nhật." },
+      "bonds": { pos: "Noun", ipa: "/bɒndz/", vi: "sự gắn kết, mối liên hệ", def: "Strong feelings of connection, love, and trust between people.", en: "Shared meals build close family bonds across generations.", viSent: "Những bữa cơm chung vun đắp sự gắn kết gia đình qua nhiều thế hệ." }
+    };
+
+    // High-frequency core words for instant Vietnamese tooltips when hovering any script word
+    const SCRIPT_MINI_VI_DICT = {
+      "welcome": { vi: "chào mừng", pos: "Interj/Verb" }, "back": { vi: "trở lại, phía sau", pos: "Adv" },
+      "everyday": { vi: "hằng ngày", pos: "Adj" }, "talks": { vi: "cuộc trò chuyện", pos: "Noun" },
+      "today": { vi: "hôm nay", pos: "Adv/Noun" }, "talking": { vi: "đang nói chuyện", pos: "Verb" },
+      "talk": { vi: "nói chuyện", pos: "Verb" }, "about": { vi: "về, khoảng", pos: "Prep" },
+      "how": { vi: "như thế nào, cách", pos: "Adv" }, "family": { vi: "gia đình", pos: "Noun" },
+      "families": { vi: "các gia đình", pos: "Noun" }, "without": { vi: "mà không có", pos: "Prep" },
+      "turning": { vi: "biến thành, xoay", pos: "Verb" }, "turn": { vi: "lượt, biến thành", pos: "Noun/Verb" },
+      "turns": { vi: "luân phiên, lượt", pos: "Noun/Verb" }, "sunday": { vi: "Chủ nhật", pos: "Noun" },
+      "saturday": { vi: "thứ Bảy", pos: "Noun" }, "friday": { vi: "thứ Sáu", pos: "Noun" },
+      "morning": { vi: "buổi sáng", pos: "Noun" }, "evening": { vi: "buổi tối", pos: "Noun" },
+      "night": { vi: "ban đêm", pos: "Noun" }, "growing": { vi: "lớn lên", pos: "Verb" },
+      "grow": { vi: "lớn lên, phát triển", pos: "Verb" }, "dad": { vi: "bố, cha", pos: "Noun" },
+      "mom": { vi: "mẹ", pos: "Noun" }, "parents": { vi: "cha mẹ", pos: "Noun" },
+      "parent": { vi: "cha hoặc mẹ", pos: "Noun" }, "everyone": { vi: "mọi người", pos: "Pron" },
+      "nobody": { vi: "không ai cả", pos: "Pron" }, "someone": { vi: "ai đó", pos: "Pron" },
+      "assumed": { vi: "mặc định, cho rằng", pos: "Verb" }, "assume": { vi: "cho rằng", pos: "Verb" },
+      "handle": { vi: "xử lý, đảm nhận", pos: "Verb" }, "handles": { vi: "đảm nhận, xử lý", pos: "Verb" },
+      "everything": { vi: "mọi thứ", pos: "Pron" }, "common": { vi: "phổ biến, chung", pos: "Adj" },
+      "super": { vi: "rất, cực kỳ", pos: "Adv" }, "used": { vi: "từng, đã dùng", pos: "Verb" },
+      "doing": { vi: "đang làm", pos: "Verb" }, "work": { vi: "công việc, làm việc", pos: "Noun/Verb" },
+      "works": { vi: "làm việc, hiệu quả", pos: "Verb" }, "worked": { vi: "đã làm việc", pos: "Verb" },
+      "dawn": { vi: "bình minh, sáng sớm", pos: "Noun" }, "dusk": { vi: "hoàng hôn, tối mịt", pos: "Noun" },
+      "sister": { vi: "chị / em gái", pos: "Noun" }, "brother": { vi: "anh / em trai", pos: "Noun" },
+      "husband": { vi: "chồng", pos: "Noun" }, "wife": { vi: "vợ", pos: "Noun" },
+      "son": { vi: "con trai", pos: "Noun" }, "daughter": { vi: "con gái", pos: "Noun" },
+      "full-time": { vi: "toàn thời gian", pos: "Adj/Adv" }, "realized": { vi: "nhận ra", pos: "Verb" },
+      "realize": { vi: "nhận ra", pos: "Verb" }, "sharing": { vi: "việc chia sẻ", pos: "Verb/Noun" },
+      "only": { vi: "duy nhất, chỉ", pos: "Adj/Adv" }, "way": { vi: "cách, con đường", pos: "Noun" },
+      "roommates": { vi: "bạn cùng phòng", pos: "Noun" }, "always": { vi: "luôn luôn", pos: "Adv" },
+      "argue": { vi: "tranh cãi", pos: "Verb" }, "forgot": { vi: "đã quên", pos: "Verb" },
+      "forget": { vi: "quên", pos: "Verb" }, "carry": { vi: "mang, vác", pos: "Verb" },
+      "keep": { vi: "giữ", pos: "Verb" }, "simple": { vi: "đơn giản", pos: "Adj" },
+      "whoever": { vi: "bất cứ ai", pos: "Pron" }, "cooks": { vi: "nấu ăn", pos: "Verb" },
+      "cook": { vi: "nấu ăn", pos: "Verb" }, "skips": { vi: "bỏ qua, khỏi làm", pos: "Verb" },
+      "dishes": { vi: "bát đĩa", pos: "Noun" }, "taking": { vi: "đang lấy / luân phiên", pos: "Verb" },
+      "early": { vi: "sớm", pos: "Adj/Adv" }, "truck": { vi: "xe tải", pos: "Noun" },
+      "arrives": { vi: "đến nơi", pos: "Verb" }, "little": { vi: "nhỏ, ít", pos: "Adj" },
+      "tiny": { vi: "nhỏ xíu", pos: "Adj" }, "routines": { vi: "thói quen hằng ngày", pos: "Noun" },
+      "actually": { vi: "thực ra, thực sự", pos: "Adv" }, "strengthen": { vi: "củng cố, làm mạnh hơn", pos: "Verb" },
+      "because": { vi: "bởi vì", pos: "Conj" }, "feels": { vi: "cảm thấy", pos: "Verb" },
+      "feel": { vi: "cảm thấy", pos: "Verb" }, "part": { vi: "một phần", pos: "Noun" },
+      "team": { vi: "đội, nhóm", pos: "Noun" }, "love": { vi: "yêu thích", pos: "Verb" },
+      "daily": { vi: "hằng ngày", pos: "Adj/Adv" }, "shared": { vi: "được chia sẻ chung", pos: "Adj" },
+      "rather": { vi: "hơn là, khá", pos: "Adv" }, "silent": { vi: "thầm lặng, im lặng", pos: "Adj" },
+      "people": { vi: "mọi người", pos: "Noun" }, "life": { vi: "cuộc sống", pos: "Noun" },
+      "home": { vi: "nhà, tổ ấm", pos: "Noun" }, "house": { vi: "ngôi nhà", pos: "Noun" },
+      "time": { vi: "thời gian", pos: "Noun" }, "help": { vi: "giúp đỡ", pos: "Verb" },
+      "helps": { vi: "giúp đỡ", pos: "Verb" }, "make": { vi: "làm, tạo ra", pos: "Verb" },
+      "makes": { vi: "làm cho", pos: "Verb" }, "clean": { vi: "sạch sẽ, dọn dẹp", pos: "Adj/Verb" },
+      "happy": { vi: "vui vẻ, hạnh phúc", pos: "Adj" }, "easier": { vi: "dễ dàng hơn", pos: "Adj" },
+      "easy": { vi: "dễ dàng", pos: "Adj" }, "together": { vi: "cùng nhau", pos: "Adv" },
+      "important": { vi: "quan trọng", pos: "Adj" }, "habit": { vi: "thói quen", pos: "Noun" },
+      "habits": { vi: "những thói quen", pos: "Noun" }, "small": { vi: "nhỏ", pos: "Adj" },
+      "choices": { vi: "những lựa chọn", pos: "Noun" }, "choice": { vi: "lựa chọn", pos: "Noun" },
+      "environment": { vi: "môi trường", pos: "Noun" }, "world": { vi: "thế giới", pos: "Noun" },
+      "students": { vi: "học sinh, sinh viên", pos: "Noun" }, "student": { vi: "học sinh", pos: "Noun" },
+      "school": { vi: "trường học", pos: "Noun" }, "friend": { vi: "người bạn", pos: "Noun" },
+      "friends": { vi: "bạn bè", pos: "Noun" }, "learn": { vi: "học hỏi", pos: "Verb" },
+      "learning": { vi: "việc học", pos: "Noun/Verb" }, "listen": { vi: "lắng nghe", pos: "Verb" },
+      "listening": { vi: "việc nghe", pos: "Noun/Verb" }, "question": { vi: "câu hỏi", pos: "Noun" },
+      "example": { vi: "ví dụ", pos: "Noun" }, "examples": { vi: "các ví dụ", pos: "Noun" },
+      "practical": { vi: "thực tế, thiết thực", pos: "Adj" }, "difference": { vi: "sự khác biệt", pos: "Noun" },
+      "future": { vi: "tương lai", pos: "Noun" }, "healthy": { vi: "khỏe mạnh", pos: "Adj" },
+      "problem": { vi: "vấn đề", pos: "Noun" }, "solution": { vi: "giải pháp", pos: "Noun" },
+      "change": { vi: "thay đổi", pos: "Noun/Verb" }, "modern": { vi: "hiện đại", pos: "Adj" },
+      "start": { vi: "bắt đầu", pos: "Verb" }, "week": { vi: "tuần", pos: "Noun" },
+      "weekend": { vi: "cuối tuần", pos: "Noun" }, "rest": { vi: "nghỉ ngơi", pos: "Verb/Noun" },
+      "right": { vi: "đúng, ngay", pos: "Adj/Adv" }, "agree": { vi: "đồng ý", pos: "Verb" },
+      "great": { vi: "tuyệt vời", pos: "Adj" }, "good": { vi: "tốt", pos: "Adj" },
+      "better": { vi: "tốt hơn", pos: "Adj" }, "best": { vi: "tốt nhất", pos: "Adj" },
+      "need": { vi: "cần", pos: "Verb" }, "want": { vi: "muốn", pos: "Verb" },
+      "think": { vi: "nghĩ", pos: "Verb" }, "know": { vi: "biết", pos: "Verb" },
+      "stay": { vi: "ở lại, giữ", pos: "Verb" }, "stayed": { vi: "đã ở lại", pos: "Verb" },
+      "kid": { vi: "đứa trẻ", pos: "Noun" }, "jobs": { vi: "công việc", pos: "Noun" },
+      "job": { vi: "công việc, việc", pos: "Noun" }, "shops": { vi: "mua sắm", pos: "Verb/Noun" },
+      "bed": { vi: "giường ngủ", pos: "Noun" }, "walk": { vi: "đi bộ", pos: "Noun/Verb" },
+      "thanks": { vi: "cảm ơn", pos: "Noun/Interj" }, "listening": { vi: "lắng nghe", pos: "Verb/Noun" },
+      "everyone": { vi: "mọi người", pos: "Pron" }, "really": { vi: "thực sự", pos: "Adv" },
+      "actually": { vi: "thực ra", pos: "Adv" }, "recently": { vi: "gần đây", pos: "Adv" },
+      "natural": { vi: "tự nhiên", pos: "Adj" }, "meaning": { vi: "ý nghĩa", pos: "Noun" },
+      "energy": { vi: "năng lượng", pos: "Noun" }, "music": { vi: "âm nhạc", pos: "Noun" },
+      "community": { vi: "cộng đồng", pos: "Noun" }, "technology": { vi: "công nghệ", pos: "Noun" }
     };
 
     // =========================================================================
@@ -1176,6 +1392,8 @@
     const GEMINI_KEY_STORAGE = "listencraft_gemini_api_key_v1";
     const VOICE_PREFS_STORAGE = "listencraft_voice_prefs_v1";
     const HISTORY_STORAGE_KEY = "listencraft_episode_history_v1";
+    const FLASHCARD_DECKS_STORAGE_KEY = "listencraft_flashcard_decks_v1";
+    const CUSTOM_VOCAB_CACHE_KEY = "listencraft_custom_vocab_cache_v1";
 
     const appState = {
       selectedGrade: "10",
@@ -1198,6 +1416,10 @@
       activeTab: "task1",
       flashcardIdx: 0,
       isFlashcardFlipped: false,
+      activeFlashcardSource: "episode",
+      savedDecks: [],
+      lastUsedDeckId: null,
+      wordInspectorData: null,
       showPassageTranslation: false,
       isPassageHidden: true,
       showScriptTranslation: false,
@@ -1318,19 +1540,194 @@
       showToast("API key removed. Using built-in studio episodes.", "info");
     }
 
+    let customVocabCache = {};
+    try {
+      customVocabCache = JSON.parse(localStorage.getItem(CUSTOM_VOCAB_CACHE_KEY) || "{}") || {};
+    } catch (_) { customVocabCache = {}; }
+
+    function saveCustomVocabCache() {
+      try {
+        localStorage.setItem(CUSTOM_VOCAB_CACHE_KEY, JSON.stringify(customVocabCache));
+      } catch (_) {}
+    }
+
+    function sanitizeDefinitionNoLeak(def, word) {
+      let text = String(def || "").trim();
+      if (!text) return "";
+      const clean = String(word || "").trim();
+      if (clean && clean.length >= 3) {
+        const re = new RegExp(`\\b${escapeRegExp(clean)}(?:s|es|ed|ing)?\\b`, "gi");
+        if (re.test(text)) {
+          text = text.replace(re, "something").replace(/^something\b/i, "Something");
+        }
+      }
+      return text;
+    }
+
+    function findVocabEntrySync(rawWord) {
+      const clean = String(rawWord || "").trim().replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, "");
+      if (!clean) return null;
+      const lower = clean.toLowerCase();
+      const spaceNorm = lower.replace(/[-_]+/g, " ");
+      const hyphenNorm = lower.replace(/\s+/g, "-");
+
+      const candidates = [lower, spaceNorm, hyphenNorm];
+      if (lower.endsWith("ies") && lower.length > 4) candidates.push(lower.slice(0, -3) + "y");
+      if (lower.endsWith("es") && lower.length > 3) candidates.push(lower.slice(0, -2));
+      if (lower.endsWith("s") && lower.length > 3) candidates.push(lower.slice(0, -1));
+      if (lower.endsWith("ed") && lower.length > 4) {
+        candidates.push(lower.slice(0, -2), lower.slice(0, -1));
+      }
+      if (lower.endsWith("ing") && lower.length > 5) {
+        candidates.push(lower.slice(0, -3), lower.slice(0, -3) + "e");
+      }
+
+      for (const k of candidates) {
+        if (VOCAB_DICTIONARY[k]) return { ...VOCAB_DICTIONARY[k], matchedKey: k };
+      }
+      for (const k of candidates) {
+        if (customVocabCache[k]) return { ...customVocabCache[k], matchedKey: k };
+      }
+      for (const k of candidates) {
+        if (SCRIPT_MINI_VI_DICT[k]) {
+          const m = SCRIPT_MINI_VI_DICT[k];
+          return {
+            pos: m.pos || "Word",
+            ipa: m.ipa || "",
+            vi: m.vi,
+            def: m.def || "",
+            matchedKey: k
+          };
+        }
+      }
+      return null;
+    }
+
     function getVocabLexicalInfo(term) {
       const clean = String(term || "").trim();
-      const lower = clean.toLowerCase();
-      if (VOCAB_DICTIONARY[lower]) {
-        return { term: clean, ...VOCAB_DICTIONARY[lower] };
+      const hit = findVocabEntrySync(clean);
+      if (hit && hit.def) {
+        return {
+          term: clean,
+          pos: hit.pos || "Vocabulary",
+          ipa: hit.ipa || "",
+          vi: hit.vi || clean,
+          def: sanitizeDefinitionNoLeak(hit.def, clean),
+          en: hit.en || "",
+          viSent: hit.viSent || ""
+        };
+      }
+      if (hit && hit.vi) {
+        return {
+          term: clean,
+          pos: hit.pos || "Vocabulary",
+          ipa: hit.ipa || "",
+          vi: hit.vi,
+          def: `Meaning in Vietnamese: "${hit.vi}" (practical everyday word used in the talk).`,
+          en: "",
+          viSent: ""
+        };
       }
       return {
         term: clean,
-        pos: "Key term",
-        ipa: "/ˈtɜːm/",
-        vi: clean,
-        def: `Key expression "${clean}" used naturally in this episode.`
+        pos: "Vocabulary",
+        ipa: "",
+        vi: "",
+        def: "A practical vocabulary item describing a specific action, role, or concept in the talk.",
+        en: "",
+        viSent: ""
       };
+    }
+
+    const pendingOnlineLookups = {};
+    async function lookupWordOnline(rawWord) {
+      const clean = String(rawWord || "").trim().replace(/^[^A-Za-z0-9-]+|[^A-Za-z0-9-]+$/g, "");
+      if (!clean) return null;
+      const lower = clean.toLowerCase();
+      const existing = findVocabEntrySync(clean);
+      if (existing && existing.def && existing.vi) return { term: clean, ...existing };
+      if (pendingOnlineLookups[lower]) return pendingOnlineLookups[lower];
+
+      const promise = (async () => {
+        let pos = existing?.pos || "Word";
+        let ipa = existing?.ipa || "";
+        let def = existing?.def || "";
+        let vi = existing?.vi || "";
+        let en = existing?.en || "";
+
+        const lookupQuery = lower.replace(/-/g, " ");
+        const fetchWithTimeout = (url, ms = 3500) => {
+          const ctrl = new AbortController();
+          const t = setTimeout(() => ctrl.abort(), ms);
+          return fetch(url, { signal: ctrl.signal }).finally(() => clearTimeout(t));
+        };
+
+        const [dictRes, viRes] = await Promise.allSettled([
+          !def ? fetchWithTimeout(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(lookupQuery)}`) : Promise.resolve(null),
+          !vi ? fetchWithTimeout(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(lookupQuery)}&langpair=en|vi`) : Promise.resolve(null)
+        ]);
+
+        if (dictRes.status === "fulfilled" && dictRes.value && dictRes.value.ok) {
+          try {
+            const arr = await dictRes.value.json();
+            const entry = Array.isArray(arr) ? arr[0] : null;
+            if (entry) {
+              if (!ipa) ipa = entry.phonetic || (entry.phonetics || []).find(p => p.text)?.text || "";
+              const meaning = (entry.meanings || [])[0];
+              if (meaning) {
+                if (!pos || pos === "Word") {
+                  const p = String(meaning.partOfSpeech || "word");
+                  pos = p.charAt(0).toUpperCase() + p.slice(1);
+                }
+                const pickedDef = (meaning.definitions || []).find(d => d?.definition) || {};
+                if (pickedDef.definition) def = sanitizeDefinitionNoLeak(pickedDef.definition, clean);
+                if (!en && pickedDef.example) en = pickedDef.example;
+              }
+            }
+          } catch (_) {}
+        }
+
+        if (viRes.status === "fulfilled" && viRes.value && viRes.value.ok) {
+          try {
+            const vjson = await viRes.value.json();
+            const translated = String(vjson?.responseData?.translatedText || "").trim();
+            if (translated && translated.toLowerCase() !== lookupQuery.toLowerCase()) {
+              vi = translated;
+            }
+          } catch (_) {}
+        }
+
+        if (def || vi || ipa) {
+          const entryObj = {
+            pos: pos || "Vocabulary",
+            ipa: ipa || "",
+            vi: vi || clean,
+            def: def || (vi ? `Meaning: "${vi}" (used in this listening context).` : ""),
+            en: en || ""
+          };
+          customVocabCache[lower] = entryObj;
+          if (lookupQuery !== lower) customVocabCache[lookupQuery] = entryObj;
+          saveCustomVocabCache();
+          return { term: clean, ...entryObj };
+        }
+        return null;
+      })();
+
+      pendingOnlineLookups[lower] = promise;
+      try {
+        return await promise;
+      } finally {
+        delete pendingOnlineLookups[lower];
+      }
+    }
+
+    async function enrichMissingVocabWords(words) {
+      const missing = (words || []).filter(w => {
+        const hit = findVocabEntrySync(w);
+        return !hit || !hit.def;
+      });
+      if (!missing.length) return;
+      await Promise.allSettled(missing.slice(0, 12).map(w => lookupWordOnline(w)));
     }
 
     // =========================================================================
@@ -2297,17 +2694,26 @@
         ? `solo Monotalk (single-speaker mini-talk) delivered by ONE speaker ("${soloSpeaker.name}" as "host" with "gender": "${soloSpeaker.gender}"). Do NOT include a second host or co-host banter.`
         : `two-host English Podcast conversation between a female host ("Maya" as "host" with "gender": "female") and a male guest ("Liam" as "guest" with "gender": "male")`;
 
+      const isEasyLevel = (level === "A1" || level === "A2");
+      const levelGuide = isEasyLevel
+        ? `STRICT CEFR ${level} (Elementary/Beginner) COMPLEXITY: Use short, clear everyday sentences (7–13 words each), simple Present/Past/Future tenses, high-frequency everyday words (excluding the target vocabulary), ZERO idioms, ZERO slang like "battleground/dawn till dusk/burns out", and zero complex clauses.`
+        : (level === "B1"
+          ? `STRICT CEFR B1 (Intermediate) COMPLEXITY: Natural everyday conversational English (10–16 words per turn), relatable daily examples, clear linking words, and moderate phrasal verbs.`
+          : `STRICT CEFR ${level} (Upper-Intermediate/Advanced) COMPLEXITY: Rich native-like fluency, natural idioms, nuanced viewpoints, and varied complex sentence structures.`);
+
       const models = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"];
       const prompt = `You are ListenCraft AI — an expert English Audio Scriptwriter & ESL Assessment Designer (BBC 6 Minute English / TED Talks Daily style).
 Create an authentic, engaging, natural CEFR ${level} ${formatRule} naturally incorporating EVERY target vocabulary item below:
 Target vocabulary: ${JSON.stringify(words)}
+
+${levelGuide}
 
 STRICT QUALITY & FORMAT RULES:
 1. "title": Short, punchy 3–6 word episode title (NO hashtags, NO generic "Podcast #123").
 2. "sentences": Array of ${isMonotalk ? "8–12 cohesive spoken talk segments by " + soloSpeaker.name : "10–14 natural spoken dialogue turns between Maya (female host) and Liam (male guest)"}. Use real spoken rhythm: contractions, genuine reactions, smooth topic transitions, relatable everyday anecdotes, zero textbook stiffness. Every target vocabulary item MUST appear naturally in its exact form in at least one sentence. Each item has: { "speaker": ${isMonotalk ? '"host"' : '"host" | "guest"'}, "name": "${isMonotalk ? soloSpeaker.name : '...'}", "gender": ${isMonotalk ? `"${soloSpeaker.gender}"` : '"female" | "male"'}, "en": "...", "vi": "..." }.
 3. "task1": Array of at least 8 fill-in-the-blank listening items taken DIRECTLY from "sentences", ordered STRICTLY chronologically by "sentenceIndex" ascending (same order listeners hear them). CRITICAL: Each blank ("_____") and "answer" MUST be ONE SINGLE WORD ONLY (never 2+ words; if the target vocabulary is a phrase like "put out the rubbish", blank only one core keyword like "rubbish" so the sentence keeps "put out the _____"). Include "answer", "posHint", "maskedSentence", "fullSentence", "sentenceVi", "sentenceIndex".
 4. "task2": Array of 8 True/False comprehension statements (4 true, 4 false) ordered chronologically by "sentenceIndex" ascending that PARAPHRASE the audio ideas (NEVER copy-paste sentences verbatim with "According to the podcast", and NEVER use awkward templates). Make false items plausible misunderstandings. Include "statement", "isTrue", "evidence" (exact sentence from "sentences"), "evidenceVi", "sentenceIndex".
-5. "vocabEntries": Array covering ALL target items with "term", "pos", "ipa" (accurate IPA), "vi" (concise Vietnamese gloss), and "def" (clear, distinct English definition).
+5. "vocabEntries": Array covering ALL target items with "term", "pos", "ipa" (accurate IPA), "vi" (concise Vietnamese gloss), and "def" (clear, accurate English definition matching Oxford Learner's style — NEVER put the target word itself inside "def").
 
 Return strictly valid JSON:
 {
@@ -2402,13 +2808,19 @@ Return strictly valid JSON:
             .map((t, idx) => ({ ...t, id: idx + 1 }));
 
           const vocabEntries = (parsed.vocabEntries && parsed.vocabEntries.length ? parsed.vocabEntries : words.map(w => getVocabLexicalInfo(w)))
-            .map(v => ({
-              term: String(v.term || "").trim(),
-              pos: String(v.pos || "Key term"),
-              ipa: String(v.ipa || "/ˈtɜːm/"),
-              vi: String(v.vi || ""),
-              def: String(v.def || `Key expression "${v.term}" discussed in the episode.`)
-            }))
+            .map(v => {
+              const term = String(v.term || "").trim();
+              const localFallback = getVocabLexicalInfo(term);
+              const rawDef = String(v.def || "").trim();
+              const safeDef = sanitizeDefinitionNoLeak(rawDef || localFallback.def, term);
+              return {
+                term,
+                pos: String(v.pos || localFallback.pos || "Vocabulary"),
+                ipa: String(v.ipa || localFallback.ipa || ""),
+                vi: String(v.vi || localFallback.vi || ""),
+                def: safeDef
+              };
+            })
             .filter(v => v.term && (v.def || v.vi));
 
           const allDefs = vocabEntries.map(v => v.def || v.vi);
@@ -2445,6 +2857,27 @@ Return strictly valid JSON:
     const UNIT_PODCAST_BLUEPRINTS = {
       "10-0": {
         title: "Sharing the Load at Home",
+        easyTurns: [
+          ["host", "Hi everyone, I'm Maya. Today Liam and I are talking about how families share household chores at home.", "Chào mọi người, mình là Maya. Hôm nay mình và Liam sẽ nói về cách gia đình chia sẻ việc nhà."],
+          ["guest", "Hi Maya! When I was young, my dad was the breadwinner and my mom worked hard at home every day.", "Chào Maya! Hồi nhỏ bố mình là trụ cột kinh tế, còn mẹ mình làm việc nhà rất chăm chỉ mỗi ngày."],
+          ["host", "Yes, many moms were full-time homemakers. Each homemaker cooked meals and cleaned the house.", "Đúng vậy, nhiều người mẹ là nội trợ toàn thời gian. Mỗi người nội trợ đều nấu ăn và dọn dẹp nhà cửa."],
+          ["guest", "Today my sister and her husband both have jobs. They share the responsibility so everyone can rest.", "Ngày nay chị gái và anh rể mình đều đi làm. Họ chia sẻ trách nhiệm để mọi người cùng có thời gian nghỉ ngơi."],
+          ["host", "That sounds very fair! Who buys the groceries for their kitchen?", "Nghe thật công bằng! Ai là người đi mua thực phẩm cho căn bếp của họ vậy?"],
+          ["guest", "My sister buys food on Friday, and their son helps with the laundry on Saturday morning.", "Chị mình mua đồ ăn vào thứ Sáu, còn con trai họ phụ việc giặt giũ vào sáng thứ Bảy."],
+          ["host", "Nice! Do the kids also take turns to put out the rubbish before dinner?", "Hay quá! Các bạn nhỏ có thay phiên nhau mang rác ra đổ trước bữa tối không?"],
+          ["guest", "Yes, their daughter does that job! Simple daily habits strengthen family bonds and make home happy.", "Có chứ, con gái họ làm việc đó! Thói quen đơn giản mỗi ngày giúp gắn kết tình cảm gia đình và làm tổ ấm vui hơn."],
+          ["host", "I agree. Helping each other makes family life much easier.", "Mình đồng ý. Giúp đỡ lẫn nhau khiến cuộc sống gia đình nhẹ nhàng hơn nhiều."]
+        ],
+        easyTf: [
+          ["In Liam's childhood home, both parents worked outside to earn money.", false, 1],
+          ["Maya says many homemakers worked hard cooking and cleaning.", true, 2],
+          ["Liam's sister and her husband share duties so everyone gets rest.", true, 3],
+          ["Liam's sister buys groceries on Friday.", true, 5],
+          ["Their teenage son helps with the laundry on Saturday morning.", true, 5],
+          ["Nobody in the family takes turns to put out the rubbish.", false, 6],
+          ["Small daily habits make family relationships weaker.", false, 7],
+          ["Maya thinks helping each other makes family life easier.", true, 8]
+        ],
         turns: [
           ["host", "Welcome back to Everyday Talks. Today Liam and I are talking about how families divide household chores without turning Sunday into a battleground.", "Chào mừng trở lại Everyday Talks. Hôm nay tôi và Liam sẽ bàn về cách gia đình chia sẻ việc nhà mà không biến Chủ nhật thành cuộc chiến."],
           ["guest", "Right, Maya! Growing up, my dad was the sole breadwinner, so everyone assumed my mom would handle everything indoors on her own.", "Đúng vậy, Maya! Ngày nhỏ bố tôi là trụ cột kinh tế duy nhất, nên ai cũng mặc định mẹ tôi sẽ tự lo hết mọi việc trong nhà."],
@@ -2469,6 +2902,27 @@ Return strictly valid JSON:
       },
       "10-1": {
         title: "Small Habits, Smaller Footprint",
+        easyTurns: [
+          ["host", "Hi everyone, I'm Maya. Today we are asking a simple question: can small habits reduce our carbon footprint?", "Chào mọi người, mình là Maya. Hôm nay chúng ta hỏi một câu đơn giản: thói quen nhỏ có thể giảm dấu chân carbon không?"],
+          ["guest", "Yes, they really help when we choose sustainable habits every week.", "Có chứ, chúng thực sự giúp ích khi chúng ta chọn thói quen bền vững mỗi tuần."],
+          ["host", "I see you brought your own metal cup today. That is very eco-friendly!", "Mình thấy hôm nay bạn mang ly kim loại riêng. Điều đó rất thân thiện với môi trường!"],
+          ["guest", "Thanks! I also ride my bike to school to lower my travel emission.", "Cảm ơn! Mình cũng đạp xe tới trường để giảm lượng khí thải đi lại."],
+          ["host", "That is great! People do not need a lot of money to adopt a green lifestyle.", "Hay quá! Mọi người không cần nhiều tiền để sống xanh đâu."],
+          ["guest", "Right. You can turn off extra lights or keep clean glass jars to reuse at home.", "Đúng rồi. Bạn có thể tắt bớt đèn hoặc giữ lại lọ thủy tinh sạch để tái sử dụng ở nhà."],
+          ["host", "And cities also help when they build solar and wind farms for renewable energy.", "Và thành phố cũng góp sức khi xây dựng điện mặt trời và điện gió cho năng lượng tái tạo."],
+          ["guest", "True! Stopping deforestation and planting trees keep our air and forests healthy.", "Đúng vậy! Ngăn nạn phá rừng và trồng thêm cây giúp không khí và rừng luôn khỏe mạnh."],
+          ["host", "So let's start with one easy green habit today.", "Vậy hãy bắt đầu với một thói quen xanh dễ dàng ngay hôm nay nhé."]
+        ],
+        easyTf: [
+          ["Liam thinks weekly sustainable habits can help the planet.", true, 1],
+          ["Maya notices Liam brought his own metal cup.", true, 2],
+          ["Liam drives a car to school every day to lower emissions.", false, 3],
+          ["Maya thinks people need lots of money to live a green lifestyle.", false, 4],
+          ["Reusing glass jars is an easy habit to try at home.", true, 5],
+          ["Solar and wind power are types of renewable energy.", true, 6],
+          ["Stopping deforestation helps keep air and forests healthy.", true, 7],
+          ["Maya wants listeners to wait ten years before starting green habits.", false, 8]
+        ],
         turns: [
           ["host", "Hey everyone, I'm Maya. Today we're asking a simple question: do small green choices actually shrink our carbon footprint?", "Chào mọi người, mình là Maya. Hôm nay chúng ta đặt một câu hỏi đơn giản: những lựa chọn xanh nhỏ bé có thực sự thu nhỏ dấu chân carbon không?"],
           ["guest", "They definitely add up, especially when communities commit to sustainable habits rather than one-week trends.", "Chắc chắn là có cộng dồn, đặc biệt khi cộng đồng cam kết với những thói quen bền vững thay vì trào lưu một tuần."],
@@ -2493,6 +2947,27 @@ Return strictly valid JSON:
       },
       "10-2": {
         title: "Behind the Music Stage",
+        easyTurns: [
+          ["host", "Hi everyone! Liam, did you once sing on a TV talent show?", "Chào mọi người! Liam, ngày trước bạn từng hát trên một chương trình tìm kiếm tài năng trên TV à?"],
+          ["guest", "Yes, I did! Backstage, many young players checked each musical instrument before going on stage.", "Đúng rồi! Ở hậu trường, nhiều bạn trẻ kiểm tra từng nhạc cụ trước khi bước ra sân khấu."],
+          ["host", "Was it like playing at a friendly school concert?", "Cảm giác có giống biểu diễn ở buổi hòa nhạc ở trường không?"],
+          ["guest", "No! At school friends smile and cheer, but on TV every judge writes quick notes if you miss one note.", "Không đâu! Ở trường bạn bè mỉm cười cổ vũ, nhưng trên TV mỗi giám khảo đều ghi chú ngay nếu bạn hát sai một nốt."],
+          ["host", "That sounds scary! Did you enjoy getting to perform under the bright lights?", "Nghe hồi hộp thật! Bạn có thích cảm giác được biểu diễn dưới ánh đèn sân khấu không?"],
+          ["guest", "Yes! Once the music began, the warm audience clapped along and I felt calm.", "Có chứ! Khi nhạc nổi lên, khán giả nhiệt tình vỗ tay theo và mình thấy bình tĩnh lại."],
+          ["host", "Did any singers from your show make new songs later?", "Có ca sĩ nào từ chương trình của bạn ra bài hát mới sau đó không?"],
+          ["guest", "Yes! One girl released her first single in October, and it later went platinum!", "Có! Một bạn nữ phát hành đĩa đơn đầu tay vào tháng Mười, và sau đó bài hát đã đạt đĩa bạch kim!"],
+          ["host", "What an exciting story! Music brings people together everywhere.", "Câu chuyện thú vị thật! Âm nhạc luôn kết nối mọi người ở khắp nơi."]
+        ],
+        easyTf: [
+          ["Liam once sang on a TV talent show.", true, 0],
+          ["Young players checked their musical instruments backstage.", true, 1],
+          ["School concerts felt much stricter than the TV show.", false, 3],
+          ["On TV, judges take notes if you miss a note.", true, 3],
+          ["The audience clapped along and helped Liam feel calm.", true, 5],
+          ["No singers from Liam's show made music later.", false, 7],
+          ["One singer's first single reached platinum status.", true, 7],
+          ["Maya was a judge on Liam's TV show.", false, 0]
+        ],
         turns: [
           ["host", "Welcome to Culture Beat! Liam, you actually auditioned for a national talent show a few years back, didn't you?", "Chào mừng đến Culture Beat! Liam, vài năm trước bạn từng đi thử giọng cho một chương trình tìm kiếm tài năng toàn quốc đúng không?"],
           ["guest", "I did! Backstage was wild—dozens of nervous teens tuning every kind of musical instrument before walking out.", "Đúng rồi! Hậu trường náo nhiệt lắm—hàng chục bạn trẻ hồi hộp lên dây đủ loại nhạc cụ trước khi bước ra sân khấu."],
@@ -2542,28 +3017,39 @@ Return strictly valid JSON:
       const words = unitObj.words || [];
       const cleanTopic = unitObj.unit.replace(/^Unit \d+:\s*/i, "");
       const infoList = words.map(w => getVocabLexicalInfo(w));
+      const isEasy = (level === "A1" || level === "A2");
       const turns = [];
       const wordLocations = [];
 
       turns.push({
         speaker: "host",
         name: "Maya",
-        en: `Welcome back to ListenCraft Radio. Today Liam and I are diving into "${cleanTopic}", a topic that affects everyday student life more than we notice.`,
-        vi: `Chào mừng trở lại ListenCraft Radio. Hôm nay mình và Liam sẽ cùng bàn về "${cleanTopic}", chủ đề gắn với đời sống học sinh hơn chúng ta tưởng.`
+        en: isEasy
+          ? `Hi everyone! Today Liam and I are talking about "${cleanTopic}". It is a useful topic for students every day.`
+          : `Welcome back to ListenCraft Radio. Today Liam and I are diving into "${cleanTopic}", a topic that shapes everyday life more than we notice.`,
+        vi: `Chào mừng trở lại ListenCraft Radio. Hôm nay mình và Liam sẽ cùng bàn về "${cleanTopic}", chủ đề gần gũi với đời sống hằng ngày.`
       });
       turns.push({
         speaker: "guest",
         name: "Liam",
-        en: `Thanks, Maya! Honestly, "${cleanTopic}" sounds huge on paper, but it really comes down to real stories and small choices people make every day.`,
-        vi: `Cảm ơn Maya! Thật ra "${cleanTopic}" nghe có vẻ lớn lao trên sách vở, nhưng thực chất lại xoay quanh những câu chuyện và lựa chọn rất đời thường.`
+        en: isEasy
+          ? `Hi Maya! "${cleanTopic}" sounds big, but we can understand it through simple daily examples.`
+          : `Thanks, Maya! Honestly, "${cleanTopic}" sounds huge on paper, but it comes down to real stories and choices people make every day.`,
+        vi: `Cảm ơn Maya! "${cleanTopic}" nghe có vẻ lớn, nhưng mình có thể hiểu rất rõ qua những ví dụ và câu chuyện đời thường.`
       });
 
-      const hostQuestions = [
-        w => `Wait—how does ${w.term} actually show up in real life?`,
-        w => `That's interesting. What's a concrete example of ${w.term} you've seen recently?`,
-        w => `Right, and I guess ${w.term} ties directly into what students deal with too?`,
-        w => `Makes sense. How can young people approach ${w.term} in a practical way?`
-      ];
+      const hostQuestions = isEasy
+        ? [
+            w => `Can you share an easy example of ${w.term}?`,
+            w => `How do students use ${w.term} in daily life?`,
+            w => `And what about ${w.term}? Why does it matter?`
+          ]
+        : [
+            w => `Wait—how does ${w.term} actually show up in real life?`,
+            w => `That's interesting. What's a concrete example of ${w.term} you've seen recently?`,
+            w => `Right, and I guess ${w.term} ties directly into what young people deal with too?`,
+            w => `Makes sense. How can people approach ${w.term} in a practical way?`
+          ];
 
       infoList.forEach((info, idx) => {
         if (idx % 2 === 0 && idx > 0) {
@@ -2571,23 +3057,33 @@ Return strictly valid JSON:
             speaker: "host",
             name: "Maya",
             en: hostQuestions[(idx / 2) % hostQuestions.length | 0](info),
-            vi: `Vậy còn yếu tố "${info.vi}" thì thể hiện ra sao trong thực tế hằng ngày?`
+            vi: `Vậy còn "${info.vi || info.term}" thì thể hiện ra sao trong thực tế hằng ngày?`
           });
         }
-        const sentEn = info.en || `People are paying much closer attention to ${info.term} in everyday conversations.`;
-        const sentVi = info.viSent || `Mọi người đang quan tâm nhiều hơn tới ${info.vi} trong đời sống hằng ngày.`;
+        const sentEn = isEasy
+          ? `In daily life, ${info.term} helps people work better and feel happier together.`
+          : (info.en || `People are paying much closer attention to ${info.term} in everyday conversations.`);
+        const sentVi = isEasy
+          ? `Trong cuộc sống hằng ngày, ${info.vi || info.term} giúp mọi người làm việc tốt hơn và vui hơn cùng nhau.`
+          : (info.viSent || `Mọi người đang quan tâm nhiều hơn tới ${info.vi || info.term} trong đời sống hằng ngày.`);
+        // Prefer rich contextual dictionary sentence for B1+ and keep crisp clear sentences for A1/A2 if dictionary sentence is long (>16 words)
+        const dictWordCount = info.en ? info.en.trim().split(/\s+/).length : 99;
+        const chosenEn = (isEasy && dictWordCount > 14) ? sentEn : (info.en || sentEn);
+        const chosenVi = (isEasy && dictWordCount > 14) ? sentVi : (info.viSent || sentVi);
         const speaker = idx % 2 === 0 ? "guest" : "host";
         const name = speaker === "guest" ? "Liam" : "Maya";
         const sentenceIndex = turns.length;
-        turns.push({ speaker, name, en: sentEn, vi: sentVi });
-        wordLocations.push({ info, sentenceIndex, sentence: sentEn, sentenceVi: sentVi });
+        turns.push({ speaker, name, en: chosenEn, vi: chosenVi });
+        wordLocations.push({ info, sentenceIndex, sentence: chosenEn, sentenceVi: chosenVi });
       });
 
       turns.push({
         speaker: "host",
         name: "Maya",
-        en: `Great points today, Liam. Thanks for listening, everyone—try noticing one of these ideas in your own week!`,
-        vi: `Những góc nhìn rất hay, cảm ơn Liam. Cảm ơn các bạn đã lắng nghe—hãy thử áp dụng một ý tưởng trong tuần này nhé!`
+        en: isEasy
+          ? `Thanks, Liam! Thank you for listening, everyone—try one of these words this week.`
+          : `Great points today, Liam. Thanks for listening, everyone—try noticing one of these ideas in your own week!`,
+        vi: `Cảm ơn Liam và cảm ơn các bạn đã lắng nghe—hãy thử dùng một trong những từ này trong tuần nhé!`
       });
 
       return { title: cleanTopic, turns, wordLocations };
@@ -2748,7 +3244,11 @@ Return strictly valid JSON:
         const blueprint = UNIT_PODCAST_BLUEPRINTS[unitMatch.key];
         if (blueprint) {
           title = blueprint.title;
-          turns = blueprint.turns.map(([sp, en, vi]) => ({
+          const useEasyBlueprint = (level === "A1" || level === "A2") && Array.isArray(blueprint.easyTurns);
+          const chosenTurns = useEasyBlueprint ? blueprint.easyTurns : blueprint.turns;
+          const chosenTf = (useEasyBlueprint && Array.isArray(blueprint.easyTf)) ? blueprint.easyTf : blueprint.tf;
+
+          turns = chosenTurns.map(([sp, en, vi]) => ({
             speaker: sp,
             name: sp === "guest" ? "Liam" : "Maya",
             en,
@@ -2767,7 +3267,8 @@ Return strictly valid JSON:
 
           const extraWords = [];
           allTargetSet.forEach((origWord, lower) => {
-            const foundIdx = turns.findIndex(t => new RegExp(`\\b${escapeRegExp(origWord)}\\b`, "i").test(t.en));
+            const normWord = origWord.replace(/-/g, "[-\\s]");
+            const foundIdx = turns.findIndex(t => new RegExp(`\\b${normWord}\\b`, "i").test(t.en));
             if (foundIdx >= 0) {
               wordLocations.push({
                 info: getVocabLexicalInfo(origWord),
@@ -2794,7 +3295,7 @@ Return strictly valid JSON:
             if (outro) turns.push(outro);
           }
 
-          task2Raw = blueprint.tf.map(([statement, isTrue, sentIdx], idx) => {
+          task2Raw = chosenTf.map(([statement, isTrue, sentIdx], idx) => {
             const safeIdx = Math.min(sentIdx, turns.length - 1);
             return {
               id: idx + 1,
@@ -3030,13 +3531,17 @@ Return strictly valid JSON:
         showToast("AI busy or quota reached. Switched to built-in studio.", "warning");
       }
 
+      if (statusEl) statusEl.textContent = "Checking word definitions & building your episode...";
+      await enrichMissingVocabWords(appState.vocabulary).catch(() => {});
+      if (appState.generationCancelled) return;
+
       clearTimeout(appState.generationTimer);
       appState.generationTimer = setTimeout(() => {
         if (appState.generationCancelled) return;
         const lesson = generateUniquePodcastLesson(appState.vocabulary, appState.level, activeFormat);
         if (barEl) barEl.style.width = "100%";
         renderLessonPractice(lesson);
-      }, 280);
+      }, 200);
     }
 
     function cancelGenerationAndFallback() {
@@ -3782,7 +4287,7 @@ Return strictly valid JSON:
       if (promptBox) {
         if (appState.lab.mode === "shadow") {
           if (isTranscriptUnlocked()) {
-            promptBox.textContent = t.en;
+            promptBox.innerHTML = renderInteractiveTextHtml(t.en, t.en);
             promptBox.className = "p-3.5 rounded-xl bg-white border border-slate-200 text-sm font-medium text-slate-800 leading-relaxed";
           } else {
             promptBox.textContent = "🔒 Complete Tasks 1, 2, and 3 to view script lines in Shadowing mode (you can still listen & record!).";
@@ -3999,9 +4504,23 @@ Return strictly valid JSON:
         const passageEl = document.getElementById("readingPassageText");
         const fullScriptEn = document.getElementById("fullScriptEn");
         if (passageEl) passageEl.innerHTML = "";
-        if (fullScriptEn) fullScriptEn.textContent = "";
+        if (fullScriptEn) fullScriptEn.innerHTML = "";
       }
       renderLabLine();
+    }
+
+    function renderInteractiveTextHtml(text, contextSentence = "") {
+      const str = String(text || "");
+      const ctxSafe = escapeHtml(contextSentence || str);
+      return str.split(/([A-Za-z][A-Za-z'’\-]*)/g).map((part, i) => {
+        if (i % 2 === 1) {
+          const cleanWord = part.replace(/^['’\-]+|['’\-]+$/g, "");
+          if (cleanWord.length >= 2) {
+            return `<span class="script-word rounded px-0.5 cursor-pointer hover:bg-amber-100 hover:text-indigo-900 underline decoration-dotted decoration-slate-300 hover:decoration-indigo-500 transition-colors" data-word="${escapeHtml(cleanWord)}" data-context="${ctxSafe}" onmouseenter="onScriptWordHover(event, this)" onmouseleave="scheduleHideWordTooltip()" onclick="onScriptWordClick(event, this)">${escapeHtml(part)}</span>`;
+          }
+        }
+        return escapeHtml(part);
+      }).join("");
     }
 
     function renderUnlockedScriptContent() {
@@ -4016,9 +4535,9 @@ Return strictly valid JSON:
               ? "bg-violet-100 text-violet-800"
               : "bg-indigo-100 text-indigo-800";
             return `
-              <div data-sent-idx="${idx}" onclick="jumpToSentenceAudio(${idx})" title="Click to play from this line" class="cursor-pointer hover:bg-indigo-50/60 p-1.5 rounded-xl transition-colors">
-                <span class="inline-block px-1.5 py-0.5 rounded-md text-[10px] font-extrabold uppercase mr-1.5 ${badgeCls}">${escapeHtml(t.name)}</span>
-                <span>${escapeHtml(t.en)}</span>
+              <div data-sent-idx="${idx}" onclick="jumpToSentenceAudio(${idx})" title="Click badge to play line • Hover or click any word for meaning & flashcards" class="hover:bg-indigo-50/40 p-1.5 rounded-xl transition-colors">
+                <span class="inline-block px-1.5 py-0.5 rounded-md text-[10px] font-extrabold uppercase mr-1.5 cursor-pointer ${badgeCls}">${escapeHtml(t.name)}</span>
+                <span>${renderInteractiveTextHtml(t.en, t.en)}</span>
               </div>
             `;
           })
@@ -4031,7 +4550,17 @@ Return strictly valid JSON:
       }
       const fullEn = document.getElementById("fullScriptEn");
       const fullVi = document.getElementById("fullScriptVi");
-      if (fullEn) fullEn.textContent = turns.map(t => `${t.name}: ${t.en}`).join("\n\n");
+      if (fullEn) {
+        fullEn.innerHTML = turns.map((t, idx) => {
+          const badgeCls = t.speaker === "guest" ? "bg-violet-100 text-violet-800" : "bg-indigo-100 text-indigo-800";
+          return `
+            <div class="mb-2.5 last:mb-0 leading-relaxed">
+              <span onclick="jumpToSentenceAudio(${idx})" class="inline-block px-1.5 py-0.5 rounded-md text-[10px] font-extrabold uppercase mr-1.5 cursor-pointer ${badgeCls}">${escapeHtml(t.name)}</span>
+              <span>${renderInteractiveTextHtml(t.en, t.en)}</span>
+            </div>
+          `;
+        }).join("");
+      }
       if (fullVi) {
         fullVi.textContent = lesson.translationVi;
         fullVi.classList.toggle("hidden", !appState.showScriptTranslation);
@@ -4119,6 +4648,8 @@ Return strictly valid JSON:
       renderTask2();
       renderTask3();
       updateTranscriptLockUI();
+      appState.activeFlashcardSource = "episode";
+      syncFlashcardSourceSelector();
       renderFlashcard3d();
       switchTab("task1");
     }
@@ -4436,10 +4967,430 @@ Return strictly valid JSON:
       if (statusEl) { statusEl.textContent = "Pending"; statusEl.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600"; }
     }
 
+    // --- Persistent Flashcard Decks & Interactive Script Lookup ---
+    function loadSavedDecks() {
+      try {
+        const raw = localStorage.getItem(FLASHCARD_DECKS_STORAGE_KEY);
+        if (!raw) {
+          appState.savedDecks = [];
+          appState.lastUsedDeckId = null;
+          return;
+        }
+        const parsed = JSON.parse(raw);
+        appState.savedDecks = Array.isArray(parsed?.decks) ? parsed.decks : (Array.isArray(parsed) ? parsed : []);
+        appState.lastUsedDeckId = parsed?.lastUsedDeckId || (appState.savedDecks[0]?.id || null);
+      } catch (_) {
+        appState.savedDecks = [];
+        appState.lastUsedDeckId = null;
+      }
+      updateDecksBadge();
+    }
+
+    function persistSavedDecks() {
+      try {
+        localStorage.setItem(FLASHCARD_DECKS_STORAGE_KEY, JSON.stringify({
+          decks: appState.savedDecks,
+          lastUsedDeckId: appState.lastUsedDeckId
+        }));
+      } catch (_) {}
+      updateDecksBadge();
+      syncFlashcardSourceSelector();
+    }
+
+    function updateDecksBadge() {
+      const badge = document.getElementById("decksCountBadge");
+      const totalCards = (appState.savedDecks || []).reduce((sum, d) => sum + ((d.cards || []).length), 0);
+      if (badge) badge.textContent = String(totalCards);
+    }
+
+    function createFlashcardDeck(name) {
+      const cleanName = String(name || "").trim();
+      if (!cleanName) return null;
+      const existing = appState.savedDecks.find(d => d.name.toLowerCase() === cleanName.toLowerCase());
+      if (existing) {
+        appState.lastUsedDeckId = existing.id;
+        persistSavedDecks();
+        return existing;
+      }
+      const deck = {
+        id: `deck_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        name: cleanName,
+        createdAt: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric" }),
+        cards: []
+      };
+      appState.savedDecks.unshift(deck);
+      appState.lastUsedDeckId = deck.id;
+      persistSavedDecks();
+      return deck;
+    }
+
+    function addCardToDeck(deckId, cardObj) {
+      const deck = appState.savedDecks.find(d => d.id === deckId);
+      if (!deck) return false;
+      const termClean = String(cardObj?.term || "").trim();
+      if (!termClean) return false;
+      const existingIdx = deck.cards.findIndex(c => c.term.toLowerCase() === termClean.toLowerCase());
+      const normalizedCard = {
+        id: `fc_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        term: termClean,
+        pos: String(cardObj.pos || "Vocabulary"),
+        ipa: String(cardObj.ipa || ""),
+        vi: String(cardObj.vi || ""),
+        def: String(cardObj.def || ""),
+        context: String(cardObj.context || ""),
+        savedAt: Date.now()
+      };
+      if (existingIdx >= 0) deck.cards[existingIdx] = normalizedCard;
+      else deck.cards.unshift(normalizedCard);
+      appState.lastUsedDeckId = deck.id;
+      persistSavedDecks();
+      return true;
+    }
+
+    function deleteCardFromDeck(deckId, cardId) {
+      const deck = appState.savedDecks.find(d => d.id === deckId);
+      if (!deck) return;
+      deck.cards = deck.cards.filter(c => c.id !== cardId);
+      persistSavedDecks();
+      renderDecksModalBody();
+      if (appState.activeFlashcardSource === `deck:${deckId}`) renderFlashcard3d();
+    }
+
+    function deleteFlashcardDeck(deckId) {
+      appState.savedDecks = appState.savedDecks.filter(d => d.id !== deckId);
+      if (appState.lastUsedDeckId === deckId) {
+        appState.lastUsedDeckId = appState.savedDecks[0]?.id || null;
+      }
+      if (appState.activeFlashcardSource === `deck:${deckId}`) {
+        appState.activeFlashcardSource = "episode";
+      }
+      persistSavedDecks();
+      renderDecksModalBody();
+      renderFlashcard3d();
+      showToast("Flashcard deck deleted.", "info");
+    }
+
+    let hoverHideTimer = null;
+    let currentHoveredWord = "";
+
+    function positionHoverTooltip(el) {
+      const tip = document.getElementById("scriptHoverTooltip");
+      if (!tip || !el) return;
+      const rect = el.getBoundingClientRect();
+      const vw = window.innerWidth || 1024;
+      const tipW = Math.min(280, vw - 24);
+      let left = rect.left;
+      if (left + tipW > vw - 12) left = Math.max(12, vw - tipW - 12);
+      let top = rect.top - tip.offsetHeight - 8;
+      if (top < 12) top = rect.bottom + 8;
+      tip.style.left = `${Math.round(left)}px`;
+      tip.style.top = `${Math.round(top)}px`;
+    }
+
+    function onScriptWordHover(event, el) {
+      if (!isTranscriptUnlocked()) return;
+      clearTimeout(hoverHideTimer);
+      const word = String(el?.dataset?.word || "").trim();
+      if (!word) return;
+      currentHoveredWord = word;
+
+      const tip = document.getElementById("scriptHoverTooltip");
+      const ttWord = document.getElementById("ttWord");
+      const ttIpa = document.getElementById("ttIpa");
+      const ttPos = document.getElementById("ttPos");
+      const ttVi = document.getElementById("ttVi");
+      if (!tip) return;
+
+      const syncHit = findVocabEntrySync(word);
+      if (ttWord) ttWord.textContent = word;
+      if (ttIpa) ttIpa.textContent = syncHit?.ipa || "";
+      if (ttPos) ttPos.textContent = syncHit?.pos || "Word";
+      if (ttVi) ttVi.textContent = syncHit?.vi ? `🇻🇳 ${syncHit.vi}` : "⏳ Looking up Vietnamese meaning...";
+
+      tip.classList.remove("hidden");
+      positionHoverTooltip(el);
+
+      if (!syncHit || !syncHit.vi) {
+        lookupWordOnline(word).then(onlineHit => {
+          if (currentHoveredWord !== word || tip.classList.contains("hidden")) return;
+          if (onlineHit && ttVi) {
+            if (ttIpa && onlineHit.ipa) ttIpa.textContent = onlineHit.ipa;
+            if (ttPos && onlineHit.pos) ttPos.textContent = onlineHit.pos;
+            ttVi.textContent = onlineHit.vi ? `🇻🇳 ${onlineHit.vi}` : "No gloss found (click to edit & save)";
+            positionHoverTooltip(el);
+          } else if (ttVi) {
+            ttVi.textContent = "Click word to add meaning & save flashcard";
+          }
+        }).catch(() => {});
+      }
+    }
+
+    function scheduleHideWordTooltip() {
+      hoverHideTimer = setTimeout(() => {
+        document.getElementById("scriptHoverTooltip")?.classList.add("hidden");
+        currentHoveredWord = "";
+      }, 90);
+    }
+
+    function onScriptWordClick(event, el) {
+      if (event) event.stopPropagation();
+      if (!isTranscriptUnlocked()) return;
+      document.getElementById("scriptHoverTooltip")?.classList.add("hidden");
+
+      const word = String(el?.dataset?.word || "").trim();
+      const context = String(el?.dataset?.context || "").trim();
+      if (!word) return;
+      openWordSaveModal(word, context);
+    }
+
+    function openWordSaveModal(word, contextSentence = "") {
+      const modal = document.getElementById("wordSaveModal");
+      if (!modal) return;
+      const syncHit = findVocabEntrySync(word);
+      appState.wordInspectorData = {
+        term: word,
+        pos: syncHit?.pos || "Word",
+        ipa: syncHit?.ipa || "",
+        vi: syncHit?.vi || "",
+        def: syncHit?.def || "",
+        context: contextSentence
+      };
+
+      const titleEl = document.getElementById("wsWordTitle");
+      const ipaEl = document.getElementById("wsWordIpa");
+      const posEl = document.getElementById("wsWordPos");
+      const ctxEl = document.getElementById("wsContextBox");
+      const viIn = document.getElementById("wsViInput");
+      const defIn = document.getElementById("wsDefInput");
+
+      if (titleEl) titleEl.textContent = word;
+      if (ipaEl) ipaEl.textContent = syncHit?.ipa || "";
+      if (posEl) posEl.textContent = syncHit?.pos || "Word";
+      if (ctxEl) {
+        ctxEl.textContent = contextSentence ? `"${contextSentence}"` : "";
+        ctxEl.classList.toggle("hidden", !contextSentence);
+      }
+      if (viIn) viIn.value = syncHit?.vi || "";
+      if (defIn) defIn.value = syncHit?.def || "";
+
+      populateWsDeckSelector();
+      modal.classList.remove("hidden");
+
+      if (!syncHit || !syncHit.vi || !syncHit.def) {
+        lookupWordOnline(word).then(onlineHit => {
+          if (!onlineHit || modal.classList.contains("hidden")) return;
+          if (titleEl?.textContent !== word) return;
+          if (ipaEl && !ipaEl.textContent && onlineHit.ipa) ipaEl.textContent = onlineHit.ipa;
+          if (posEl && onlineHit.pos) posEl.textContent = onlineHit.pos;
+          if (viIn && !viIn.value.trim() && onlineHit.vi) viIn.value = onlineHit.vi;
+          if (defIn && !defIn.value.trim() && onlineHit.def) defIn.value = onlineHit.def;
+          appState.wordInspectorData = { ...appState.wordInspectorData, ...onlineHit, term: word, context: contextSentence };
+        }).catch(() => {});
+      }
+    }
+
+    function populateWsDeckSelector() {
+      const existingWrap = document.getElementById("wsExistingDeckWrap");
+      const selectEl = document.getElementById("wsDeckSelect");
+      const newWrap = document.getElementById("wsNewDeckWrap");
+      const newInput = document.getElementById("wsNewDeckNameInput");
+      const decks = appState.savedDecks || [];
+
+      if (newInput) newInput.value = "";
+      if (decks.length && existingWrap && selectEl) {
+        existingWrap.classList.remove("hidden");
+        selectEl.innerHTML = decks.map(d =>
+          `<option value="${escapeHtml(d.id)}">🗂️ ${escapeHtml(d.name)} (${(d.cards || []).length} cards)</option>`
+        ).join("") + `<option value="__new__">+ Create a New Flashcard Deck...</option>`;
+        const targetId = (appState.lastUsedDeckId && decks.some(d => d.id === appState.lastUsedDeckId))
+          ? appState.lastUsedDeckId
+          : decks[0].id;
+        selectEl.value = targetId;
+        if (newWrap) newWrap.classList.toggle("hidden", selectEl.value !== "__new__");
+      } else {
+        existingWrap?.classList.add("hidden");
+        newWrap?.classList.remove("hidden");
+      }
+    }
+
+    function onWsDeckSelectChange(val) {
+      const newWrap = document.getElementById("wsNewDeckWrap");
+      if (newWrap) newWrap.classList.toggle("hidden", val !== "__new__");
+      if (val === "__new__") {
+        document.getElementById("wsNewDeckNameInput")?.focus();
+      }
+    }
+
+    function closeWordSaveModal() {
+      document.getElementById("wordSaveModal")?.classList.add("hidden");
+    }
+
+    function confirmSaveWordToDeck() {
+      const term = document.getElementById("wsWordTitle")?.textContent?.trim() || appState.wordInspectorData?.term;
+      if (!term) return;
+      const vi = document.getElementById("wsViInput")?.value?.trim() || term;
+      const def = document.getElementById("wsDefInput")?.value?.trim() || `Vietnamese meaning: ${vi}`;
+      const pos = document.getElementById("wsWordPos")?.textContent?.trim() || "Vocabulary";
+      const ipa = document.getElementById("wsWordIpa")?.textContent?.trim() || "";
+      const context = appState.wordInspectorData?.context || "";
+
+      const decks = appState.savedDecks || [];
+      const selectEl = document.getElementById("wsDeckSelect");
+      const selectedVal = decks.length ? (selectEl?.value || "__new__") : "__new__";
+      let targetDeck = null;
+
+      if (selectedVal === "__new__") {
+        const newName = document.getElementById("wsNewDeckNameInput")?.value?.trim() || "";
+        if (!newName) {
+          showToast("Please enter a name for your new Flashcard Deck!", "warning");
+          document.getElementById("wsNewDeckNameInput")?.focus();
+          return;
+        }
+        targetDeck = createFlashcardDeck(newName);
+      } else {
+        targetDeck = decks.find(d => d.id === selectedVal);
+      }
+
+      if (!targetDeck) return;
+      addCardToDeck(targetDeck.id, { term, pos, ipa, vi, def, context });
+      closeWordSaveModal();
+      showToast(`Saved "${term}" to deck "${targetDeck.name}"!`, "success");
+    }
+
+    function openDecksModal() {
+      renderDecksModalBody();
+      document.getElementById("decksModal")?.classList.remove("hidden");
+    }
+
+    function closeDecksModal() {
+      document.getElementById("decksModal")?.classList.add("hidden");
+    }
+
+    function createDeckFromModal() {
+      const input = document.getElementById("newDeckModalInput");
+      const name = String(input?.value || "").trim();
+      if (!name) {
+        showToast("Please enter a Flashcard Deck name.", "warning");
+        input?.focus();
+        return;
+      }
+      createFlashcardDeck(name);
+      if (input) input.value = "";
+      renderDecksModalBody();
+      showToast(`Created deck "${name}"!`, "success");
+    }
+
+    function studySavedDeckInPractice(deckId) {
+      const deck = appState.savedDecks.find(d => d.id === deckId);
+      if (!deck || !(deck.cards || []).length) {
+        showToast("This deck has no cards yet. Click any word in an unlocked script to add cards.", "info");
+        return;
+      }
+      appState.activeFlashcardSource = `deck:${deckId}`;
+      appState.flashcardIdx = 0;
+      syncFlashcardSourceSelector();
+      renderFlashcard3d();
+      closeDecksModal();
+      const practiceHidden = document.getElementById("practiceView")?.classList.contains("hidden");
+      if (!practiceHidden) {
+        switchTab("script");
+      } else {
+        showToast(`Deck "${deck.name}" loaded! Open or generate a lesson to flip in 3D Cards.`, "success");
+      }
+    }
+
+    function renderDecksModalBody() {
+      const container = document.getElementById("decksModalBody");
+      if (!container) return;
+      const decks = appState.savedDecks || [];
+      if (!decks.length) {
+        container.innerHTML = `
+          <div class="p-6 rounded-2xl bg-slate-50 border border-dashed border-slate-300 text-center space-y-1.5">
+            <div class="text-2xl">🗂️</div>
+            <div class="text-xs font-extrabold text-slate-700">No saved Flashcard Decks yet</div>
+            <p class="text-[11px] text-slate-500">Complete Tasks 1–3 to unlock a script, then click any word to save it into your own Flashcard Deck.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = decks.map(deck => {
+        const cards = deck.cards || [];
+        return `
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="text-sm font-extrabold text-slate-900">🗂️ ${escapeHtml(deck.name)}</div>
+                <div class="text-[11px] text-slate-500 font-semibold">${cards.length} card${cards.length === 1 ? "" : "s"} • Created ${escapeHtml(deck.createdAt || "")}</div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                ${cards.length ? `<button type="button" onclick="studySavedDeckInPractice('${escapeHtml(deck.id)}')" class="px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-extrabold">🎴 Study</button>` : ""}
+                <button type="button" onclick="deleteFlashcardDeck('${escapeHtml(deck.id)}')" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold">🗑️ Delete</button>
+              </div>
+            </div>
+            ${cards.length ? `
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-44 overflow-y-auto pr-1">
+                ${cards.map(c => `
+                  <div class="p-2.5 rounded-xl bg-white border border-slate-200 flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="text-xs font-extrabold text-slate-900">${escapeHtml(c.term)}</span>
+                        ${c.ipa ? `<span class="text-[10px] text-slate-400">${escapeHtml(c.ipa)}</span>` : ""}
+                        <button type="button" onclick="speakEnglishText('${escapeHtml(c.term).replace(/'/g, "\\'")}')" class="text-[11px] text-indigo-600 hover:text-indigo-800">🔊</button>
+                      </div>
+                      <div class="text-[11px] font-bold text-emerald-700 mt-0.5">${escapeHtml(c.vi || "")}</div>
+                      ${c.def ? `<div class="text-[10px] text-slate-500 line-clamp-2 mt-0.5">${escapeHtml(c.def)}</div>` : ""}
+                    </div>
+                    <button type="button" onclick="deleteCardFromDeck('${escapeHtml(deck.id)}', '${escapeHtml(c.id)}')" class="text-[11px] text-slate-400 hover:text-rose-600 font-bold shrink-0" title="Remove card">✕</button>
+                  </div>
+                `).join("")}
+              </div>
+            ` : `<div class="text-[11px] text-slate-400 italic">Empty deck — click any word in an unlocked script to add flashcards here.</div>`}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function syncFlashcardSourceSelector() {
+      const sel = document.getElementById("flashcardDeckSourceSelect");
+      if (!sel) return;
+      const episodeCount = (appState.currentLesson?.flashcards || []).length;
+      const decks = appState.savedDecks || [];
+      sel.innerHTML = `<option value="episode">🎧 Current Episode (${episodeCount} cards)</option>` +
+        decks.map(d => `<option value="deck:${escapeHtml(d.id)}">🗂️ ${escapeHtml(d.name)} (${(d.cards || []).length} cards)</option>`).join("");
+      const valid = Array.from(sel.options).some(o => o.value === appState.activeFlashcardSource);
+      if (!valid) appState.activeFlashcardSource = "episode";
+      sel.value = appState.activeFlashcardSource;
+    }
+
+    function onFlashcardSourceChange(val) {
+      appState.activeFlashcardSource = val || "episode";
+      appState.flashcardIdx = 0;
+      renderFlashcard3d();
+    }
+
+    function getActiveFlashcardsList() {
+      const src = appState.activeFlashcardSource || "episode";
+      if (src.startsWith("deck:")) {
+        const id = src.slice(5);
+        const found = (appState.savedDecks || []).find(d => d.id === id);
+        if (found && Array.isArray(found.cards)) return found.cards;
+      }
+      return appState.currentLesson?.flashcards || [];
+    }
+
     // --- 3D Flashcards ---
     function renderFlashcard3d() {
-      const cards = appState.currentLesson?.flashcards || [];
-      if (!cards.length) return;
+      const cards = getActiveFlashcardsList();
+      if (!cards.length) {
+        document.getElementById("flashcardCounter").textContent = "Card 0 / 0";
+        document.getElementById("fcPosBadge").textContent = "Empty";
+        document.getElementById("fcFrontTerm").textContent = "No cards yet";
+        document.getElementById("fcFrontIpa").textContent = "";
+        document.getElementById("fcBackDef").textContent = "Click any word in the unlocked script to save flashcards here.";
+        document.getElementById("fcBackVi").textContent = "";
+        return;
+      }
       if (appState.flashcardIdx >= cards.length) appState.flashcardIdx = 0;
       if (appState.flashcardIdx < 0) appState.flashcardIdx = cards.length - 1;
 
@@ -4498,7 +5449,7 @@ Return strictly valid JSON:
     }
 
     function speakCurrentFlashcard() {
-      const cards = appState.currentLesson?.flashcards || [];
+      const cards = getActiveFlashcardsList();
       const card = cards[appState.flashcardIdx];
       if (card?.term) speakEnglishText(card.term);
     }
@@ -4510,8 +5461,10 @@ Return strictly valid JSON:
       try {
         loadVipSession();
         loadVoicePrefs();
+        loadSavedDecks();
         updateApiKeyUI();
         updateHistoryBadge();
+        updateDecksBadge();
         populateUnitSelect();
         renderUnitWordsPreview();
         renderVocabularyChips();
@@ -4519,6 +5472,7 @@ Return strictly valid JSON:
         refreshAvailableVoices();
         syncVoiceStudioUI();
         updateSetupWizardUI();
+        syncFlashcardSourceSelector();
         if ("speechSynthesis" in window) {
           window.speechSynthesis.onvoiceschanged = () => {
             refreshAvailableVoices();
