@@ -755,7 +755,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
               <div>
                 <h3 class="text-base font-extrabold text-slate-900">Task 1 • Fill in the Blanks</h3>
-                <p class="text-xs text-slate-500"><strong class="text-indigo-700">Write ONE WORD ONLY</strong> in each blank (answers follow listening order). Listen 2 full times to unlock single-line replay.</p>
+                <p class="text-xs text-slate-500"><strong class="text-indigo-700">Write ONE WORD ONLY</strong> (a key noun, verb, adjective, or adverb) in listening order. Listen 2 full times to unlock line replay.</p>
               </div>
               <div class="flex items-center gap-2 flex-wrap self-start sm:self-auto">
                 <span id="t1HearLockNote" class="text-[11px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-full">🔒 Hear Line: 0/2 listens</span>
@@ -2642,6 +2642,47 @@
     // =========================================================================
     const BLANK_STOPWORDS = new Set(["a", "an", "the", "to", "of", "for", "in", "on", "at", "by", "with", "out", "up", "down", "off", "over", "into", "from", "and", "or", "as", "is", "are", "was", "were", "be", "being", "been", "do", "does", "did", "make", "made", "take", "took", "taken", "get", "got", "put", "have", "has", "had", "go", "goes", "went", "stay", "keep"]);
 
+    const TASK1_SKIP_WORDS = new Set([
+      "i", "you", "he", "she", "it", "we", "they", "me", "him", "her", "us", "them",
+      "my", "your", "his", "its", "our", "their", "mine", "yours", "ours", "theirs",
+      "this", "that", "these", "those", "here", "there", "who", "whom", "whose", "which", "what", "when", "where", "why", "how",
+      "a", "an", "the", "and", "or", "but", "so", "if", "than", "as", "because", "while", "until", "since", "although", "though",
+      "in", "on", "at", "to", "for", "of", "by", "with", "from", "into", "onto", "upon", "about", "after", "before", "under", "over", "between", "through", "during", "without", "around", "across", "along",
+      "is", "am", "are", "was", "were", "be", "been", "being", "do", "does", "did", "have", "has", "had", "can", "could", "will", "would", "shall", "should", "may", "might", "must",
+      "not", "no", "yes", "yeah", "hi", "hello", "hey", "ok", "okay", "very", "just", "also", "too", "even", "still", "only", "much", "many", "more", "most", "some", "any", "all", "each", "every", "both", "one", "two", "three",
+      "let's", "i'm", "we're", "you're", "they're", "it's", "that's", "don't", "doesn't", "didn't", "can't", "won't", "isn't", "aren't",
+      "maya", "liam", "noah", "everyone", "someone", "anyone", "nobody", "everything", "something", "nothing", "anything", "listenCraft", "listencraft", "everyday"
+    ]);
+
+    const KNOWN_ADVERBS = new Set(["always", "often", "never", "usually", "sometimes", "really", "actually", "honestly", "quietly", "naturally", "quickly", "easily", "simply", "equally", "fairly", "clearly", "carefully", "suddenly", "smoothly", "hard", "fast", "well", "early", "together", "indoors", "outside", "daily", "weekly", "recently", "directly", "completely", "especially", "mostly", "truly", "definitely"]);
+    const KNOWN_ADJECTIVES = new Set(["small", "little", "tiny", "big", "huge", "simple", "easy", "easier", "hard", "good", "better", "best", "bad", "worse", "happy", "happier", "fair", "clean", "dirty", "fresh", "healthy", "modern", "common", "young", "old", "new", "bright", "warm", "calm", "quiet", "busy", "free", "real", "true", "full", "sole", "silent", "friendly", "shared", "green", "solar", "sustainable", "eco-friendly", "nervous", "scary", "exciting", "practical", "important", "helpful", "useful", "strong", "positive", "local", "national", "extra", "clear", "proud", "plastic"]);
+    const KNOWN_VERBS = new Set(["share", "shares", "shared", "sharing", "divide", "divides", "divided", "cook", "cooks", "cooked", "clean", "cleans", "cleaned", "wash", "washes", "handle", "handles", "help", "helps", "helped", "buy", "buys", "bought", "take", "takes", "took", "put", "puts", "carry", "carries", "argue", "skip", "skips", "burn", "burns", "shrink", "lowers", "lower", "reuse", "reduce", "save", "saves", "turn", "turns", "build", "builds", "plant", "planting", "stop", "stopping", "keep", "keeps", "feel", "feels", "felt", "make", "makes", "made", "bring", "brought", "ride", "rides", "start", "started", "learn", "learns", "work", "works", "worked", "stay", "stayed", "try", "tries", "support", "protect", "protects", "solve", "strengthen", "agree", "agreed", "enjoy", "smile", "cheer", "miss", "clap", "clapped", "release", "released", "perform", "chat", "talk", "talking", "remember", "notice", "choose", "chooses", "chose", "need", "want", "think", "know"]);
+
+    function classifyWordPosForBlank(word) {
+      const clean = String(word || "").trim().replace(/^[^A-Za-z-]+|[^A-Za-z-]+$/g, "");
+      if (!clean) return "Noun";
+      const lower = clean.toLowerCase();
+      const dict = findVocabEntrySync(clean);
+      if (dict?.pos) {
+        if (/adverb/i.test(dict.pos)) return "Adverb";
+        if (/adj/i.test(dict.pos)) return "Adjective";
+        if (/verb/i.test(dict.pos) && !/noun/i.test(dict.pos)) return "Verb";
+        if (/noun/i.test(dict.pos) && !/verb/i.test(dict.pos)) return "Noun";
+      }
+      if (KNOWN_ADVERBS.has(lower) || (/ly$/i.test(lower) && lower.length > 4 && !/^(family|only|early|daily|friendly|ugly|lovely)$/i.test(lower))) {
+        return "Adverb";
+      }
+      if (KNOWN_ADJECTIVES.has(lower) || /(able|ible|ful|less|ous|ive|ic|ish|ary)$/i.test(lower)) {
+        return "Adjective";
+      }
+      if (KNOWN_VERBS.has(lower) || /(ize|ise|ate|ify)$/i.test(lower)) {
+        return "Verb";
+      }
+      if (/ed$/i.test(lower) && lower.length > 4) return "Verb";
+      if (/ing$/i.test(lower) && lower.length > 5) return "Verb";
+      return "Noun";
+    }
+
     function pickSingleWordBlank(phrase) {
       const tokens = String(phrase || "").trim().split(/\s+/).filter(Boolean);
       if (!tokens.length) return "";
@@ -2673,15 +2714,117 @@
         masked = directRe.test(full) ? full.replace(directRe, "_____") : `${full} (_____)`;
       }
 
+      const rawPos = String(posHint || "").trim();
+      const singlePos = (!rawPos || /phrase|term|word/i.test(rawPos))
+        ? classifyWordPosForBlank(singleWord)
+        : rawPos;
+
       return {
         id: idx + 1,
         answer: singleWord,
-        posHint: String(posHint || "Key word"),
+        posHint: singlePos,
         maskedSentence: masked,
         fullSentence: full,
         sentenceVi: String(sentenceVi || ""),
         sentenceIndex: Number.isFinite(sentenceIndex) ? sentenceIndex : 0
       };
+    }
+
+    function pickBestContentWordInSentence(sentence, preferPos, targetWordsSet, usedAnswers) {
+      const rawTokens = String(sentence || "").match(/[A-Za-z][A-Za-z'-]*/g) || [];
+      const candidates = [];
+      rawTokens.forEach((tok, tokIdx) => {
+        const clean = tok.replace(/^['-]+|['-]+$/g, "");
+        if (clean.length < 3 || clean.includes("'")) return;
+        const lower = clean.toLowerCase();
+        if (TASK1_SKIP_WORDS.has(lower)) return;
+        if (tokIdx === 0 && /^[A-Z]/.test(clean) && /^(Hi|Yes|No|Well|Thanks|Today|Now|So|Right|That|When|What|How|Nice|True)$/i.test(clean)) return;
+        const pos = classifyWordPosForBlank(clean);
+        let score = 10;
+        if (pos === preferPos) score += 25;
+        if (usedAnswers.has(lower)) score -= 18;
+        if (targetWordsSet.has(lower)) score += 6;
+        if (clean.length >= 5) score += 5;
+        if (pos === "Adverb" || pos === "Adjective" || pos === "Verb" || pos === "Noun") score += 4;
+        candidates.push({ word: clean, pos, score });
+      });
+      if (!candidates.length) return null;
+      candidates.sort((a, b) => b.score - a.score);
+      return candidates[0];
+    }
+
+    function buildDiverseListeningTask1(turns, targetWordLocations, maxItems = 8) {
+      const targetSingleSet = new Set();
+      const targetLocBySent = new Map();
+      (targetWordLocations || []).forEach(loc => {
+        const sw = pickSingleWordBlank(loc.info?.term || "");
+        if (sw) targetSingleSet.add(sw.toLowerCase());
+        if (!targetLocBySent.has(loc.sentenceIndex)) {
+          targetLocBySent.set(loc.sentenceIndex, loc);
+        }
+      });
+
+      const bodyIndices = [];
+      for (let i = 1; i < turns.length; i++) {
+        if (turns[i]?.en && turns[i].en.trim().split(/\s+/).length >= 5) {
+          bodyIndices.push(i);
+        }
+      }
+      if (!bodyIndices.length && turns.length) bodyIndices.push(0);
+
+      // Prefer dropping pure sign-off line if there are enough turns before it
+      const candidateIndices = bodyIndices.length > maxItems
+        ? bodyIndices.slice(0, maxItems)
+        : bodyIndices;
+
+      const posCycle = ["Noun", "Verb", "Adjective", "Adverb"];
+      const usedAnswers = new Set();
+      const items = [];
+
+      candidateIndices.forEach((sIdx, i) => {
+        const turn = turns[sIdx];
+        if (!turn?.en) return;
+        const preferPos = posCycle[i % posCycle.length];
+        const targetLoc = targetLocBySent.get(sIdx);
+
+        // Alternate between blanking key sentence content words (Noun/Verb/Adj/Adv) and target terms
+        let chosen = pickBestContentWordInSentence(turn.en, preferPos, targetSingleSet, usedAnswers);
+        if (targetLoc && i % 2 === 1) {
+          const tSingle = pickSingleWordBlank(targetLoc.info?.term || "");
+          if (tSingle && !usedAnswers.has(tSingle.toLowerCase())) {
+            const tPos = classifyWordPosForBlank(tSingle);
+            chosen = { word: tSingle, pos: tPos };
+          }
+        }
+        if (chosen && chosen.word) {
+          usedAnswers.add(chosen.word.toLowerCase());
+          items.push(buildSingleWordTask1Item(chosen.word, turn.en, chosen.pos, turn.vi, sIdx, items.length));
+        }
+      });
+
+      return items;
+    }
+
+    function buildTask3WithPoolDistractors(vocabEntries) {
+      const entries = vocabEntries || [];
+      const ownDefs = entries.map(v => v.def || v.vi).filter(Boolean);
+      const poolDefs = Object.values(VOCAB_DICTIONARY)
+        .map(v => v.def)
+        .filter(Boolean);
+      return entries.map((info, idx) => {
+        const ans = info.def || info.vi;
+        const localDistractors = ownDefs.filter(d => d !== ans).sort(() => Math.random() - 0.5);
+        const picked = localDistractors.slice(0, 3);
+        if (picked.length < 3) {
+          const extraDistractors = poolDefs
+            .filter(d => d !== ans && !picked.includes(d))
+            .sort(() => Math.random() - 0.5)
+            .slice(0, 3 - picked.length);
+          picked.push(...extraDistractors);
+        }
+        const options = [ans, ...picked].sort(() => Math.random() - 0.5);
+        return { id: idx + 1, term: info.term, ipa: info.ipa, pos: info.pos, answerDef: ans, answerVi: info.vi, options };
+      });
     }
 
     async function generatePodcastWithGeminiAI(words, level, format = appState.format || "podcast") {
@@ -2711,9 +2854,9 @@ ${levelGuide}
 STRICT QUALITY & FORMAT RULES:
 1. "title": Short, punchy 3–6 word episode title (NO hashtags, NO generic "Podcast #123").
 2. "sentences": Array of ${isMonotalk ? "8–12 cohesive spoken talk segments by " + soloSpeaker.name : "10–14 natural spoken dialogue turns between Maya (female host) and Liam (male guest)"}. Use real spoken rhythm: contractions, genuine reactions, smooth topic transitions, relatable everyday anecdotes, zero textbook stiffness. Every target vocabulary item MUST appear naturally in its exact form in at least one sentence. Each item has: { "speaker": ${isMonotalk ? '"host"' : '"host" | "guest"'}, "name": "${isMonotalk ? soloSpeaker.name : '...'}", "gender": ${isMonotalk ? `"${soloSpeaker.gender}"` : '"female" | "male"'}, "en": "...", "vi": "..." }.
-3. "task1": Array of at least 8 fill-in-the-blank listening items taken DIRECTLY from "sentences", ordered STRICTLY chronologically by "sentenceIndex" ascending (same order listeners hear them). CRITICAL: Each blank ("_____") and "answer" MUST be ONE SINGLE WORD ONLY (never 2+ words; if the target vocabulary is a phrase like "put out the rubbish", blank only one core keyword like "rubbish" so the sentence keeps "put out the _____"). Include "answer", "posHint", "maskedSentence", "fullSentence", "sentenceVi", "sentenceIndex".
-4. "task2": Array of 8 True/False comprehension statements (4 true, 4 false) ordered chronologically by "sentenceIndex" ascending that PARAPHRASE the audio ideas (NEVER copy-paste sentences verbatim with "According to the podcast", and NEVER use awkward templates). Make false items plausible misunderstandings. Include "statement", "isTrue", "evidence" (exact sentence from "sentences"), "evidenceVi", "sentenceIndex".
-5. "vocabEntries": Array covering ALL target items with "term", "pos", "ipa" (accurate IPA), "vi" (concise Vietnamese gloss), and "def" (clear, accurate English definition matching Oxford Learner's style — NEVER put the target word itself inside "def").
+3. "task1": Array of at least 6–8 fill-in-the-blank listening items taken DIRECTLY from "sentences", ordered STRICTLY chronologically by "sentenceIndex" ascending. IMPORTANT: Do NOT limit blanks only to the target vocabulary words — pick a natural variety of key Nouns, Verbs, Adjectives, and Adverbs across the sentences. CRITICAL: Each blank ("_____") and "answer" MUST be ONE SINGLE WORD ONLY (never 2+ words). Include "answer", "posHint" ("Noun", "Verb", "Adjective", or "Adverb"), "maskedSentence", "fullSentence", "sentenceVi", "sentenceIndex".
+4. "task2": Array of 6–8 True/False comprehension statements (half true, half false) ordered chronologically by "sentenceIndex" ascending that PARAPHRASE the audio ideas (NEVER copy-paste sentences verbatim with "According to the podcast", and NEVER use awkward templates). Make false items plausible misunderstandings. Include "statement", "isTrue", "evidence" (exact sentence from "sentences"), "evidenceVi", "sentenceIndex".
+5. "vocabEntries": Array covering strictly the user's Target vocabulary items ONLY (${JSON.stringify(words)}) with "term", "pos", "ipa" (accurate IPA), "vi" (concise Vietnamese gloss), and "def" (clear, accurate English definition matching Oxford Learner's style — NEVER put the target word itself inside "def").
 
 Return strictly valid JSON:
 {
@@ -2823,13 +2966,7 @@ Return strictly valid JSON:
             })
             .filter(v => v.term && (v.def || v.vi));
 
-          const allDefs = vocabEntries.map(v => v.def || v.vi);
-          const task3 = vocabEntries.map((info, idx) => {
-            const ans = info.def || info.vi;
-            const distractors = allDefs.filter(d => d !== ans).sort(() => Math.random() - 0.5).slice(0, 3);
-            const options = [ans, ...distractors].sort(() => Math.random() - 0.5);
-            return { id: idx + 1, term: info.term, ipa: info.ipa, pos: info.pos, answerDef: ans, answerVi: info.vi, options };
-          });
+          const task3 = buildTask3WithPoolDistractors(vocabEntries);
 
           return {
             title: String(parsed.title || (isMonotalk ? `AI Solo Monotalk (${level})` : `AI Podcast Studio (${level})`)),
@@ -3255,15 +3392,9 @@ Return strictly valid JSON:
             vi
           }));
 
-          // Map every word in unit + extra user words
-          const unitWords = unitMatch.unitObj.words;
+          // Map strictly user-selected words (no unrequested padding)
           const allTargetSet = new Map();
           cleanedWords.forEach(w => allTargetSet.set(w.toLowerCase(), w));
-          unitWords.forEach(w => {
-            if (allTargetSet.size < 8 && !allTargetSet.has(w.toLowerCase())) {
-              allTargetSet.set(w.toLowerCase(), w);
-            }
-          });
 
           const extraWords = [];
           allTargetSet.forEach((origWord, lower) => {
@@ -3307,11 +3438,10 @@ Return strictly valid JSON:
             };
           });
         } else {
-          // Use unit-cohesive dialogue builder for units 10-3..12-9
+          // Use unit-cohesive dialogue builder strictly for the selected words
           const unitOrderWords = [];
           const seen = new Set();
-          cleanedWords.forEach(w => { seen.add(w.toLowerCase()); unitOrderWords.push(w); });
-          unitMatch.unitObj.words.forEach(w => {
+          cleanedWords.forEach(w => {
             if (!seen.has(w.toLowerCase())) { seen.add(w.toLowerCase()); unitOrderWords.push(w); }
           });
           const builtUnit = buildNaturalUnitDialogueFromMetadata({ unit: unitMatch.unitObj.unit, words: unitOrderWords }, level);
@@ -3320,55 +3450,78 @@ Return strictly valid JSON:
           wordLocations = builtUnit.wordLocations;
         }
       } else {
-        // Custom / Mixed Word Set: Natural Two-Host Conversation
-        const shows = [
-          {
-            title: "Real Talk: Everyday Ideas",
-            introHost: "Hey everyone, welcome back to ListenCraft Radio! Today Liam and I are connecting a fresh set of everyday expressions to real stories.",
-            introHostVi: "Chào mọi người trở lại với ListenCraft Radio! Hôm nay mình và Liam sẽ kết nối loạt cụm từ thực tế qua các câu chuyện đời thường.",
-            introGuest: "Glad to be here, Maya. Listeners asked for practical examples instead of textbook definitions, so let's jump right in.",
-            introGuestVi: "Rất vui được tham gia, Maya. Thính giả muốn nghe ví dụ thực tế thay vì định nghĩa sách giáo khoa, nên mình bắt đầu luôn nhé.",
-            outro: "Thanks for tuning in today! Pick one expression from this episode and use it in a real conversation this week.",
-            outroVi: "Cảm ơn bạn đã lắng nghe hôm nay! Hãy chọn một cụm từ trong tập này và dùng vào cuộc trò chuyện thật tuần này nhé."
-          },
-          {
-            title: "Coffee & Context",
-            introHost: "Welcome to Coffee & Context, where we explore how modern English actually sounds in daily life.",
-            introHostVi: "Chào mừng đến Coffee & Context, nơi chúng ta khám phá tiếng Anh hiện đại thực sự nghe như thế nào ngoài đời.",
-            introGuest: "And today we've got a great mix of ideas—some about daily habits, others about work and the world around us.",
-            introGuestVi: "Và hôm nay chúng ta có nhiều ý tưởng rất hay—từ thói quen hằng ngày đến công việc và thế giới xung quanh.",
-            outro: "That's a wrap for this episode! Replay your favorite line and notice the natural rhythm.",
-            outroVi: "Tập hôm nay đến đây là hết! Hãy nghe lại câu bạn thích nhất và cảm nhận nhịp điệu tự nhiên nhé."
-          }
-        ];
+        // Custom Selected Words Only: cohesive conversation strictly around the user's selected words
+        const isEasy = (level === "A1" || level === "A2");
+        const topicLabel = cleanedWords.slice(0, 2).join(" & ");
+        title = cleanedWords.length === 1
+          ? `Spotlight: ${cleanedWords[0].replace(/\b\w/g, c => c.toUpperCase())}`
+          : (isEasy ? `Everyday Talk: ${topicLabel}` : `Real Talk: ${topicLabel}`);
 
-        const chosenShow = shows[Math.floor(Math.random() * shows.length)];
-        title = chosenShow.title;
+        turns.push({
+          speaker: "host",
+          name: "Maya",
+          en: isEasy
+            ? `Hi everyone, I'm Maya! Today Liam and I are talking about ${topicLabel} in simple daily life.`
+            : `Hey everyone, welcome back to ListenCraft Radio! Today Liam and I are exploring ${topicLabel} through real everyday stories.`,
+          vi: `Chào mọi người, mình là Maya! Hôm nay mình và Liam sẽ trò chuyện về ${topicLabel} trong đời sống hằng ngày.`
+        });
+        turns.push({
+          speaker: "guest",
+          name: "Liam",
+          en: isEasy
+            ? `Hi Maya! Let's share clear, easy examples about ${topicLabel} so everyone can practice.`
+            : `Glad to be here, Maya! Listeners love practical stories rather than dry textbook definitions, so let's jump right in.`,
+          vi: `Chào Maya! Hãy chia sẻ những ví dụ rõ ràng và thực tế về ${topicLabel} để mọi người dễ luyện tập nhé.`
+        });
 
-        turns.push({ speaker: "host", name: "Maya", en: chosenShow.introHost, vi: chosenShow.introHostVi });
-        turns.push({ speaker: "guest", name: "Liam", en: chosenShow.introGuest, vi: chosenShow.introGuestVi });
-
-        const paddedWords = [...cleanedWords];
-        const extraPool = ["confidence", "critical thinking", "balanced diet", "renewable energy", "community service", "lifelong learning", "time management", "ecotourism"];
-        let pIdx = 0;
-        while (paddedWords.length < 8 && pIdx < extraPool.length) {
-          const cand = extraPool[pIdx++];
-          if (!paddedWords.some(w => w.toLowerCase() === cand)) paddedWords.push(cand);
-        }
-
-        paddedWords.forEach((rawWord, idx) => {
+        cleanedWords.forEach((rawWord, idx) => {
           const info = getVocabLexicalInfo(rawWord);
           const built = buildSmartCustomTurnsForWord(info, idx, level);
-          if (built.lead) {
+          if (built.lead && !isEasy) {
             turns.push({ speaker: "host", name: "Maya", en: built.lead.en, vi: built.lead.vi });
           }
           const sp = idx % 2 === 0 ? "guest" : "host";
+          const useSimpleFallback = isEasy && (!info.en || info.en.trim().split(/\s+/).length > 14);
+          const mainEn = useSimpleFallback
+            ? `In everyday life, small habits related to ${info.term} help people stay happy and active.`
+            : built.main.en;
+          const mainVi = useSimpleFallback
+            ? `Trong cuộc sống hằng ngày, những thói quen nhỏ liên quan đến ${info.vi || info.term} giúp mọi người vui vẻ và năng động hơn.`
+            : built.main.vi;
           const sIdx = turns.length;
-          turns.push({ speaker: sp, name: sp === "guest" ? "Liam" : "Maya", en: built.main.en, vi: built.main.vi });
-          wordLocations.push({ info, sentenceIndex: sIdx, sentence: built.main.en, sentenceVi: built.main.vi });
+          turns.push({ speaker: sp, name: sp === "guest" ? "Liam" : "Maya", en: mainEn, vi: mainVi });
+          wordLocations.push({ info, sentenceIndex: sIdx, sentence: mainEn, sentenceVi: mainVi });
         });
 
-        turns.push({ speaker: "host", name: "Maya", en: chosenShow.outro, vi: chosenShow.outroVi });
+        // If user selected only 1-3 words, add cohesive topic-focused follow-up turns (without inventing unrelated target vocab)
+        const followUps = isEasy
+          ? [
+              ["host", `That makes a lot of sense! Can students easily practice ${cleanedWords[0]} at school too?`, `Rất hợp lý! Học sinh cũng có thể dễ dàng áp dụng ${cleanedWords[0]} ở trường đúng không?`],
+              ["guest", `Yes, definitely! Even tiny steps with friends every week bring real positive results.`, `Chắc chắn rồi! Ngay cả những bước nhỏ cùng bạn bè mỗi tuần cũng mang lại kết quả tích cực.`],
+              ["host", `My younger brother started doing that last month, and now he feels proud every day.`, `Em trai mình bắt đầu làm vậy từ tháng trước, và giờ ngày nào em ấy cũng thấy rất tự hào.`],
+              ["guest", `And when families talk openly about small goals, everyone learns faster together.`, `Và khi cả gia đình cởi mở chia sẻ mục tiêu nhỏ, mọi người học cùng nhau nhanh hơn.`]
+            ]
+          : [
+              ["host", `What I love about discussing ${cleanedWords[0]} is how quickly small personal habits inspire friends nearby.`, `Điều mình thích khi bàn về ${cleanedWords[0]} là những thói quen cá nhân nhỏ có thể truyền cảm hứng rất nhanh cho bạn bè xung quanh.`],
+              ["guest", `Exactly! People often wait for huge changes, yet steady weekly routines actually deliver lasting results.`, `Chính xác! Mọi người hay chờ đợi thay đổi lớn lao, nhưng thói quen đều đặn hằng tuần mới mang lại kết quả bền vững.`],
+              ["host", `Especially at school or university, teamwork turns individual effort into a supportive community habit.`, `Đặc biệt ở trường học hoặc đại học, làm việc nhóm biến nỗ lực cá nhân thành thói quen tích cực của cộng đồng.`],
+              ["guest", `True—and noticing those moments in daily conversation helps learners remember useful English naturally.`, `Đúng vậy—và để ý những khoảnh khắc đó trong giao tiếp hằng ngày giúp người học nhớ tiếng Anh tự nhiên.`]
+            ];
+
+        let fIdx = 0;
+        while (turns.length < 7 && fIdx < followUps.length) {
+          const [fSp, fEn, fVi] = followUps[fIdx++];
+          turns.push({ speaker: fSp, name: fSp === "guest" ? "Liam" : "Maya", en: fEn, vi: fVi });
+        }
+
+        turns.push({
+          speaker: "host",
+          name: "Maya",
+          en: isEasy
+            ? `Thanks for listening today! Try using ${cleanedWords[0]} in one short sentence this week.`
+            : `Thanks for tuning in today! Try using ${topicLabel} naturally in a real conversation this week.`,
+          vi: `Cảm ơn bạn đã lắng nghe hôm nay! Hãy thử dùng ${topicLabel} trong một câu nói tự nhiên tuần này nhé.`
+        });
       }
 
       if (isMonotalk) {
@@ -3428,12 +3581,29 @@ Return strictly valid JSON:
       const passageEn = sentences.join(" ");
       const translationVi = turns.map(t => `${t.name}: ${t.vi}`).join("\n\n");
 
-      const task1Items = wordLocations.map((item, idx) =>
-        buildSingleWordTask1Item(item.info.term, item.sentence, item.info.pos, item.sentenceVi, item.sentenceIndex, idx)
-      );
+      const task1Items = buildDiverseListeningTask1(turns, wordLocations, 8);
 
-      const task2Items = (task2Raw || wordLocations
-        .slice(0, Math.max(8, Math.min(10, wordLocations.length)))
+      // Build chronological True/False items; if custom episode has <6 target locations, cover body turns too
+      let task2SourceItems = wordLocations;
+      if (!task2Raw && task2SourceItems.length < 6) {
+        const coveredIdx = new Set(task2SourceItems.map(w => w.sentenceIndex));
+        const supplemented = [...task2SourceItems];
+        for (let tIdx = 1; tIdx < turns.length - 1 && supplemented.length < 6; tIdx++) {
+          if (!coveredIdx.has(tIdx)) {
+            const keyCandidate = pickBestContentWordInSentence(turns[tIdx].en, "Noun", new Set(), new Set());
+            supplemented.push({
+              info: { term: keyCandidate?.word || cleanedWords[0] || "idea" },
+              sentenceIndex: tIdx,
+              sentence: turns[tIdx].en,
+              sentenceVi: turns[tIdx].vi
+            });
+          }
+        }
+        task2SourceItems = supplemented;
+      }
+
+      const task2Items = (task2Raw || task2SourceItems
+        .slice(0, Math.max(6, Math.min(8, task2SourceItems.length)))
         .map((item, idx) => ({ id: idx + 1, ...buildNaturalTrueFalsePair(item, idx, isMonotalk, soloSpeaker.name) })))
         .slice()
         .sort((a, b) => (a.sentenceIndex || 0) - (b.sentenceIndex || 0))
@@ -3441,21 +3611,16 @@ Return strictly valid JSON:
 
       const uniqueVocabForTask3 = [];
       const seenT3 = new Set();
-      wordLocations.forEach(item => {
-        const key = item.info.term.toLowerCase();
+      cleanedWords.forEach(rawW => {
+        const info = getVocabLexicalInfo(rawW);
+        const key = info.term.toLowerCase();
         if (!seenT3.has(key)) {
           seenT3.add(key);
-          uniqueVocabForTask3.push(item.info);
+          uniqueVocabForTask3.push(info);
         }
       });
 
-      const allDefs = uniqueVocabForTask3.map(v => v.def || v.vi);
-      const task3Items = uniqueVocabForTask3.map((info, idx) => {
-        const ans = info.def || info.vi;
-        const distractors = allDefs.filter(d => d !== ans).sort(() => Math.random() - 0.5).slice(0, 3);
-        const options = [ans, ...distractors].sort(() => Math.random() - 0.5);
-        return { id: idx + 1, term: info.term, ipa: info.ipa, pos: info.pos, answerDef: ans, answerVi: info.vi, options };
-      });
+      const task3Items = buildTask3WithPoolDistractors(uniqueVocabForTask3);
 
       return {
         title,
