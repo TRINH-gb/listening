@@ -2646,13 +2646,23 @@
     ]);
 
     const KNOWN_ADVERBS = new Set(["always", "often", "never", "usually", "sometimes", "really", "actually", "honestly", "quietly", "naturally", "quickly", "easily", "simply", "equally", "fairly", "clearly", "carefully", "suddenly", "smoothly", "hard", "fast", "well", "early", "together", "indoors", "outside", "daily", "weekly", "recently", "directly", "completely", "especially", "mostly", "truly", "definitely"]);
-    const KNOWN_ADJECTIVES = new Set(["small", "little", "tiny", "big", "huge", "simple", "easy", "easier", "hard", "good", "better", "best", "bad", "worse", "happy", "happier", "fair", "clean", "dirty", "fresh", "healthy", "modern", "common", "young", "old", "new", "bright", "warm", "calm", "quiet", "busy", "free", "real", "true", "full", "sole", "silent", "friendly", "shared", "green", "solar", "sustainable", "eco-friendly", "nervous", "scary", "exciting", "practical", "important", "helpful", "useful", "strong", "positive", "local", "national", "extra", "clear", "proud", "plastic"]);
+    const KNOWN_ADJECTIVES = new Set(["small", "little", "tiny", "big", "huge", "simple", "easy", "easier", "hard", "good", "better", "best", "bad", "worse", "happy", "happier", "fair", "clean", "dirty", "fresh", "healthy", "modern", "common", "young", "old", "new", "bright", "warm", "calm", "quiet", "busy", "free", "real", "true", "full", "sole", "silent", "friendly", "shared", "green", "solar", "sustainable", "eco-friendly", "nervous", "scary", "exciting", "practical", "important", "helpful", "useful", "strong", "positive", "local", "national", "extra", "clear", "proud", "plastic", "unused", "tired", "relaxed", "crowded", "organized", "excited", "broken", "cooked"]);
     const KNOWN_VERBS = new Set(["share", "shares", "shared", "sharing", "divide", "divides", "divided", "cook", "cooks", "cooked", "clean", "cleans", "cleaned", "wash", "washes", "handle", "handles", "help", "helps", "helped", "buy", "buys", "bought", "take", "takes", "took", "put", "puts", "carry", "carries", "argue", "skip", "skips", "burn", "burns", "shrink", "lowers", "lower", "reuse", "reduce", "save", "saves", "turn", "turns", "build", "builds", "plant", "planting", "stop", "stopping", "keep", "keeps", "feel", "feels", "felt", "make", "makes", "made", "bring", "brought", "ride", "rides", "start", "started", "learn", "learns", "work", "works", "worked", "stay", "stayed", "try", "tries", "support", "protect", "protects", "solve", "strengthen", "agree", "agreed", "enjoy", "smile", "cheer", "miss", "clap", "clapped", "release", "released", "perform", "chat", "talk", "talking", "remember", "notice", "choose", "chooses", "chose", "need", "want", "think", "know"]);
 
-    function classifyWordPosForBlank(word) {
+    const ING_AUX_PRECEDERS = /^(am|is|are|was|were|be|been|keep|keeps|kept|start|starts|started|enjoy|enjoys|try|tries|stop|stopped)$/;
+
+    function classifyWordPosForBlank(word, prevWord = "", tokIdx = -1) {
       const clean = String(word || "").trim().replace(/^[^A-Za-z-]+|[^A-Za-z-]+$/g, "");
       if (!clean) return "Noun";
       const lower = clean.toLowerCase();
+      const prev = String(prevWord || "").toLowerCase();
+      const isAuxBeforeIng = ING_AUX_PRECEDERS.test(prev);
+      if (/ing$/i.test(lower) && lower.length > 5 && !isAuxBeforeIng) {
+        return "Noun";
+      }
+      if (/^(ride|rides|work|turn|turns|share|shares|plan|plans|smile|help|support|study|visit)$/i.test(lower) && /^(a|an|the|my|our|your|his|her|their|bus|car|bike|train|morning|school|daily|good|team)$/i.test(prev)) {
+        return "Noun";
+      }
       const dict = findVocabEntrySync(clean);
       if (dict?.pos) {
         if (/adverb/i.test(dict.pos)) return "Adverb";
@@ -2666,12 +2676,164 @@
       if (KNOWN_ADJECTIVES.has(lower) || /(able|ible|ful|less|ous|ive|ic|ish|ary)$/i.test(lower)) {
         return "Adjective";
       }
+      if (/ing$/i.test(lower) && lower.length > 5) {
+        return isAuxBeforeIng ? "Verb" : "Noun";
+      }
       if (KNOWN_VERBS.has(lower) || /(ize|ise|ate|ify)$/i.test(lower)) {
         return "Verb";
       }
       if (/ed$/i.test(lower) && lower.length > 4) return "Verb";
-      if (/ing$/i.test(lower) && lower.length > 5) return "Verb";
       return "Noun";
+    }
+
+    const GAPFILL_SAFE_PARAPHRASES = [
+      [/\bWhen I was young,\s*/gi, "During his childhood, "],
+      [/\bmy dad was\b/gi, "the speaker's father worked as"],
+      [/\bmy dad\b/gi, "the speaker's father"],
+      [/\bmy mom\b/gi, "the speaker's mother"],
+      [/\bmy brother\b/gi, "a family member"],
+      [/\bmy sister\b/gi, "a family member"],
+      [/\bmy parents\b/gi, "the speaker's parents"],
+      [/\bmy younger brother\b/gi, "a younger family member"],
+      [/\bmy family\b/gi, "the speaker's family"],
+      [/\bour family\b/gi, "families"],
+      [/\bour neighborhood\b/gi, "the local community"],
+      [/\bon my morning\b/gi, "during a morning"],
+      [/\bI see\b/gi, "one notices"],
+      [/\bI'm\b/gi, "the speaker is"],
+      [/\bI think\b/gi, "the speaker believes"],
+      [/\bI noticed\b/gi, "the speaker observed"],
+      [/\bwe can\b/gi, "people can"],
+      [/\bwe should\b/gi, "people should"],
+      [/\bwe need to\b/gi, "people need to"],
+      [/\bwe have to\b/gi, "people must"],
+      [/\bwe fold\b/gi, "families fold"],
+      [/\bafter dinner\b/gi, "following the evening meal"],
+      [/\bmakes parents smile and rest sooner\b/gi, "gives parents time to relax earlier"],
+      [/\bsmile and rest sooner\b/gi, "relax earlier"],
+      [/\bteaches teenagers practical life skills\b/gi, "helps young people develop useful everyday abilities"],
+      [/\bpractical life skills\b/gi, "useful everyday skills"],
+      [/\bboth parents often share the role of\b/gi, "mothers and fathers commonly divide the responsibility of"],
+      [/\brequires patience and strong organization\b/gi, "demands calm effort and careful planning"],
+      [/\bhousehold chores\b/gi, "routine tasks around the house"],
+      [/\bstrengthen family bonds\b/gi, "bring family members closer together"],
+      [/\bmake home happy\b/gi, "keep the home cheerful"],
+      [/^Remember to\b/i, "people should remember to"],
+      [/\bcleaned the house\b/gi, "tidied up indoors"],
+      [/\bclean the house\b/gi, "keep the home tidy"],
+      [/\bcooked meals\b/gi, "prepared food"],
+      [/\btake turns to\b/gi, "rotate duties to"],
+      [/\bput out the rubbish\b/gi, "take out the trash"],
+      [/\bput out the\b/gi, "carry out the"],
+      [/\bpublic transit\b/gi, "shared transport"],
+      [/\bcut air pollution\b/gi, "reduce harmful emissions"],
+      [/\breduce air pollution\b/gi, "lower harmful emissions"],
+      [/\bcarbon footprint\b/gi, "personal carbon impact"],
+      [/\bfull-time\b/gi, "dedicated"],
+      [/\bin modern families\b/gi, "in households today"],
+      [/\bin daily life\b/gi, "in everyday routines"],
+      [/\bin everyday conversations\b/gi, "in normal daily discussions"],
+      [/\bevery day\b/gi, "each day"],
+      [/\bevery week\b/gi, "each week"],
+      [/\bat home\b/gi, "around the house"],
+      [/\bat school\b/gi, "on campus"],
+      [/\bfor example,?\b/gi, "for instance,"],
+      [/\bright away\b/gi, "immediately"],
+      [/\ba lot of\b/gi, "plenty of"],
+      [/\bmore and more people\b/gi, "an increasing number of people"],
+      [/\bpaying closer attention to\b/gi, "focusing more carefully on"],
+      [/\baffects real life\b/gi, "shapes everyday living"],
+      [/\bsmall steps\b/gi, "simple actions"],
+      [/\bworked hard\b/gi, "worked steadily"],
+      [/\bfeel happier and calmer\b/gi, "feel more relaxed and positive"],
+      [/\bfairly\b/gi, "equally"],
+      [/\bquickly\b/gi, "rapidly"],
+      [/\bregularly\b/gi, "on a regular basis"],
+      [/\boften\b/gi, "frequently"],
+      [/\busually\b/gi, "typically"],
+      [/\balways\b/gi, "consistently"],
+      [/\bimportant\b/gi, "essential"],
+      [/\bsimple\b/gi, "straightforward"],
+      [/\beveryday\b/gi, "daily"],
+      [/\bmodern\b/gi, "present-day"],
+      [/\bteenagers\b/gi, "young people"],
+      [/\bstudents\b/gi, "learners"],
+      [/\bparents\b/gi, "mothers and fathers"],
+      [/\bkids\b/gi, "children"],
+      [/\bcities\b/gi, "urban areas"],
+      [/\bhabits\b/gi, "routines"],
+      [/\bmany\b/gi, "numerous"],
+      [/\bmoms\b/gi, "mothers"],
+      [/\bdads\b/gi, "fathers"],
+      [/\bhelpful\b|\buseful\b/gi, "valuable"],
+      [/\bhappy\b/gi, "cheerful"],
+      [/\bcalm\b/gi, "relaxed"],
+      [/\btogether\b/gi, "as a group"]
+    ];
+
+    function stripConversationalOpeners(text, protectedWord = "") {
+      let stem = String(text || "").trim();
+      const fillerRe = /^(?:(?:Let's take a look|I see that too|You're right, and|Love that point|Good point|Fair point|Great question|That's true|I agree|Same here|Makes sense|No doubt|Totally agree|Thank you|Hi|Hey|Hello|Thanks|Well|So|Now|Right|Yes|Yeah|Sure|Indeed|Definitely|Exactly|True|Totally|Honestly|Wait|Actually|Also|Oh|Haha|You know)\b[,!.\-—]*(?:\s+(?:and|also)\b[,!.\-—]*)?(?:\s+(?:Maya|Liam)\b[,!.\-—]*)?\s*)/i;
+      for (let pass = 0; pass < 4; pass++) {
+        const m = stem.match(fillerRe);
+        if (!m) break;
+        const remainder = stem.slice(m[0].length).trim();
+        if (!remainder) break;
+        if (protectedWord) {
+          const pwRe = new RegExp(`\\b${escapeRegExp(protectedWord)}\\b`, "i");
+          if (pwRe.test(m[0]) && !pwRe.test(remainder)) break;
+        }
+        stem = remainder;
+      }
+      return stem;
+    }
+
+    function paraphraseGapFillCore(sentence, blankWord = "") {
+      let clean = stripConversationalOpeners(sentence, blankWord);
+      const tokenMark = "__LCBLANK__";
+      let maskedWork = clean;
+      if (blankWord) {
+        const blankRe = new RegExp(`\\b${escapeRegExp(blankWord)}\\b`, "i");
+        if (blankRe.test(maskedWork)) {
+          maskedWork = maskedWork.replace(blankRe, tokenMark);
+        } else {
+          maskedWork = `${maskedWork} (${tokenMark})`;
+        }
+      }
+
+      const beforeTokens = maskedWork.toLowerCase().split(/\s+/).filter(Boolean);
+      let out = maskedWork;
+      GAPFILL_SAFE_PARAPHRASES.forEach(([re, rep]) => {
+        out = out.replace(re, rep);
+      });
+      const afterTokens = out.toLowerCase().split(/\s+/).filter(Boolean);
+      const commonCount = beforeTokens.filter(t => afterTokens.includes(t)).length;
+      const unchangedRatio = beforeTokens.length ? (commonCount / beforeTokens.length) : 1;
+
+      out = out.replace(/\s{2,}/g, " ").trim();
+      if (out.length) out = out.charAt(0).toUpperCase() + out.slice(1);
+      return { core: out, unchangedRatio };
+    }
+
+    function paraphraseGapFillStem(sentence, blankWord, isMonotalk = false, itemIdx = 0) {
+      let { core: out, unchangedRatio } = paraphraseGapFillCore(sentence, blankWord);
+
+      if (unchangedRatio > 0.85 && out.length > 0) {
+        const decap = /^[A-Z][a-z]/.test(out) ? out.charAt(0).toLowerCase() + out.slice(1) : out;
+        const notePrefixes = isMonotalk
+          ? ["The speaker explains that ", "The talk highlights that ", "Listeners learn that "]
+          : ["The hosts note that ", "Listeners hear that ", "A key point mentioned is that "];
+        if (!/^(the speaker|the hosts|listeners|a key point|the talk)/i.test(decap)) {
+          out = `${notePrefixes[itemIdx % notePrefixes.length]}${decap}`;
+        }
+      }
+
+      out = out.replace(/\s{2,}/g, " ").trim();
+      if (out.length) out = out.charAt(0).toUpperCase() + out.slice(1);
+      if (blankWord) {
+        out = out.replace(/__LCBLANK__/g, "_____");
+      }
+      return out;
     }
 
     function pickSingleWordBlank(phrase) {
@@ -2686,7 +2848,7 @@
       return fallback || tokens[0];
     }
 
-    function buildSingleWordTask1Item(phrase, sentence, posHint, sentenceVi, sentenceIndex, idx) {
+    function buildSingleWordTask1Item(phrase, sentence, posHint, sentenceVi, sentenceIndex, idx, isMonotalk = false) {
       const full = String(sentence || "").trim();
       const targetPhrase = String(phrase || "").trim();
       const exactRe = targetPhrase ? new RegExp(`\\b(${escapeRegExp(targetPhrase)})\\b`, "i") : null;
@@ -2695,46 +2857,33 @@
       const matchedSpan = match ? match[1] : targetPhrase;
       const singleWord = pickSingleWordBlank(matchedSpan);
 
-      let masked = full;
+      let finalBlankWord = singleWord;
       if (match && singleWord) {
-        // Match the exact whole word inside matchedSpan using word boundaries so "homemaker" never turns "homemakers" into "_____s"
         const inflectedWordRe = new RegExp(`\\b(${escapeRegExp(singleWord)}(?:s|es|d|ed|ing)?)\\b`, "i");
         const innerMatch = matchedSpan.match(inflectedWordRe);
-        const finalBlankWord = innerMatch ? innerMatch[1] : singleWord;
-        const innerWholeRe = new RegExp(`\\b${escapeRegExp(finalBlankWord)}\\b`, "i");
-        const maskedSpan = innerWholeRe.test(matchedSpan) ? matchedSpan.replace(innerWholeRe, "_____") : "_____";
-        const spanWholeRe = new RegExp(`\\b${escapeRegExp(match[0])}\\b`, "i");
-        masked = spanWholeRe.test(full) ? full.replace(spanWholeRe, maskedSpan) : full.replace(match[0], maskedSpan);
-        return {
-          id: idx + 1,
-          answer: finalBlankWord,
-          posHint: (!posHint || /phrase|term|word/i.test(String(posHint))) ? classifyWordPosForBlank(finalBlankWord) : String(posHint),
-          maskedSentence: masked,
-          fullSentence: full,
-          sentenceVi: String(sentenceVi || ""),
-          sentenceIndex: Number.isFinite(sentenceIndex) ? sentenceIndex : 0
-        };
+        finalBlankWord = innerMatch ? innerMatch[1] : singleWord;
       } else if (singleWord) {
         const directInflectRe = new RegExp(`\\b(${escapeRegExp(singleWord)}(?:s|es|d|ed|ing)?)\\b`, "i");
         const dMatch = full.match(directInflectRe);
-        const finalBlankWord = dMatch ? dMatch[1] : singleWord;
-        const directRe = new RegExp(`\\b${escapeRegExp(finalBlankWord)}\\b`, "i");
-        masked = directRe.test(full) ? full.replace(directRe, "_____") : `${full} (_____)`;
-        return {
-          id: idx + 1,
-          answer: finalBlankWord,
-          posHint: (!posHint || /phrase|term|word/i.test(String(posHint))) ? classifyWordPosForBlank(finalBlankWord) : String(posHint),
-          maskedSentence: masked,
-          fullSentence: full,
-          sentenceVi: String(sentenceVi || ""),
-          sentenceIndex: Number.isFinite(sentenceIndex) ? sentenceIndex : 0
-        };
+        finalBlankWord = dMatch ? dMatch[1] : singleWord;
+      }
+
+      // Build clean ESL paraphrased note stem rather than copying verbatim dialogue lines
+      const masked = finalBlankWord
+        ? paraphraseGapFillStem(full, finalBlankWord, isMonotalk, idx)
+        : full;
+
+      let resolvedPos = (!posHint || /phrase|term|word/i.test(String(posHint)))
+        ? classifyWordPosForBlank(finalBlankWord)
+        : String(posHint);
+      if (resolvedPos === "Verb" && /ing$/i.test(finalBlankWord) && /^_____/.test(masked.trim())) {
+        resolvedPos = "Noun";
       }
 
       return {
         id: idx + 1,
-        answer: singleWord,
-        posHint: classifyWordPosForBlank(singleWord),
+        answer: finalBlankWord,
+        posHint: resolvedPos,
         maskedSentence: masked,
         fullSentence: full,
         sentenceVi: String(sentenceVi || ""),
@@ -2743,16 +2892,21 @@
     }
 
     function pickBestContentWordInSentence(sentence, preferPos, targetWordsSet, usedAnswers) {
-      const rawTokens = String(sentence || "").match(/[A-Za-z][A-Za-z'-]*/g) || [];
+      const stripped = stripConversationalOpeners(sentence);
+      const rawTokens = String(stripped || sentence || "").match(/[A-Za-z][A-Za-z'-]*/g) || [];
       const candidates = [];
       rawTokens.forEach((tok, tokIdx) => {
         const clean = tok.replace(/^['-]+|['-]+$/g, "");
         if (clean.length < 3 || clean.includes("'")) return;
         const lower = clean.toLowerCase();
         if (TASK1_SKIP_WORDS.has(lower)) return;
-        if (tokIdx === 0 && /^[A-Z]/.test(clean) && /^(Hi|Yes|No|Well|Thanks|Today|Now|So|Right|That|When|What|How|Nice|True)$/i.test(clean)) return;
-        const pos = classifyWordPosForBlank(clean);
+        if (tokIdx === 0 && /^(Hi|Yes|No|Well|Thanks|Today|Now|So|Right|That|When|What|How|Nice|True|Sharing|Helping|Making|Doing|Keeping|Being|Sorting)$/i.test(clean)) return;
+        // Skip clause-initial gerunds (e.g. "Sharing household chores...") so blanks stay inside clauses
+        if (tokIdx === 0 && /ing$/i.test(lower)) return;
+        const prevTok = tokIdx > 0 ? rawTokens[tokIdx - 1].replace(/^['-]+|['-]+$/g, "") : "";
+        const pos = classifyWordPosForBlank(clean, prevTok, tokIdx);
         let score = 10;
+        if (tokIdx === 0) score -= 22;
         if (pos === preferPos) score += 25;
         if (usedAnswers.has(lower)) score -= 18;
         if (targetWordsSet.has(lower)) score += 6;
@@ -2765,7 +2919,7 @@
       return candidates[0];
     }
 
-    function buildDiverseListeningTask1(turns, targetWordLocations, maxItems = 8) {
+    function buildDiverseListeningTask1(turns, targetWordLocations, maxItems = 8, isMonotalk = false) {
       const targetSingleSet = new Set();
       const targetLocBySent = new Map();
       (targetWordLocations || []).forEach(loc => {
@@ -2778,11 +2932,17 @@
 
       const bodyIndices = [];
       for (let i = 1; i < turns.length; i++) {
-        if (turns[i]?.en && turns[i].en.trim().split(/\s+/).length >= 5) {
+        const turn = turns[i];
+        const txt = String(turn?.en || "").trim();
+        if (txt && !turn?.isTransition && !txt.endsWith("?") && txt.split(/\s+/).length >= 5) {
           bodyIndices.push(i);
         }
       }
-      if (!bodyIndices.length && turns.length) bodyIndices.push(0);
+      if (!bodyIndices.length && turns.length) {
+        for (let i = 0; i < turns.length; i++) {
+          if (turns[i]?.en && turns[i].en.trim().split(/\s+/).length >= 5) bodyIndices.push(i);
+        }
+      }
 
       // Distribute candidate indices evenly across parts when episode has 2+ parts
       const partsMap = new Map();
@@ -2835,7 +2995,7 @@
         }
         if (chosen && chosen.word) {
           usedAnswers.add(chosen.word.toLowerCase());
-          const builtItem = buildSingleWordTask1Item(chosen.word, turn.en, chosen.pos, turn.vi, sIdx, items.length);
+          const builtItem = buildSingleWordTask1Item(chosen.word, turn.en, chosen.pos, turn.vi, sIdx, items.length, isMonotalk);
           builtItem.part = turn.part || 1;
           builtItem.partTitle = turn.partTitle || `Part ${builtItem.part}`;
           items.push(builtItem);
@@ -2845,23 +3005,46 @@
       return items;
     }
 
+    function normalizeTask3PosFamily(posStr, defStr) {
+      const p = String(posStr || "").toLowerCase();
+      if (/verb/.test(p) && !/noun/.test(p)) return "verb";
+      if (/adj/.test(p)) return "adj";
+      if (/adv/.test(p)) return "adv";
+      if (/noun/.test(p)) return "noun";
+      if (/^to\s+[a-z]/i.test(String(defStr || "").trim())) return "verb";
+      return "general";
+    }
+
     function buildTask3WithPoolDistractors(vocabEntries) {
       const entries = vocabEntries || [];
-      const ownDefs = entries.map(v => v.def || v.vi).filter(Boolean);
-      const poolDefs = Object.values(VOCAB_DICTIONARY)
-        .map(v => v.def)
-        .filter(Boolean);
+      const localItems = entries
+        .map(v => ({ def: v.def || v.vi, family: normalizeTask3PosFamily(v.pos, v.def) }))
+        .filter(x => x.def);
+      const dictItems = Object.values(VOCAB_DICTIONARY)
+        .map(v => ({ def: v.def, family: normalizeTask3PosFamily(v.pos, v.def) }))
+        .filter(x => x.def);
+
       return entries.map((info, idx) => {
         const ans = info.def || info.vi;
-        const localDistractors = ownDefs.filter(d => d !== ans).sort(() => Math.random() - 0.5);
-        const picked = localDistractors.slice(0, 3);
+        const targetFam = normalizeTask3PosFamily(info.pos, ans);
+        const shufflePick = arr => arr.slice().sort(() => Math.random() - 0.5);
+
+        const samePosLocal = shufflePick(localItems.filter(x => x.def !== ans && x.family === targetFam).map(x => x.def));
+        const otherLocal = shufflePick(localItems.filter(x => x.def !== ans && x.family !== targetFam).map(x => x.def));
+        const picked = [];
+        const addUnique = d => {
+          if (picked.length < 3 && d && d !== ans && !picked.includes(d)) picked.push(d);
+        };
+
+        samePosLocal.forEach(addUnique);
         if (picked.length < 3) {
-          const extraDistractors = poolDefs
-            .filter(d => d !== ans && !picked.includes(d))
-            .sort(() => Math.random() - 0.5)
-            .slice(0, 3 - picked.length);
-          picked.push(...extraDistractors);
+          shufflePick(dictItems.filter(x => x.family === targetFam).map(x => x.def)).forEach(addUnique);
         }
+        if (picked.length < 3) otherLocal.forEach(addUnique);
+        if (picked.length < 3) {
+          shufflePick(dictItems.map(x => x.def)).forEach(addUnique);
+        }
+
         const options = [ans, ...picked].sort(() => Math.random() - 0.5);
         return { id: idx + 1, term: info.term, ipa: info.ipa, pos: info.pos, answerDef: ans, answerVi: info.vi, options };
       });
@@ -2875,7 +3058,7 @@
       const soloSpeaker = getSoloSpeakerInfo();
       const formatRule = isMonotalk
         ? `solo Monotalk (genuine single-speaker mini-talk/speech) delivered by ONE speaker ("${soloSpeaker.name}" as "host" with "gender": "${soloSpeaker.gender}"). STRICTLY ONE VOICE ONLY: NEVER greet a co-host ("Hi Maya!", "Hi Liam!"), NEVER thank another host, and NEVER write conversational Q&A back-and-forth.`
-        : `two-host English Podcast conversation between a female host ("Maya" as "host" with "gender": "female") and a male guest ("Liam" as "guest" with "gender": "male")`;
+        : `two-host English Podcast conversation between a female host ("Maya" as "host" with "gender": "female") and a male guest ("Liam" as "guest" with "gender": "male"). STRICT DIALOGUE COORDINATION: Maya and Liam MUST alternate back-and-forth cleanly ("host" -> "guest" -> "host" -> "guest") — NEVER output two consecutive turns by the same speaker, and make each speaker respond naturally to what their partner just said!`;
 
       const isEasyLevel = (level === "A1" || level === "A2");
       const levelGuide = isEasyLevel
@@ -2885,20 +3068,24 @@
           : `STRICT CEFR ${level} (Upper-Intermediate/Advanced) COMPLEXITY: Rich native-like fluency, natural idioms, nuanced viewpoints, and varied complex sentence structures.`);
 
       const models = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"];
-      const prompt = `You are ListenCraft AI — an expert English Audio Scriptwriter & ESL Assessment Designer (BBC 6 Minute English / TED Talks Daily style).
+      const prompt = `You are ListenCraft AI — an expert English Audio Scriptwriter & ESL Assessment Designer (Cambridge / IELTS / BBC 6 Minute English style).
 Create an authentic, engaging, natural CEFR ${level} ${formatRule} naturally incorporating EVERY target vocabulary item below:
 Target vocabulary: ${JSON.stringify(words)}
 
 ${levelGuide}
 
-STRICT QUALITY & FORMAT RULES:
+STRICT QUALITY & PEDAGOGY RULES:
 1. "title": Short, punchy 3–6 word episode title (NO hashtags, NO generic "Podcast #123").
-2. "sentences": Array of ${isMonotalk ? "8–12 cohesive solo talk sentences by " + soloSpeaker.name : "10–14 natural spoken dialogue turns between Maya (female host) and Liam (male guest)"}.
-   - AUTHENTICITY & SEGMENTATION RULE: If all target words naturally belong together in one realistic topic, keep them in 1 unified story ("part": 1). However, if the words cover 2–3 unrelated themes where forcing one story would feel fake, split them cleanly into 2 or 3 short natural listening extracts ("part": 1, 2, or 3, each with a concise "partTitle" like "Extract 1: Home Life", "Extract 2: Eco Habits")!
+2. "sentences": Array of ${isMonotalk ? "8–12 cohesive solo talk sentences by " + soloSpeaker.name : "10–14 natural alternating dialogue turns between Maya (host) and Liam (guest)"}.
+   - AUTHENTICITY & SEGMENTATION RULE: If all target words naturally belong together in one realistic topic, keep them in 1 unified story ("part": 1). However, if the words cover 2–3 unrelated themes where forcing one story would feel fake, split them cleanly into 2 or 3 short natural listening extracts ("part": 1, 2, or 3, each with a concise "partTitle" like "Part 1 • Family Life", "Part 2 • Green Habits")!
    - MONOTALK RULE (if single speaker): Write genuine solo speech — NEVER write dialogue greetings like "Hi Liam!" or "Thanks Maya!".
+   - PODCAST COORDINATION RULE (if duo): Strictly alternate "host" and "guest" every turn; each speaker reacts directly to the previous speaker's point so the conversation flows naturally.
    - Each item has: { "part": 1, "partTitle": "...", "speaker": ${isMonotalk ? '"host"' : '"host" | "guest"'}, "name": "${isMonotalk ? soloSpeaker.name : '...'}", "gender": ${isMonotalk ? `"${soloSpeaker.gender}"` : '"female" | "male"'}, "en": "...", "vi": "..." }.
-3. "task1": Array of at least 6–8 fill-in-the-blank listening items taken DIRECTLY from "sentences", ordered STRICTLY chronologically by "sentenceIndex" ascending. IMPORTANT: Pick a natural variety of key Nouns, Verbs, Adjectives, and Adverbs across the sentences. CRITICAL: Each blank ("_____") MUST replace the ENTIRE spoken word (including plural -s or -ed/-ing endings — NEVER write "_____s" or "_____ed"), and "answer" MUST match the exact single word spoken in that slot. Include "answer", "posHint" ("Noun", "Verb", "Adjective", or "Adverb"), "maskedSentence", "fullSentence", "sentenceVi", "sentenceIndex".
-4. "task2": Array of 6–8 True/False comprehension statements (half true, half false) ordered chronologically by "sentenceIndex" ascending that PARAPHRASE the audio ideas (NEVER copy-paste sentences verbatim with "According to the podcast", and NEVER use awkward templates). Make false items plausible misunderstandings. Include "statement", "isTrue", "evidence" (exact sentence from "sentences"), "evidenceVi", "sentenceIndex".
+3. "task1": Array of 6–8 IELTS/Cambridge-style Note-Completion / Gap-Fill listening items aligned strictly in chronological "sentenceIndex" order.
+   - CRITICAL ESL PEDAGOGY RULE FOR "maskedSentence": DO NOT copy-paste verbatim transcript sentences! Instead, write a concise PARAPHRASED note/summary stem (3rd-person objective wording, synonyms for surrounding context, ZERO conversational fillers like "Yes!", "Honestly,", "Hi Maya!") where the ONE missing slot ("_____") requires the EXACT single word ("answer") spoken in "sentences[sentenceIndex]".
+   - GRAMMAR & POS VARIETY: Balance Nouns, finite Verbs (do NOT blank sentence-initial gerunds like "Sharing..." and label them Verb), Adjectives, and Adverbs inside clauses. Replace the ENTIRE word ("_____" only — NEVER "_____s" or "_____ed").
+   - Include "answer", "posHint" ("Noun", "Verb", "Adjective", or "Adverb"), "maskedSentence" (paraphrased stem with "_____"), "fullSentence" (exact verbatim sentence from "sentences[sentenceIndex]"), "sentenceVi", "sentenceIndex".
+4. "task2": Array of 6–8 IELTS-style True/False comprehension statements (half true, half false) ordered chronologically by "sentenceIndex" ascending that PARAPHRASE the audio ideas cleanly and idiomatically (NEVER copy verbatim lines and NEVER use robotic templates). Make false items plausible factual contradictions (flipped frequency, negation, subject, reason, or timing). Include "statement", "isTrue", "evidence" (exact sentence from "sentences"), "evidenceVi", "sentenceIndex".
 5. "vocabEntries": Array covering strictly the user's Target vocabulary items ONLY (${JSON.stringify(words)}) with "term", "pos", "ipa" (accurate IPA), "vi" (concise Vietnamese gloss), and "def" (clear, accurate English definition matching Oxford Learner's style — NEVER put the target word itself inside "def").
 
 Return strictly valid JSON:
@@ -2910,7 +3097,7 @@ Return strictly valid JSON:
   "vocabEntries": [{ "term": "...", "pos": "...", "ipa": "...", "vi": "...", "def": "..." }]
 }`;
 
-      for (const model of models) {
+      const callGeminiModel = async (modelName, useThinkingZero) => {
         const ctrl = new AbortController();
         const timer = setTimeout(() => ctrl.abort(), 35000);
         try {
@@ -2919,10 +3106,10 @@ Return strictly valid JSON:
             temperature: 0.55,
             maxOutputTokens: 6144
           };
-          if (model.startsWith("gemini-2.5")) {
+          if (useThinkingZero) {
             genConfig.thinkingConfig = { thinkingBudget: 0 };
           }
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             signal: ctrl.signal,
@@ -2932,7 +3119,23 @@ Return strictly valid JSON:
             })
           });
           clearTimeout(timer);
-          if (!res.ok) continue;
+          return res;
+        } catch (err) {
+          clearTimeout(timer);
+          throw err;
+        }
+      };
+
+      for (const model of models) {
+        try {
+          let res = await callGeminiModel(model, model.startsWith("gemini-2.5"));
+          if (!res.ok && model.startsWith("gemini-2.5") && res.status === 400) {
+            res = await callGeminiModel(model, false);
+          }
+          if (!res.ok) {
+            console.warn(`Gemini model ${model} returned HTTP ${res.status}`);
+            continue;
+          }
           const data = await res.json();
           const parts = data?.candidates?.[0]?.content?.parts || [];
           const rawText = parts.filter(p => p && !p.thought && typeof p.text === "string").map(p => p.text).join("\n").trim();
@@ -2987,11 +3190,17 @@ Return strictly valid JSON:
               full = rawMasked.replace(/_____([a-z]*)/i, (_, suf) => rawAns + (suf && !rawAns.toLowerCase().endsWith(suf.toLowerCase()) ? suf : ""));
             }
             const sIdx = Number.isFinite(t.sentenceIndex) ? t.sentenceIndex : Math.max(0, sentences.findIndex(s => full && s.toLowerCase().includes(full.slice(0, 24).toLowerCase())));
-            return { rawAns, posHint: t.posHint, full: sentences[sIdx] || full, sentenceVi: t.sentenceVi, sentenceIndex: sIdx };
+            return { rawAns, rawMasked, posHint: t.posHint, full: sentences[sIdx] || full, sentenceVi: t.sentenceVi, sentenceIndex: sIdx };
           }).sort((a, b) => a.sentenceIndex - b.sentenceIndex);
 
           const task1 = rawTask1.map((t, idx) => {
-            const built = buildSingleWordTask1Item(t.rawAns, t.full, t.posHint, t.sentenceVi, t.sentenceIndex, idx);
+            const built = buildSingleWordTask1Item(t.rawAns, t.full, t.posHint, t.sentenceVi, t.sentenceIndex, idx, isMonotalk);
+            const cleanRawMasked = t.rawMasked.replace(/_____([a-z]+)/gi, "_____");
+            const hasSingleBlank = /_____/.test(cleanRawMasked) && !new RegExp(`\\b${escapeRegExp(built.answer)}\\b`, "i").test(cleanRawMasked);
+            const isVerbatim = cleanRawMasked.replace(/_____/g, built.answer).toLowerCase() === String(t.full || "").toLowerCase();
+            if (hasSingleBlank && !isVerbatim) {
+              built.maskedSentence = stripConversationalOpeners(cleanRawMasked);
+            }
             const tTurn = turns[t.sentenceIndex];
             built.part = tTurn?.part || 1;
             built.partTitle = tTurn?.partTitle || `Part ${built.part}`;
@@ -3329,6 +3538,7 @@ Return strictly valid JSON:
       turns.push({
         speaker: "host",
         name: "Maya",
+        gender: "female",
         en: isEasy
           ? `Hi everyone! Today Liam and I are talking about "${cleanTopic}". It is a useful topic for students every day.`
           : `Welcome back to ListenCraft Radio. Today Liam and I are diving into "${cleanTopic}", a topic that shapes everyday life more than we notice.`,
@@ -3337,57 +3547,78 @@ Return strictly valid JSON:
       turns.push({
         speaker: "guest",
         name: "Liam",
+        gender: "male",
         en: isEasy
           ? `Hi Maya! "${cleanTopic}" sounds big, but we can understand it through simple daily examples.`
           : `Thanks, Maya! Honestly, "${cleanTopic}" sounds huge on paper, but it comes down to real stories and choices people make every day.`,
         vi: `Cảm ơn Maya! "${cleanTopic}" nghe có vẻ lớn, nhưng mình có thể hiểu rất rõ qua những ví dụ và câu chuyện đời thường.`
       });
 
-      const hostQuestions = isEasy
+      const hostPrompts = isEasy
         ? [
-            w => `Can you share an easy example of ${w.term}?`,
-            w => `How do students use ${w.term} in daily life?`,
-            w => `And what about ${w.term}? Why does it matter?`
+            w => `Can you share an easy example of ${w.term}, Liam?`,
+            w => `How do students notice ${w.term} in daily life?`,
+            w => `And what about ${w.term}? Why does it help so much?`
           ]
         : [
-            w => `Wait—how does ${w.term} actually show up in real life?`,
-            w => `That's interesting. What's a concrete example of ${w.term} you've seen recently?`,
-            w => `Right, and I guess ${w.term} ties directly into what young people deal with too?`,
-            w => `Makes sense. How can people approach ${w.term} in a practical way?`
+            w => `Wait, Liam—how does ${w.term} actually show up in everyday life?`,
+            w => `That makes a lot of sense. What's a concrete example of ${w.term} you've noticed recently?`,
+            w => `Right, and I guess ${w.term} ties directly into what families and young people deal with too?`,
+            w => `Good point. How can someone bring ${w.term} into their week practically?`
           ];
 
       infoList.forEach((info, idx) => {
+        const lastSp = turns[turns.length - 1]?.speaker || "guest";
         if (idx % 2 === 0 && idx > 0) {
-          turns.push({
-            speaker: "host",
-            name: "Maya",
-            en: hostQuestions[(idx / 2) % hostQuestions.length | 0](info),
-            vi: `Vậy còn "${info.vi || info.term}" thì thể hiện ra sao trong thực tế hằng ngày?`
-          });
+          // If last speaker wasn't host, let Maya ask Liam a natural transition prompt first so Maya->Liam strictly alternates
+          if (lastSp === "guest") {
+            turns.push({
+              speaker: "host",
+              name: "Maya",
+              gender: "female",
+              en: hostPrompts[(idx / 2) % hostPrompts.length | 0](info),
+              vi: `Vậy còn "${info.vi || info.term}" thì thể hiện ra sao trong thực tế hằng ngày?`
+            });
+          }
         }
+        const dictWordCount = info.en ? info.en.trim().split(/\s+/).length : 99;
         const sentEn = isEasy
           ? `In daily life, ${info.term} helps people work better and feel happier together.`
           : (info.en || `People are paying much closer attention to ${info.term} in everyday conversations.`);
         const sentVi = isEasy
           ? `Trong cuộc sống hằng ngày, ${info.vi || info.term} giúp mọi người làm việc tốt hơn và vui hơn cùng nhau.`
           : (info.viSent || `Mọi người đang quan tâm nhiều hơn tới ${info.vi || info.term} trong đời sống hằng ngày.`);
-        const dictWordCount = info.en ? info.en.trim().split(/\s+/).length : 99;
-        const chosenEn = (isEasy && dictWordCount > 14) ? sentEn : (info.en || sentEn);
-        const chosenVi = (isEasy && dictWordCount > 14) ? sentVi : (info.viSent || sentVi);
-        const speaker = idx % 2 === 0 ? "guest" : "host";
-        const name = speaker === "guest" ? "Liam" : "Maya";
+        let chosenEn = (isEasy && dictWordCount > 14) ? sentEn : (info.en || sentEn);
+        let chosenVi = (isEasy && dictWordCount > 14) ? sentVi : (info.viSent || sentVi);
+
+        const nextSpeaker = (turns[turns.length - 1]?.speaker === "guest") ? "host" : "guest";
+        const name = nextSpeaker === "guest" ? "Liam" : "Maya";
+        const gender = nextSpeaker === "guest" ? "male" : "female";
+        if (!/^(Hi|Hey|Yes|Yeah|Right|Exactly|Honestly|That|True|Well|Sure|Definitely)/i.test(chosenEn)) {
+          const rx = nextSpeaker === "guest"
+            ? (isEasy ? ["Good question! ", "Right! ", "Yes, and "] : ["Totally! ", "Great point. ", "Exactly—"])
+            : (isEasy ? ["I agree! ", "Yes, that's true. ", "True! "] : ["I like that example. ", "Fair point—", "Definitely, and "]);
+          const prefixEn = rx[idx % rx.length];
+          if (prefixEn.endsWith("and ") && !/^(I\b|I'|Maya|Liam)/i.test(chosenEn)) {
+            chosenEn = prefixEn + chosenEn.charAt(0).toLowerCase() + chosenEn.slice(1);
+          } else {
+            chosenEn = prefixEn + chosenEn;
+          }
+        }
         const sentenceIndex = turns.length;
-        turns.push({ speaker, name, en: chosenEn, vi: chosenVi });
+        turns.push({ speaker: nextSpeaker, name, gender, en: chosenEn, vi: chosenVi });
         wordLocations.push({ info, sentenceIndex, sentence: chosenEn, sentenceVi: chosenVi });
       });
 
+      const outroSpeaker = turns[turns.length - 1]?.speaker === "host" ? "guest" : "host";
       turns.push({
-        speaker: "host",
-        name: "Maya",
-        en: isEasy
-          ? `Thanks, Liam! Thank you for listening, everyone—try one of these words this week.`
-          : `Great points today, Liam. Thanks for listening, everyone—try noticing one of these ideas in your own week!`,
-        vi: `Cảm ơn Liam và cảm ơn các bạn đã lắng nghe—hãy thử dùng một trong những từ này trong tuần nhé!`
+        speaker: outroSpeaker,
+        name: outroSpeaker === "guest" ? "Liam" : "Maya",
+        gender: outroSpeaker === "guest" ? "male" : "female",
+        en: outroSpeaker === "host"
+          ? (isEasy ? `Thanks, Liam! Thank you for listening, everyone—try one of these words this week.` : `Great points today, Liam. Thanks for listening, everyone—try noticing one of these ideas in your own week!`)
+          : (isEasy ? `Thanks for chatting, Maya! Hope everyone tries one of these tips this week.` : `Really enjoyed talking through this with you, Maya. Thanks for listening, everyone!`),
+        vi: `Cảm ơn các bạn đã lắng nghe—hãy thử vận dụng một trong những ý tưởng này trong tuần nhé!`
       });
 
       return { title: cleanTopic, turns, wordLocations };
@@ -3458,27 +3689,73 @@ Return strictly valid JSON:
       };
     }
 
+    const FALSE_INVERSION_RULES = [
+      [/\bboth parents\b/gi, "neither parent"],
+      [/\bmothers and fathers commonly\b/gi, "neither mothers nor fathers usually"],
+      [/\bcan\b(?!\s+not|\s*'t)/gi, "cannot"],
+      [/\bshould\b(?!\s+not|\s+never)/gi, "should never"],
+      [/\bmust\b(?!\s+not)/gi, "do not need to"],
+      [/\bare\b(?!\s+not)/gi, "are not"],
+      [/\bis\b(?!\s+not)/gi, "is not"],
+      [/\bwere\b(?!\s+not)/gi, "were not"],
+      [/\bwas\b(?!\s+not)/gi, "was not"],
+      [/\boften\b|\bfrequently\b|\busually\b|\btypically\b/gi, "rarely"],
+      [/\balways\b|\bconsistently\b/gi, "almost never"],
+      [/\beveryone\b/gi, "almost nobody"],
+      [/\bmany\b|\bnumerous\b/gi, "very few"],
+      [/\breduce\b|\bcut\b|\blower\b/gi, "sharply increase"],
+      [/\bsave\b/gi, "waste"],
+      [/\bstrengthen\b|\bbring family members closer\b/gi, "gradually weaken"],
+      [/\bhelps\b|\bsupports\b/gi, "rarely helps"],
+      [/\bhelp\b|\bsupport\b/gi, "rarely support"],
+      [/\bteaches\b/gi, "fails to teach"],
+      [/\brequires\b|\bdemands\b/gi, "hardly requires"],
+      [/\bmake parents smile\b|\bgives parents time to relax\b/gi, "leaves parents feeling stressed"],
+      [/\bafter\b|\bfollowing\b/gi, "long before"],
+      [/\bbefore\b/gi, "only after"],
+      [/\bsimple\b|\bstraightforward\b|\beasy\b/gi, "unusually difficult"],
+      [/\bhappier\b|\bhappy\b|\bcheerful\b|\brelaxed\b/gi, "frustrated"]
+    ];
+
+    function buildFalseStatementFromEvidence(evidenceSentence, coreClause, isMonotalk, speakerName, idx) {
+      const base = stripConversationalOpeners(coreClause || evidenceSentence);
+      for (const [re, rep] of FALSE_INVERSION_RULES) {
+        if (re.test(base)) {
+          re.lastIndex = 0;
+          const flipped = base.replace(re, rep);
+          if (flipped !== base) {
+            const decap = /^[A-Z][a-z]/.test(flipped) || /^A\s/.test(flipped)
+              ? flipped.charAt(0).toLowerCase() + flipped.slice(1)
+              : flipped;
+            const lead = isMonotalk
+              ? ["According to the speaker, ", "The talk suggests that "][idx % 2]
+              : ["The hosts state that ", "According to the podcast, "][idx % 2];
+            const alreadyPrefixed = /^(The speaker|The talk|The hosts|Listeners|A key point|In this|According to)/i.test(flipped);
+            return alreadyPrefixed ? flipped : `${lead}${decap}`;
+          }
+        }
+      }
+      const cleanClause = base.replace(/[.!?]+$/, "");
+      const decapClause = /^[A-Z][a-z]/.test(cleanClause) ? cleanClause.charAt(0).toLowerCase() + cleanClause.slice(1) : cleanClause;
+      return isMonotalk
+        ? `${speakerName} argues against the idea that ${decapClause}.`
+        : `Both hosts disagree with the claim that ${decapClause}.`;
+    }
+
     function buildNaturalTrueFalsePair(item, idx, isMonotalk = false, speakerName = "Maya") {
       const s = item.sentence;
-      const term = item.info.term;
       const isTrue = idx % 2 === 0;
+      const { core } = paraphraseGapFillCore(s, "");
 
       if (isTrue) {
-        const truePatterns = isMonotalk
-          ? [
-              () => `The speaker explains that ${term} plays a practical role in the real-life situation described.`,
-              () => `According to the talk, ${s.charAt(0).toLowerCase()}${s.slice(1)}`,
-              () => `In the talk, ${speakerName} illustrates ${term} using a concrete everyday example.`,
-              () => `The talk links ${term} directly to everyday habits or decisions.`
-            ]
-          : [
-              () => `The speakers mention that ${term} plays a practical role in the real-life situation they describe.`,
-              () => `According to the conversation, ${s.charAt(0).toLowerCase()}${s.slice(1)}`,
-              () => `During the episode, one host illustrates ${term} using a concrete everyday example.`,
-              () => `The discussion links ${term} directly to everyday habits or decisions.`
-            ];
+        const cleanBody = stripConversationalOpeners(core);
+        const alreadyFramed = /^(The speaker|The talk|The hosts|Listeners|A key point|During|In )/i.test(cleanBody);
+        const decap = /^[A-Z][a-z]/.test(cleanBody) ? cleanBody.charAt(0).toLowerCase() + cleanBody.slice(1) : cleanBody;
+        const trueFraming = isMonotalk
+          ? [`In the talk, ${decap}`, `The speaker notes that ${decap}`]
+          : [`During the discussion, ${decap}`, `The hosts explain that ${decap}`];
         return {
-          statement: truePatterns[idx % truePatterns.length](),
+          statement: alreadyFramed ? cleanBody : trueFraming[idx % trueFraming.length],
           isTrue: true,
           evidence: s,
           evidenceVi: item.sentenceVi,
@@ -3486,21 +3763,8 @@ Return strictly valid JSON:
         };
       }
 
-      const falsePatterns = isMonotalk
-        ? [
-            () => `The speaker warns listeners to completely avoid ${term} in daily life.`,
-            () => `${speakerName} insists that ${term} only matters to specialists and has no place in student life.`,
-            () => `The speaker claims that ${term} is an outdated idea that disappeared years ago.`,
-            () => `${speakerName} says ${term} usually creates worse results than doing nothing at all.`
-          ]
-        : [
-            () => `The hosts warn listeners to completely avoid ${term} in daily life.`,
-            () => `Liam insists that ${term} only matters to specialists and has no place in student life.`,
-            () => `Both speakers agree that ${term} is an outdated idea that disappeared years ago.`,
-            () => `Maya says ${term} usually creates worse results than doing nothing at all.`
-          ];
       return {
-        statement: falsePatterns[idx % falsePatterns.length](),
+        statement: buildFalseStatementFromEvidence(s, core, isMonotalk, speakerName, idx),
         isTrue: false,
         evidence: s,
         evidenceVi: item.sentenceVi,
@@ -3896,7 +4160,7 @@ Return strictly valid JSON:
       return segments.slice(0, 3);
     }
 
-    function buildSingleCohesiveSegment(segmentObj, level, format, soloSpeaker, partNum, totalParts, partTitle) {
+    function buildSingleCohesiveSegment(segmentObj, level, format, soloSpeaker, partNum, totalParts, partTitle, initialPrevSpeaker = "") {
       const segmentWords = segmentObj.words || [];
       const segmentUnitObj = segmentObj.unitObj || null;
       const domainKey = segmentObj.domain || "general";
@@ -3948,12 +4212,13 @@ Return strictly valid JSON:
 
         if (extraWords.length) {
           const outro = segTurns.pop();
-          extraWords.forEach((ew, eIdx) => {
+          extraWords.forEach(ew => {
             const info = getVocabLexicalInfo(ew);
             const bridged = (info.en && (!isEasy || info.en.trim().split(/\s+/).length <= 14))
               ? { en: info.en, vi: info.viSent || info.vi }
               : buildThemeBridgedTurn(info, segmentUnitObj.unit, level);
-            const sp = isMonotalk ? "host" : (eIdx % 2 === 0 ? "guest" : "host");
+            const prevSp = segTurns[segTurns.length - 1]?.speaker || "guest";
+            const sp = isMonotalk ? "host" : (prevSp === "guest" ? "host" : "guest");
             const idx = segTurns.length;
             segTurns.push({
               part: partNum,
@@ -3966,7 +4231,15 @@ Return strictly valid JSON:
             });
             segLocations.push({ info, sentenceIndex: idx, sentence: bridged.en, sentenceVi: bridged.vi });
           });
-          if (outro) segTurns.push(outro);
+          if (outro) {
+            if (!isMonotalk && segTurns[segTurns.length - 1]?.speaker === outro.speaker) {
+              const altSp = outro.speaker === "host" ? "guest" : "host";
+              outro.speaker = altSp;
+              outro.name = altSp === "guest" ? "Liam" : "Maya";
+              outro.gender = altSp === "guest" ? "male" : "female";
+            }
+            segTurns.push(outro);
+          }
         }
 
         if (chosenTf) {
@@ -4000,15 +4273,48 @@ Return strictly valid JSON:
       // Authentic domain-driven narrative (for 1-domain custom mixes OR each extract of a 2-3 part episode)
       const cleanTopic = segmentObj.topicTitle || frame.title;
 
+      const addNaturalReaction = (rawEn, speaker, turnIdx, isSoloMode) => {
+        const text = String(rawEn || "").trim();
+        if (!text || /^(Hi|Hey|Yes|Yeah|Right|Exactly|Honestly|That|True|Well|Sure|Definitely|First|Next|Finally|Meanwhile|For instance|In addition)/i.test(text)) {
+          return text;
+        }
+        if (isSoloMode) {
+          const soloDiscourse = isEasy
+            ? ["First, ", "Also, ", "Next, ", "Finally, "]
+            : ["To begin with, ", "On top of that, ", "In everyday life, ", "Beyond that, "];
+          const p = soloDiscourse[turnIdx % soloDiscourse.length];
+          if (!/^(I\b|I'|Maya|Liam)/i.test(text)) {
+            return p + text.charAt(0).toLowerCase() + text.slice(1);
+          }
+          return p + text;
+        }
+        const duoReactions = speaker === "host"
+          ? (isEasy
+              ? ["That's true! ", "Yes, and ", "I agree—", "Same in our house. "]
+              : ["Right, I see that too. ", "Exactly—and ", "Love that point. ", "True, plus "])
+          : (isEasy
+              ? ["Right! ", "Good point! ", "Yes! Also, ", "That helps a lot. "]
+              : ["Definitely! ", "Fair point. ", "Totally agree. ", "You're right, and "]);
+        const prefix = duoReactions[turnIdx % duoReactions.length];
+        if ((prefix.endsWith("and ") || prefix.endsWith(", ") || prefix.endsWith("plus ") || prefix.endsWith("—")) && !/^(I\b|I'|Maya|Liam)/i.test(text)) {
+          return prefix + text.charAt(0).toLowerCase() + text.slice(1);
+        }
+        return prefix + text;
+      };
+
       if (isMonotalk) {
         const openPair = isEasy ? frame.soloOpenEasy : frame.soloOpenStd;
+        let openEn = openPair[0];
+        if (partNum > 1) {
+          openEn = openEn.replace(/^(?:Hi|Hello|Welcome)[^.!?]*[.!?]\s*/i, `Moving to Part ${partNum}, `);
+        }
         segTurns.push({
           part: partNum,
           partTitle,
           speaker: "host",
           name: soloSpeaker.name,
           gender: soloSpeaker.gender,
-          en: openPair[0],
+          en: openEn,
           vi: openPair[1]
         });
 
@@ -4029,6 +4335,7 @@ Return strictly valid JSON:
               vi = `Trong đời sống hằng ngày, mọi người thường nói về cách ${info.vi || info.term} ảnh hưởng tới cuộc sống.`;
             }
           }
+          en = addNaturalReaction(en, "host", idx, true);
           const sIdx = segTurns.length;
           segTurns.push({ part: partNum, partTitle, speaker: "host", name: soloSpeaker.name, gender: soloSpeaker.gender, en, vi });
           segLocations.push({ info, sentenceIndex: sIdx, sentence: en, sentenceVi: vi });
@@ -4044,19 +4351,42 @@ Return strictly valid JSON:
         return { title: frame.title || cleanTopic, turns: segTurns, wordLocations: segLocations, tf: null };
       }
 
-      // Authentic 2-Host Podcast segment
+      // Authentic 2-Host Podcast segment (strict Maya <-> Liam back-and-forth alternation)
       const podOpen = isEasy ? frame.podOpenEasy : frame.podOpenStd;
-      podOpen.forEach(([sp, en, vi]) => {
+      podOpen.forEach(([sp, en, vi], openIdx) => {
+        const prevSp = segTurns.length ? segTurns[segTurns.length - 1].speaker : initialPrevSpeaker;
+        const chosenSp = prevSp ? (prevSp === "guest" ? "host" : "guest") : sp;
+        let cleanEn = en;
+        if (chosenSp !== sp) {
+          cleanEn = chosenSp === "guest"
+            ? cleanEn.replace(/\bI'm Maya\b/g, "I'm Liam").replace(/\bToday Liam and I\b/g, "Today Maya and I").replace(/\bMaya\b/g, "Liam")
+            : cleanEn.replace(/\bI'm Liam\b/g, "I'm Maya").replace(/\bToday Maya and I\b/g, "Today Liam and I").replace(/\b(Hi|Thanks,)\s*Maya\b/gi, "$1 Liam");
+        }
+        if (partNum > 1 && openIdx === 0) {
+          cleanEn = cleanEn.replace(/^(?:Hi|Hello|Welcome)[^.!?]*[.!?]\s*/i, `Now let's jump into Part ${partNum}! `);
+        }
         segTurns.push({
           part: partNum,
           partTitle,
-          speaker: sp,
-          name: sp === "guest" ? "Liam" : "Maya",
-          gender: sp === "guest" ? "male" : "female",
-          en,
+          speaker: chosenSp,
+          name: chosenSp === "guest" ? "Liam" : "Maya",
+          gender: chosenSp === "guest" ? "male" : "female",
+          en: cleanEn,
           vi
         });
       });
+
+      const podPrompts = isEasy
+        ? [
+            () => `How does that idea fit into everyday family or school life?`,
+            () => `Could you share another real-life example of that?`,
+            () => `Do most families you know practice that habit too?`
+          ]
+        : [
+            () => `Wait—how does that actually show up in real life?`,
+            () => `That's a fair point. What's another practical example you've noticed lately?`,
+            () => `Right—and how does that play out for students during a busy week?`
+          ];
 
       segmentWords.forEach((rawWord, idx) => {
         const info = getVocabLexicalInfo(rawWord);
@@ -4067,7 +4397,24 @@ Return strictly valid JSON:
           en = built.main.en;
           vi = built.main.vi;
         }
-        const sp = idx % 2 === 0 ? "guest" : "host";
+        // Insert an alternating conversational prompt every 2nd custom item when we need lively dialogue pacing
+        if (idx > 0 && idx % 2 === 0 && segmentWords.length >= 3) {
+          const qPrev = segTurns[segTurns.length - 1]?.speaker || "guest";
+          const qSp = qPrev === "guest" ? "host" : "guest";
+          segTurns.push({
+            part: partNum,
+            partTitle,
+            isTransition: true,
+            speaker: qSp,
+            name: qSp === "guest" ? "Liam" : "Maya",
+            gender: qSp === "guest" ? "male" : "female",
+            en: podPrompts[(idx / 2) % podPrompts.length | 0](info),
+            vi: `Vậy còn trong đời sống hằng ngày thì điều đó thể hiện thế nào?`
+          });
+        }
+        const prevSp = segTurns[segTurns.length - 1]?.speaker || "guest";
+        const sp = prevSp === "guest" ? "host" : "guest";
+        en = addNaturalReaction(en, sp, idx, false);
         const sIdx = segTurns.length;
         segTurns.push({
           part: partNum,
@@ -4085,13 +4432,15 @@ Return strictly valid JSON:
       const minPodLen = totalParts > 1 ? 4 : 6;
       let pIdx = 0;
       while (segTurns.length < minPodLen && pIdx < podStoryPool.length) {
-        const [fSp, fEn, fVi] = podStoryPool[pIdx++];
+        const [, fEn, fVi] = podStoryPool[pIdx++];
+        const prevSp = segTurns[segTurns.length - 1]?.speaker || "guest";
+        const nextSp = prevSp === "guest" ? "host" : "guest";
         segTurns.push({
           part: partNum,
           partTitle,
-          speaker: fSp,
-          name: fSp === "guest" ? "Liam" : "Maya",
-          gender: fSp === "guest" ? "male" : "female",
+          speaker: nextSp,
+          name: nextSp === "guest" ? "Liam" : "Maya",
+          gender: nextSp === "guest" ? "male" : "female",
           en: fEn,
           vi: fVi
         });
@@ -4115,7 +4464,8 @@ Return strictly valid JSON:
       segments.forEach((seg, segIdx) => {
         const partNum = segIdx + 1;
         const partTitle = totalParts > 1 ? `Part ${partNum} • ${seg.topicTitle}` : seg.topicTitle;
-        const built = buildSingleCohesiveSegment(seg, level, format, soloSpeaker, partNum, totalParts, partTitle);
+        const prevSegSpeaker = (!isMonotalk && turns.length) ? turns[turns.length - 1].speaker : "";
+        const built = buildSingleCohesiveSegment(seg, level, format, soloSpeaker, partNum, totalParts, partTitle, prevSegSpeaker);
         if (segIdx === 0) {
           title = totalParts > 1
             ? `${built.title} (${totalParts} Parts)`
@@ -4140,7 +4490,7 @@ Return strictly valid JSON:
       const passageEn = sentences.join(" ");
       const translationVi = turns.map(t => `${t.name}: ${t.vi}`).join("\n\n");
 
-      const task1Items = buildDiverseListeningTask1(turns, wordLocations, 8);
+      const task1Items = buildDiverseListeningTask1(turns, wordLocations, 8, isMonotalk);
 
       // Build chronological True/False items; if custom episode has <6 target locations, cover body turns too
       let task2SourceItems = wordLocations;
