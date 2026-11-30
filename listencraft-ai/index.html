@@ -78,7 +78,7 @@
             <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 leading-none truncate">
               ListenCraft <span class="text-indigo-600">AI</span>
             </h1>
-            <span class="px-1.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-[10px] font-extrabold">v3.3</span>
+            <span class="px-1.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-[10px] font-extrabold">v3.4</span>
             <span id="roleHeaderBadge" class="hidden px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider shrink-0"></span>
           </div>
           <p class="text-[10px] sm:text-[11px] text-slate-500 font-medium mt-0.5 truncate">CEFR &amp; Global Success 10–12</p>
@@ -376,7 +376,7 @@
         <div class="space-y-2">
           <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-600">Activation or Admin Code</label>
           <div class="flex gap-2">
-            <input id="vipCodeInput" type="text" placeholder="e.g. GS-VIP-XXXXXX"
+            <input id="vipCodeInput" type="text" placeholder="Ví dụ: GS-VIP-30-XXXX-YYYY"
               class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-600 outline-none text-sm font-bold uppercase">
             <button type="button" onclick="activateVipOrAdminCode()"
               class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-extrabold transition-colors">
@@ -2457,15 +2457,56 @@
       document.getElementById("vipModal")?.classList.add("hidden");
     }
 
+    const VIP_SALT = "LISTEN_CRAFT_VIP_SALT_2026_CAMBRIDGE";
+
+    function computeVipSignature(days, rand) {
+      const str = "GSVIP|" + days + "|" + rand + "|" + VIP_SALT;
+      let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+      for (let i = 0; i < str.length; i++) {
+        const ch = str.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+      const combined = (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16).toUpperCase();
+      return combined.padStart(8, "0").slice(-4);
+    }
+
+    function generateCryptographicVipCode(days = 30) {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let rand = "";
+      for (let i = 0; i < 4; i++) rand += chars[Math.floor(Math.random() * chars.length)];
+      const sig = computeVipSignature(days, rand);
+      return `GS-VIP-${days}-${rand}-${sig}`;
+    }
+
+    function verifyVipCodeSignature(inputCode) {
+      const code = String(inputCode || "").trim().toUpperCase();
+      const parts = code.split("-");
+      // Format: GS-VIP-[DAYS]-[RAND4]-[SIG4]
+      if (parts.length === 5 && (parts[0] === "GS" || parts[0] === "LC") && parts[1] === "VIP") {
+        const days = parseInt(parts[2], 10);
+        const rand = parts[3];
+        const sig = parts[4];
+        if (days > 0 && rand.length === 4 && sig.length === 4) {
+          const expected = computeVipSignature(days, rand);
+          if (sig === expected) return { valid: true, days };
+        }
+      }
+      return { valid: false };
+    }
+
     function activateVipOrAdminCode() {
       const input = document.getElementById("vipCodeInput");
       const msg = document.getElementById("vipModalMsg");
       const code = String(input?.value || "").trim().toUpperCase();
       if (!code) {
-        if (msg) { msg.textContent = "Please enter an activation code."; msg.className = "text-xs font-bold pt-1 text-rose-600"; msg.classList.remove("hidden"); }
+        if (msg) { msg.textContent = "Vui lòng nhập mã kích hoạt."; msg.className = "text-xs font-bold pt-1 text-rose-600"; msg.classList.remove("hidden"); }
         return;
       }
 
+      // 1. Admin Master Code
       if (code === "ADMIN-LC-2026" || code === "MASTER-VIP-999") {
         const expiresAt = Date.now() + 365 * 24 * 60 * 60 * 1000;
         appState.isVip = true;
@@ -2474,31 +2515,43 @@
         appState.vipHolderName = "Administrator";
         localStorage.setItem(VIP_SESSION_STORAGE_KEY, JSON.stringify({ isVip: true, isAdmin: true, expiresAt, holderName: "Administrator" }));
         updateVipUI();
-        if (msg) { msg.textContent = "Admin & VIP access activated!"; msg.className = "text-xs font-bold pt-1 text-emerald-600"; msg.classList.remove("hidden"); }
-        showToast("Admin mode activated!", "success");
-        setTimeout(() => closeVipModal(), 600);
+        if (msg) { msg.textContent = "Đã kích hoạt quyền Admin & VIP 365 ngày!"; msg.className = "text-xs font-bold pt-1 text-emerald-600"; msg.classList.remove("hidden"); }
+        showToast("Admin mode activated! Nhấn nút 'VIP Codes' trên thanh tiêu đề để tạo mã VIP.", "success");
+        setTimeout(() => closeVipModal(), 700);
         return;
       }
 
-      let issued = [];
-      try { issued = JSON.parse(localStorage.getItem(VIP_CODES_STORAGE_KEY) || "[]"); } catch (_) {}
-      const found = issued.find(item => item.code === code);
-      const validDays = found ? Number(found.days || 30) : (code.startsWith("GS-VIP-") || code.startsWith("LC-VIP-") ? 30 : 0);
+      // 2. Cryptographic signature verification
+      const sigCheck = verifyVipCodeSignature(code);
+      let validDays = 0;
+      let holderName = "VIP Member";
+
+      if (sigCheck.valid) {
+        validDays = sigCheck.days;
+      } else {
+        // Fallback: Check local issued codes database if created on this machine
+        let issued = [];
+        try { issued = JSON.parse(localStorage.getItem(VIP_CODES_STORAGE_KEY) || "[]"); } catch (_) {}
+        const found = issued.find(item => item.code === code);
+        if (found) {
+          validDays = Number(found.days || 30);
+          holderName = found.studentName || "VIP Member";
+        }
+      }
 
       if (validDays > 0) {
         const expiresAt = Date.now() + validDays * 24 * 60 * 60 * 1000;
-        const holderName = found?.studentName || "VIP Member";
         appState.isVip = true;
         appState.isAdmin = false;
         appState.vipExpiresAt = expiresAt;
         appState.vipHolderName = holderName;
         localStorage.setItem(VIP_SESSION_STORAGE_KEY, JSON.stringify({ isVip: true, isAdmin: false, expiresAt, holderName }));
         updateVipUI();
-        if (msg) { msg.textContent = `VIP activated for ${validDays} days!`; msg.className = "text-xs font-bold pt-1 text-emerald-600"; msg.classList.remove("hidden"); }
-        showToast("Welcome to ListenCraft VIP!", "success");
-        setTimeout(() => closeVipModal(), 600);
+        if (msg) { msg.textContent = `✓ Kích hoạt VIP thành công (${validDays} ngày)!`; msg.className = "text-xs font-bold pt-1 text-emerald-600"; msg.classList.remove("hidden"); }
+        showToast(`Chúc mừng! Bạn đã kích hoạt tài khoản VIP Pro (${validDays} ngày)`, "success");
+        setTimeout(() => closeVipModal(), 700);
       } else {
-        if (msg) { msg.textContent = "Invalid activation code. Please check and try again."; msg.className = "text-xs font-bold pt-1 text-rose-600"; msg.classList.remove("hidden"); }
+        if (msg) { msg.textContent = "Mã kích hoạt không đúng hoặc không hợp lệ. Vui lòng kiểm tra lại."; msg.className = "text-xs font-bold pt-1 text-rose-600"; msg.classList.remove("hidden"); }
       }
     }
 
@@ -2515,25 +2568,23 @@
     function generateStudentVipCode() {
       const nameInput = document.getElementById("studentNameInput");
       const daysSelect = document.getElementById("vipDaysSelect");
-      const studentName = String(nameInput?.value || "").trim() || "Student";
+      const studentName = String(nameInput?.value || "").trim() || "Học viên";
       const days = Number(daysSelect?.value || 30);
-      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-      let suffix = "";
-      for (let i = 0; i < 6; i++) suffix += chars[Math.floor(Math.random() * chars.length)];
-      const code = `GS-VIP-${suffix}`;
+      const code = generateCryptographicVipCode(days);
 
       let list = [];
       try { list = JSON.parse(localStorage.getItem(VIP_CODES_STORAGE_KEY) || "[]"); } catch (_) {}
-      list.unshift({ code, studentName, days, createdAt: new Date().toLocaleDateString("en-US") });
+      list.unshift({ code, studentName, days, createdAt: new Date().toLocaleDateString("vi-VN") });
       localStorage.setItem(VIP_CODES_STORAGE_KEY, JSON.stringify(list));
 
       const box = document.getElementById("generatedCodeBox");
       const text = document.getElementById("generatedCodeText");
       if (box && text) {
-        text.textContent = `${code} (${days} days)`;
+        text.textContent = `${code} (${days} ngày)`;
         box.classList.remove("hidden");
       }
       renderIssuedCodes();
+      showToast(`Đã tạo mã ${code}! Bấm Copy để gửi cho học viên.`, "success");
     }
 
     function copyGeneratedVipCode() {
