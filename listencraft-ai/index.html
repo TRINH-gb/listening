@@ -78,7 +78,7 @@
             <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 leading-none truncate">
               ListenCraft <span class="text-indigo-600">AI</span>
             </h1>
-            <span class="px-1.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-[10px] font-extrabold">v2.7</span>
+            <span class="px-1.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-[10px] font-extrabold">v2.8</span>
             <span id="roleHeaderBadge" class="hidden px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider shrink-0"></span>
           </div>
           <p class="text-[10px] sm:text-[11px] text-slate-500 font-medium mt-0.5 truncate">CEFR &amp; Global Success 10–12</p>
@@ -499,9 +499,12 @@
 
           <!-- Source B: Custom Words -->
           <div class="space-y-1.5">
-            <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Or Add Custom Words</label>
+            <div class="flex items-center justify-between">
+              <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Or Add Custom Words</label>
+              <span id="customVocabVipBadge" class="px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-800 text-[9px] font-extrabold flex items-center gap-1 cursor-pointer" onclick="if(!appState.isVip)openVipModal('custom-vocab')">👑 VIP Only</span>
+            </div>
             <div class="flex flex-col sm:flex-row gap-2">
-              <input id="vocabInput" type="text" onkeydown="if(event.key==='Enter'){event.preventDefault();addFromVocabInput();}"
+              <input id="vocabInput" type="text" onfocus="if(!appState.isVip){this.blur();openVipModal('custom-vocab');}" onkeydown="if(event.key==='Enter'){event.preventDefault();addFromVocabInput();}"
                 placeholder="Type words separated by commas (e.g. sustainable, carbon footprint, preserve)..."
                 class="w-full sm:flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-medium outline-none focus:border-indigo-500">
               <button type="button" onclick="addFromVocabInput()" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold shrink-0">
@@ -2246,14 +2249,24 @@
         }
         if (b2) { b2.textContent = "Task 2"; b2.className = "text-[10px] font-extrabold uppercase tracking-wide text-indigo-700"; }
         if (b3) { b3.textContent = "Task 3"; b3.className = "text-[10px] font-extrabold uppercase tracking-wide text-indigo-700"; }
+        const cvBadge = document.getElementById("customVocabVipBadge");
+        if (cvBadge) {
+          cvBadge.className = "px-2 py-0.5 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-800 text-[9px] font-extrabold flex items-center gap-1";
+          cvBadge.textContent = "✓ VIP Unlocked";
+        }
       } else {
         if (vipBtn) {
           vipBtn.className = "h-8 sm:h-9 px-2.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1 shadow-xs border bg-gradient-to-r from-amber-50 to-orange-50 text-amber-800 border-amber-300 hover:from-amber-100 hover:to-orange-100 whitespace-nowrap";
           vipBtn.innerHTML = `<span>👑</span><span class="hidden sm:inline">Free • Go VIP</span><span class="sm:hidden">VIP</span>`;
         }
         if (roleBadge) roleBadge.classList.add("hidden");
-        if (b2) { b2.textContent = "Task 2"; b2.className = "text-[10px] font-extrabold uppercase tracking-wide text-indigo-700"; }
-        if (b3) { b3.textContent = "Task 3"; b3.className = "text-[10px] font-extrabold uppercase tracking-wide text-indigo-700"; }
+        if (b2) { b2.innerHTML = 'Task 2 <span class="text-amber-500 font-extrabold">🔒</span>'; b2.className = "text-[10px] font-extrabold uppercase tracking-wide text-amber-700"; }
+        if (b3) { b3.innerHTML = 'Task 3 <span class="text-amber-500 font-extrabold">🔒</span>'; b3.className = "text-[10px] font-extrabold uppercase tracking-wide text-amber-700"; }
+        const cvBadge = document.getElementById("customVocabVipBadge");
+        if (cvBadge) {
+          cvBadge.className = "px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-800 text-[9px] font-extrabold flex items-center gap-1 cursor-pointer";
+          cvBadge.textContent = "👑 VIP Only";
+        }
       }
 
       if (adminBtn) {
@@ -2298,10 +2311,13 @@
       if (msg) { msg.classList.add("hidden"); msg.textContent = ""; }
       if (banner) {
         if (reason === "level") {
-          banner.textContent = "B2, C1, and C2 levels require VIP Pro. Enter a VIP code or contact Zalo 0379791711 to unlock.";
+          banner.textContent = "Cấp độ B2, C1, và C2 là đặc quyền dành cho tài khoản VIP Pro. Vui lòng nhập mã VIP để mở khóa.";
           banner.classList.remove("hidden");
         } else if (reason === "task2" || reason === "task3") {
-          banner.textContent = "Task 2 and Task 3 are available with a VIP Pro plan.";
+          banner.textContent = "Task 2 (True / False) và Task 3 (Vocab Match) là tính năng VIP Pro. Vui lòng nhập mã VIP để mở khóa.";
+          banner.classList.remove("hidden");
+        } else if (reason === "custom-vocab") {
+          banner.textContent = "Tính năng tự nhập từ vựng cá nhân là đặc quyền VIP Pro. Vui lòng nhập mã VIP để mở khóa.";
           banner.classList.remove("hidden");
         } else {
           banner.classList.add("hidden");
@@ -2535,6 +2551,10 @@
     }
 
     function addFromVocabInput() {
+      if (!appState.isVip) {
+        openVipModal("custom-vocab");
+        return;
+      }
       const input = document.getElementById("vocabInput");
       if (!input) return;
       const parts = String(input.value || "").split(/[,;\n]+/);
@@ -7198,6 +7218,11 @@ Return strictly valid JSON:
     function renderTask2() {
       const lockedBox = document.getElementById("task2LockedBox");
       const contentBox = document.getElementById("task2Content");
+      if (!appState.isVip) {
+        lockedBox?.classList.remove("hidden");
+        contentBox?.classList.add("hidden");
+        return;
+      }
       lockedBox?.classList.add("hidden");
       contentBox?.classList.remove("hidden");
 
@@ -7318,6 +7343,11 @@ Return strictly valid JSON:
     function renderTask3() {
       const lockedBox = document.getElementById("task3LockedBox");
       const contentBox = document.getElementById("task3Content");
+      if (!appState.isVip) {
+        lockedBox?.classList.remove("hidden");
+        contentBox?.classList.add("hidden");
+        return;
+      }
       lockedBox?.classList.add("hidden");
       contentBox?.classList.remove("hidden");
 
