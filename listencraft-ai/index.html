@@ -78,7 +78,7 @@
             <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 leading-none truncate">
               ListenCraft <span class="text-indigo-600">AI</span>
             </h1>
-            <span class="px-1.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-[10px] font-extrabold">v2.6</span>
+            <span class="px-1.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-[10px] font-extrabold">v2.7</span>
             <span id="roleHeaderBadge" class="hidden px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider shrink-0"></span>
           </div>
           <p class="text-[10px] sm:text-[11px] text-slate-500 font-medium mt-0.5 truncate">CEFR &amp; Global Success 10–12</p>
@@ -2568,10 +2568,10 @@
           countLabel.textContent = `${vLen} selected (chuẩn tối ưu ✓)`;
           countLabel.className = "px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold";
         } else if (vLen > 8) {
-          countLabel.textContent = `${vLen} selected (ưu tiên 8 từ đầu)`;
-          countLabel.className = "px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold";
+          countLabel.textContent = `${vLen} selected • AI tự lọc từ phù hợp nhất`;
+          countLabel.className = "px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[10px] font-extrabold";
         } else {
-          countLabel.textContent = `${vLen} selected (nên thêm đạt 5–8 từ)`;
+          countLabel.textContent = `${vLen} selected • AI tự lọc từ phù hợp`;
           countLabel.className = "px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[10px] font-extrabold";
         }
       }
@@ -3669,7 +3669,7 @@
 
     function buildAiLessonPrompt(words, level, format, soloSpeaker) {
       const isMonotalk = format === "monotalk";
-      const focusedWords = Array.isArray(words) ? words.slice(0, 8) : [];
+      const candidatePool = Array.isArray(words) ? words.slice(0, 20) : [];
       const formatRule = isMonotalk
         ? `solo Monotalk (genuine single-speaker mini-talk/speech) delivered by ONE speaker ("${soloSpeaker.name}" as "host" with "gender": "${soloSpeaker.gender}"). STRICTLY ONE VOICE ONLY: NEVER greet a co-host ("Hi Maya!", "Hi Liam!"), NEVER thank another host, and NEVER write conversational Q&A back-and-forth.`
         : `two-host English Podcast conversation between a female host ("Maya" as "host" with "gender": "female") and a male guest ("Liam" as "guest" with "gender": "male"). STRICT DIALOGUE COORDINATION: Maya and Liam MUST alternate back-and-forth cleanly ("host" -> "guest" -> "host" -> "guest") — NEVER output two consecutive turns by the same speaker, and make each speaker react directly and naturally to what the other just said!`;
@@ -3688,15 +3688,19 @@ THREE FOUNDATIONAL SCRIPTWRITING RULES (MUST OBEY):
 Before writing dialogue, identify ONE specific, realistic situation (e.g., casual conversation at a campus café, friends organizing a school club project, a high school podcast/interview about daily habits, or sharing study experiences) that logically and comfortably embraces the core vocabulary.
 State this clearly in the "scenario" field (e.g., "Two classmates chatting in a café about dividing tasks for their upcoming project and managing weekend chores").
 
-2. GRACEFUL EXCLUSION RULE ("QUY TẮC THA THỨ"):
-PRIORITIZE 100% NATURAL, GRAMMATICALLY SOUND SPOKEN ENGLISH AND COHERENCE ABOVE ALL ELSE.
-If the provided list contains 1–2 words that are completely mismatched or jarring to the chosen scenario (for instance, mixing 'photosynthesis' or 'spacecraft' with 'street food' and 'chores'), GRACEFULLY EXCLUDE those outlier words! NEVER force an incompatible word into a clumsy, robotic, or nonsensical sentence just to check a box. Integrate only the words that genuinely belong to the scenario.
+2. INTELLIGENT VOCABULARY SELECTION & GRACEFUL EXCLUSION ("QUY TẮC CHỌN LỌC TỰ NHIÊN"):
+The user has provided a candidate vocabulary pool of ${candidatePool.length} words: ${JSON.stringify(candidatePool)}.
+CRITICAL RULE: NEVER blindly cram every word, and DO NOT prioritize words simply because they appear first!
+- Review the ENTIRE candidate pool.
+- Intelligently select the 5 to 8 words that MOST NATURALLY, LOGICALLY, AND SMOOTHLY fit into the chosen scenario.
+- If certain words are outliers, jarring, or would force awkward, robotic, or nonsensical dialogue, GRACEFULLY EXCLUDE THEM!
+- A natural, coherent listening dialogue with 6 seamlessly integrated words is INFINITELY SUPERIOR to a clunky dialogue forced to contain all 10+ words.
 
 3. AUTHENTIC SPOKEN ENGLISH & NATURAL COLLOCATIONS:
 Write natural, conversational SPOKEN English (natural spoken fillers, discourse markers like "Honestly," "To be fair," "That makes a lot of sense," "I see what you mean") rather than rigid textbook prose.
 Strictly respect word grammar, natural phrasal verbs ("prepare for", "take out the rubbish", "set up"), and authentic collocations ("split the chores fairly", "a full-time homemaker").
 
-Target vocabulary list: ${JSON.stringify(focusedWords)}
+Candidate vocabulary pool: ${JSON.stringify(candidatePool)}
 
 ${levelGuide}
 Format: ${formatRule}
@@ -5595,9 +5599,9 @@ Return strictly valid JSON:
         }
       }
 
-      const effectiveVocab = appState.vocabulary.slice(0, 8);
+      const effectiveVocab = Array.isArray(appState.vocabulary) ? appState.vocabulary.slice(0, 20) : [];
       if (appState.vocabulary.length > 8) {
-        showToast("💡 Để bài nghe tự nhiên và không bị nhồi nhét, AI tập trung vào 8 từ tối ưu.", "info");
+        showToast("💡 AI sẽ tự động phân tích và chọn lọc các từ tự nhiên nhất cho kịch bản nghe.", "info");
       }
 
       if (hasAiKey) {
