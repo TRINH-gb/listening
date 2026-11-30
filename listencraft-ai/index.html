@@ -78,7 +78,7 @@
             <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 leading-none truncate">
               ListenCraft <span class="text-indigo-600">AI</span>
             </h1>
-            <span class="px-1.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-[10px] font-extrabold">v3.1</span>
+            <span class="px-1.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-[10px] font-extrabold">v3.2</span>
             <span id="roleHeaderBadge" class="hidden px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider shrink-0"></span>
           </div>
           <p class="text-[10px] sm:text-[11px] text-slate-500 font-medium mt-0.5 truncate">CEFR &amp; Global Success 10–12</p>
@@ -1867,14 +1867,52 @@
       showToast("Đã xóa Gemini API Key.", "info");
     }
 
+    async function pingGeminiCandidate(apiKey, ver, modelName) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 4000);
+      try {
+        const ping = await fetch(`https://generativelanguage.googleapis.com/${ver}/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: ctrl.signal,
+          body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: "Hi" }] }], generationConfig: { maxOutputTokens: 5 } })
+        });
+        return ping.ok;
+      } catch (_) {
+        return false;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
     async function discoverWorkingGeminiModel(apiKey) {
       if (!apiKey) return null;
-      const versions = ["v1beta", "v1"];
       let lastErr = "";
 
-      for (const ver of versions) {
+      // Quick test on top high-speed production models first (sub-second check)
+      const fastCands = [
+        { ver: "v1beta", model: "gemini-2.0-flash" },
+        { ver: "v1beta", model: "gemini-1.5-flash" },
+        { ver: "v1beta", model: "gemini-3.8-flash" },
+        { ver: "v1beta", model: "gemini-2.5-flash" },
+        { ver: "v1",     model: "gemini-1.5-flash" },
+        { ver: "v1beta", model: "gemini-1.5-flash-8b" },
+        { ver: "v1beta", model: "gemini-1.5-pro" }
+      ];
+
+      for (const cand of fastCands) {
+        if (await pingGeminiCandidate(apiKey, cand.ver, cand.model)) {
+          return { ok: true, apiVersion: cand.ver, model: cand.model };
+        }
+      }
+
+      // If top candidates didn't respond, query models list with a fast 5s timeout
+      for (const ver of ["v1beta", "v1"]) {
         try {
-          const listRes = await fetch(`https://generativelanguage.googleapis.com/${ver}/models?key=${encodeURIComponent(apiKey)}`);
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 5000);
+          const listRes = await fetch(`https://generativelanguage.googleapis.com/${ver}/models?key=${encodeURIComponent(apiKey)}`, { signal: ctrl.signal });
+          clearTimeout(timer);
           if (listRes.ok) {
             const listData = await listRes.json();
             const available = (listData?.models || [])
@@ -1882,25 +1920,9 @@
               .map(m => m.name.replace(/^models\//, ""))
               .filter(Boolean);
 
-            if (available.length > 0) {
-              const priority = ["1.5-flash", "2.0-flash", "1.5-flash-8b", "flash", "1.5-pro", "pro"];
-              available.sort((a, b) => {
-                const idxA = priority.findIndex(p => a.toLowerCase().includes(p));
-                const idxB = priority.findIndex(p => b.toLowerCase().includes(p));
-                return (idxA === -1 ? 999 : idxA) - (idxB === -1 ? 999 : idxB);
-              });
-
-              for (const cand of available) {
-                try {
-                  const ping = await fetch(`https://generativelanguage.googleapis.com/${ver}/models/${cand}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: "Reply OK" }] }], generationConfig: { maxOutputTokens: 10 } })
-                  });
-                  if (ping.ok) {
-                    return { ok: true, apiVersion: ver, model: cand };
-                  }
-                } catch (_) {}
+            for (const cand of available.slice(0, 4)) {
+              if (await pingGeminiCandidate(apiKey, ver, cand)) {
+                return { ok: true, apiVersion: ver, model: cand };
               }
             }
           } else {
@@ -1910,34 +1932,6 @@
         } catch (e) {
           lastErr = e?.message || "Network error";
         }
-      }
-
-      const fallbacks = [
-        { ver: "v1beta", model: "gemini-1.5-flash" },
-        { ver: "v1",     model: "gemini-1.5-flash" },
-        { ver: "v1beta", model: "gemini-2.0-flash" },
-        { ver: "v1beta", model: "gemini-2.0-flash-exp" },
-        { ver: "v1beta", model: "gemini-1.5-flash-8b" },
-        { ver: "v1",     model: "gemini-1.5-flash-8b" },
-        { ver: "v1beta", model: "gemini-1.5-flash-002" },
-        { ver: "v1beta", model: "gemini-1.5-flash-001" },
-        { ver: "v1beta", model: "gemini-1.5-pro" },
-        { ver: "v1",     model: "gemini-1.5-pro" },
-        { ver: "v1beta", model: "gemini-pro" },
-        { ver: "v1",     model: "gemini-pro" }
-      ];
-
-      for (const fb of fallbacks) {
-        try {
-          const ping = await fetch(`https://generativelanguage.googleapis.com/${fb.ver}/models/${fb.model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: "Reply OK" }] }], generationConfig: { maxOutputTokens: 10 } })
-          });
-          if (ping.ok) {
-            return { ok: true, apiVersion: fb.ver, model: fb.model };
-          }
-        } catch (_) {}
       }
 
       return { ok: false, error: lastErr || "Không tìm thấy model Gemini khả dụng cho API key này." };
@@ -4073,26 +4067,17 @@ Return strictly valid JSON:
         return null;
       }
 
-      updateGenerationLoadingUI("Đang chuẩn bị kết nối Gemini AI...", 30);
+      updateGenerationLoadingUI("Đang kết nối Gemini AI...", 45);
 
       let activeVer = appState.activeGeminiApiVersion || localStorage.getItem("listencraft_gemini_apiver") || "v1beta";
       let activeModel = appState.activeGeminiModel || localStorage.getItem("listencraft_gemini_model");
 
-      if (!activeModel) {
-        updateGenerationLoadingUI("Đang nhận diện model Gemini...", 40);
-        const disc = await discoverWorkingGeminiModel(apiKey);
-        if (disc && disc.ok) {
-          activeModel = disc.model;
-          activeVer = disc.apiVersion;
-          appState.activeGeminiModel = activeModel;
-          appState.activeGeminiApiVersion = activeVer;
-        }
-      }
-
       const candidateModels = Array.from(new Set([
         activeModel,
-        "gemini-1.5-flash",
         "gemini-2.0-flash",
+        "gemini-1.5-flash",
+        "gemini-3.8-flash",
+        "gemini-2.5-flash",
         "gemini-1.5-flash-8b",
         "gemini-1.5-pro"
       ].filter(Boolean)));
@@ -4127,8 +4112,8 @@ Return strictly valid JSON:
         const versionsToTry = [activeVer, activeVer === "v1beta" ? "v1" : "v1beta"];
         for (const ver of versionsToTry) {
           try {
-            updateGenerationLoadingUI(`AI đang sáng tác (${model})...`, 60);
-            const initialBudget = (model === "gemini-3.8-flash" || model === "gemini-2.5-flash") ? 1024 : null;
+            updateGenerationLoadingUI(`AI đang sáng tác (${model})...`, 65);
+            const initialBudget = (model === "gemini-3.8-flash" || model === "gemini-2.5-flash") ? 0 : null;
             let res = await callGeminiModel(model, ver, initialBudget);
             if (!res.ok && res.status === 400 && initialBudget !== null) {
               res = await callGeminiModel(model, ver, null);
