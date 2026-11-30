@@ -78,7 +78,7 @@
             <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 leading-none truncate">
               ListenCraft <span class="text-indigo-600">AI</span>
             </h1>
-            <span class="px-1.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-[10px] font-extrabold">v2.9</span>
+            <span class="px-1.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-[10px] font-extrabold">v3.0</span>
             <span id="roleHeaderBadge" class="hidden px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider shrink-0"></span>
           </div>
           <p class="text-[10px] sm:text-[11px] text-slate-500 font-medium mt-0.5 truncate">CEFR &amp; Global Success 10–12</p>
@@ -101,6 +101,12 @@
         </button>
 
         <span class="hidden sm:block h-5 w-px bg-slate-200 mx-0.5"></span>
+
+        <!-- Guide Button -->
+        <button type="button" onclick="openGuideModal()" class="h-8 sm:h-9 px-2.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-extrabold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 transition-all flex items-center gap-1 whitespace-nowrap shadow-xs">
+          <span>📖</span>
+          <span class="hidden sm:inline">Hướng dẫn</span>
+        </button>
 
         <!-- Settings & VIP Group -->
         <button type="button" id="aiKeyBtn" onclick="openApiKeyModal()" class="h-8 sm:h-9 px-2.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition-all flex items-center gap-1 whitespace-nowrap">
@@ -133,6 +139,170 @@
 
   <!-- Toast Notification Container -->
   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- ==================== ONBOARDING USER GUIDE MODAL ==================== -->
+  <div id="guideModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden my-auto flex flex-col max-h-[92vh]">
+      <!-- Guide Header -->
+      <div class="bg-gradient-to-r from-indigo-900 via-indigo-950 to-slate-950 p-5 sm:p-6 text-white relative shrink-0">
+        <button type="button" onclick="closeGuideModal(false)" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors" aria-label="Close">✕</button>
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-300 text-[11px] font-extrabold uppercase tracking-wider mb-2">
+          <span>📖</span> Hướng dẫn sử dụng
+        </div>
+        <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">Chào mừng bạn đến với ListenCraft AI!</h2>
+        <p class="text-indigo-200 text-xs sm:text-sm mt-1">Nền tảng tạo bài nghe tiếng Anh cá nhân hóa &amp; luyện thi chuẩn Cambridge / IELTS.</p>
+      </div>
+
+      <!-- Guide Content (Scrollable) -->
+      <div class="p-5 sm:p-6 space-y-4 overflow-y-auto flex-1 text-slate-800 text-xs sm:text-sm">
+        
+        <!-- Step 1 -->
+        <div class="p-4 rounded-2xl bg-indigo-50/60 border border-indigo-100 flex gap-3.5 items-start">
+          <div class="w-7 h-7 rounded-xl bg-indigo-600 text-white font-extrabold flex items-center justify-center shrink-0 text-xs">1</div>
+          <div class="space-y-1">
+            <div class="font-extrabold text-slate-900 text-sm flex items-center gap-2">
+              <span>Lấy Google Gemini API Key</span>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">Miễn phí 100%</span>
+            </div>
+            <p class="text-slate-600 leading-relaxed text-xs">
+              Vào <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noreferrer" class="text-indigo-600 font-bold underline">aistudio.google.com</a>, đăng nhập tài khoản Google và bấm <strong>Create API Key</strong>. Sau đó dán mã vào nút <strong>🔑 AI Key</strong> trên trang web để AI tự động sáng tác kịch bản hội thoại tự nhiên và sinh đề không giới hạn.
+            </p>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex gap-3.5 items-start">
+          <div class="w-7 h-7 rounded-xl bg-indigo-600 text-white font-extrabold flex items-center justify-center shrink-0 text-xs">2</div>
+          <div class="space-y-1.5 flex-1">
+            <div class="font-extrabold text-slate-900 text-sm">Chọn từ vựng muốn luyện nghe (Vocabulary Builder)</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+              <div class="p-2.5 rounded-xl bg-white border border-slate-200 space-y-1">
+                <div class="font-bold text-slate-800 flex items-center gap-1.5">
+                  <span class="text-emerald-600">✓</span> Theo Sách Giáo Khoa
+                  <span class="px-1.5 py-0.2 rounded-full bg-slate-100 text-slate-700 text-[9px] font-extrabold">Miễn phí</span>
+                </div>
+                <p class="text-slate-500 text-[11px]">Toàn bộ 30 Unit chương trình Global Success Lớp 10, 11, 12 có sẵn.</p>
+              </div>
+              <div class="p-2.5 rounded-xl bg-amber-50/70 border border-amber-200 space-y-1">
+                <div class="font-bold text-slate-900 flex items-center gap-1.5">
+                  <span>👑</span> Tự nhập từ vựng cá nhân
+                  <span class="px-1.5 py-0.2 rounded-full bg-amber-200 text-amber-900 text-[9px] font-extrabold">VIP Only</span>
+                </div>
+                <p class="text-slate-600 text-[11px]">Tự gõ bất kỳ từ vựng nào bạn muốn để AI tạo bài nghe riêng theo nhu cầu.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex gap-3.5 items-start">
+          <div class="w-7 h-7 rounded-xl bg-indigo-600 text-white font-extrabold flex items-center justify-center shrink-0 text-xs">3</div>
+          <div class="space-y-1.5 flex-1">
+            <div class="font-extrabold text-slate-900 text-sm">Chọn trình độ CEFR (CEFR Level)</div>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <span class="px-2.5 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold">A1 (Starter) • Miễn phí</span>
+              <span class="px-2.5 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold">A2 (Basic) • Miễn phí</span>
+              <span class="px-2.5 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold">B1 (Intermediate) • Miễn phí</span>
+              <span class="px-2.5 py-1 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 font-extrabold">B2 (Upper-Int) 🔒 VIP</span>
+              <span class="px-2.5 py-1 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 font-extrabold">C1 (Advanced) 🔒 VIP</span>
+              <span class="px-2.5 py-1 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 font-extrabold">C2 (Mastery) 🔒 VIP</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex gap-3.5 items-start">
+          <div class="w-7 h-7 rounded-xl bg-indigo-600 text-white font-extrabold flex items-center justify-center shrink-0 text-xs">4</div>
+          <div class="space-y-1">
+            <div class="font-extrabold text-slate-900 text-sm">Chọn định dạng, giọng đọc &amp; tốc độ</div>
+            <p class="text-slate-600 leading-relaxed text-xs">
+              • <strong>Định dạng:</strong> Podcast (2 người đối thoại Maya &amp; Liam) hoặc Monotalk (1 người độc thoại).<br>
+              • <strong>Giọng đọc AI &amp; Tốc độ:</strong> Giọng đọc AI tự nhiên hoặc giọng trình duyệt (US/UK, Nam/Nữ), tùy chỉnh tốc độ từ 0.7x đến 1.25x.
+            </p>
+          </div>
+        </div>
+
+        <!-- Step 5 -->
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex gap-3.5 items-start">
+          <div class="w-7 h-7 rounded-xl bg-indigo-600 text-white font-extrabold flex items-center justify-center shrink-0 text-xs">5</div>
+          <div class="space-y-2 flex-1">
+            <div class="font-extrabold text-slate-900 text-sm">Luyện tập 4 Task chuyên sâu</div>
+            <div class="space-y-1.5 text-xs">
+              <div class="p-2 rounded-xl bg-white border border-slate-200 flex items-center justify-between">
+                <span><strong>Task 1:</strong> Gap-Fill (Nghe điền 1 từ đơn vào chỗ trống)</span>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">Miễn phí</span>
+              </div>
+              <div class="p-2 rounded-xl bg-amber-50/70 border border-amber-200 flex items-center justify-between">
+                <span><strong>Task 2:</strong> True / False (Nghe hiểu ý đúng/sai + nghe lại bằng chứng)</span>
+                <span class="px-2 py-0.5 rounded-full bg-amber-200 text-amber-900 text-[10px] font-extrabold">👑 VIP Pro</span>
+              </div>
+              <div class="p-2 rounded-xl bg-amber-50/70 border border-amber-200 flex items-center justify-between">
+                <span><strong>Task 3:</strong> Vocab Match (Nối từ vựng với định nghĩa Oxford)</span>
+                <span class="px-2 py-0.5 rounded-full bg-amber-200 text-amber-900 text-[10px] font-extrabold">👑 VIP Pro</span>
+              </div>
+              <div class="p-2 rounded-xl bg-white border border-slate-200 flex items-center justify-between">
+                <span><strong>Task 4:</strong> Shadowing Lab (Nói đuổi) &amp; Flashcards 3D (Lật thẻ)</span>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">Tích hợp sẵn</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== CALL TO ACTION: 2 CHOICES ==================== -->
+        <div class="p-5 rounded-3xl bg-gradient-to-br from-amber-50 via-orange-50 to-amber-100/60 border-2 border-amber-400 space-y-4 text-center mt-2">
+          <div class="space-y-1">
+            <span class="text-2xl">👑</span>
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Bạn có muốn nâng cấp tài khoản VIP Pro?</h3>
+            <p class="text-xs text-slate-600 max-w-md mx-auto">
+              Mở khóa toàn bộ: <strong>Tự nhập từ vựng riêng</strong>, <strong>Task 2 (True/False)</strong>, <strong>Task 3 (Vocab Match)</strong> và <strong>Trình độ B2–C2</strong>!
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <!-- Choice 1: Register VIP -->
+            <div class="p-3.5 rounded-2xl bg-white border border-amber-300 shadow-xs flex flex-col justify-between text-left space-y-2">
+              <div>
+                <div class="font-extrabold text-slate-900 text-xs flex items-center gap-1.5">
+                  <span>👑</span> LỰA CHỌN 1: ĐĂNG KÝ VIP
+                </div>
+                <div class="text-[11px] text-slate-600 mt-1">
+                  Liên hệ nhận mã kích hoạt ngay:<br>
+                  • Zalo / SĐT: <strong class="text-indigo-700 text-xs">0379.791.711</strong><br>
+                  • Gói VIP: <strong>50.000đ / 30 ngày</strong>
+                </div>
+              </div>
+              <div class="flex flex-col gap-1.5 pt-1">
+                <a href="https://zalo.me/0379791711" target="_blank" rel="noreferrer" class="w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-center text-xs font-extrabold transition-colors">
+                  💬 Nhắn Zalo: 0379791711
+                </a>
+                <button type="button" onclick="closeGuideAndOpenVip()" class="w-full py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-center text-xs font-bold transition-colors">
+                  Tôi đã có mã VIP → Nhập mã
+                </button>
+              </div>
+            </div>
+
+            <!-- Choice 2: Use Free -->
+            <div class="p-3.5 rounded-2xl bg-white border border-slate-200 shadow-xs flex flex-col justify-between text-left space-y-2">
+              <div>
+                <div class="font-extrabold text-slate-900 text-xs flex items-center gap-1.5">
+                  <span>🚀</span> LỰA CHỌN 2: MIỄN PHÍ
+                </div>
+                <div class="text-[11px] text-slate-600 mt-1">
+                  • 30 Unit SGK Global Success 10–12<br>
+                  • Luyện Task 1 (Gap-Fill) không giới hạn<br>
+                  • Shadowing Lab &amp; Flashcards 3D
+                </div>
+              </div>
+              <button type="button" onclick="closeGuideModal(true)" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-center text-xs font-extrabold transition-colors mt-auto">
+                Sử dụng Miễn phí ngay →
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
 
   <!-- AI API Key Modal (Google Gemini Only) -->
   <div id="apiKeyModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4">
@@ -2239,6 +2409,22 @@
         renderTask2();
         renderTask3();
       }
+    }
+
+    function openGuideModal() {
+      document.getElementById("guideModal")?.classList.remove("hidden");
+    }
+
+    function closeGuideModal(saveChoice = true) {
+      if (saveChoice) {
+        try { sessionStorage.setItem("listencraft_guide_seen", "true"); } catch (_) {}
+      }
+      document.getElementById("guideModal")?.classList.add("hidden");
+    }
+
+    function closeGuideAndOpenVip() {
+      closeGuideModal(true);
+      openVipModal();
     }
 
     function openVipModal(reason = "") {
@@ -7820,6 +8006,10 @@ Return strictly valid JSON:
             refreshAvailableVoices();
             syncVoiceStudioUI();
           };
+        }
+        // Auto open user guide on page load
+        if (!sessionStorage.getItem("listencraft_guide_seen")) {
+          setTimeout(() => openGuideModal(), 350);
         }
       } catch (err) {
         console.error("Initialization error:", err);
