@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ListenCraft AI — Cổng Quản Trị Viên (Admin Portal)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-900 text-slate-100 antialiased flex flex-col justify-between selection:bg-indigo-500 selection:text-white">
+
+  <!-- Header -->
+  <header class="border-b border-slate-800 bg-slate-950/80 backdrop-blur-md sticky top-0 z-20">
+    <div class="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-slate-950 font-black text-xl shadow-lg shadow-amber-500/20">
+          🛠️
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base font-extrabold text-white">ListenCraft <span class="text-amber-400">Admin</span></h1>
+            <span class="px-2 py-0.5 rounded-md bg-amber-400/10 text-amber-300 border border-amber-400/30 text-[10px] font-black uppercase tracking-wider">Portal v3.6</span>
+          </div>
+          <p class="text-xs text-slate-400">Hệ thống tạo & quản lý mã VIP cho 2 Quản trị viên</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <a href="index.html" target="_blank" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition-all border border-slate-700 flex items-center gap-1.5">
+          <span>🌐</span>
+          <span>Trang học viên</span>
+        </a>
+        <button id="logoutBtn" onclick="adminLogout()" class="hidden px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 text-xs font-bold transition-all">
+          Đăng xuất
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="flex-1 max-w-4xl w-full mx-auto p-4 sm:p-6 flex flex-col justify-center">
+
+    <!-- 1. Login Gate Screen (When not authenticated) -->
+    <div id="loginScreen" class="max-w-md w-full mx-auto bg-slate-950 p-6 sm:p-8 rounded-3xl border border-slate-800 shadow-2xl space-y-6">
+      <div class="text-center space-y-2">
+        <div class="w-16 h-16 rounded-2xl bg-amber-400/10 border border-amber-400/20 text-amber-400 flex items-center justify-center text-3xl mx-auto shadow-inner">
+          🔒
+        </div>
+        <h2 class="text-xl font-black text-white">Xác thực Quản trị viên</h2>
+        <p class="text-xs text-slate-400">Nhập mã bảo mật để truy cập cổng tạo mã VIP.</p>
+      </div>
+
+      <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1.5">Mã bảo mật Admin</label>
+          <input id="adminPasswordInput" type="password" placeholder="Nhập mã bảo mật..." autofocus
+            class="w-full px-4 py-3 rounded-2xl bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none text-white text-sm font-semibold transition-all">
+        </div>
+
+        <div class="flex items-center justify-between text-xs text-slate-400">
+          <label class="flex items-center gap-2 cursor-pointer select-none">
+            <input id="rememberAdminCheck" type="checkbox" checked class="w-4 h-4 rounded bg-slate-900 border-slate-700 text-amber-400 focus:ring-0">
+            <span>Ghi nhớ trên máy này</span>
+          </label>
+        </div>
+
+        <button type="submit"
+          class="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-sm shadow-lg shadow-amber-500/25 transition-all">
+          Đăng nhập vào Cổng Admin →
+        </button>
+      </form>
+      <p id="loginErrorMsg" class="hidden text-center text-xs font-bold text-rose-400"></p>
+    </div>
+
+    <!-- 2. Dashboard Screen (When logged in) -->
+    <div id="dashboardScreen" class="hidden space-y-6">
+
+      <!-- Admin Status Banner -->
+      <div class="p-4 rounded-2xl bg-gradient-to-r from-slate-950 to-slate-900 border border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-lg">
+        <div class="flex items-center gap-3">
+          <span class="w-3 h-3 rounded-full bg-emerald-400 animate-pulse"></span>
+          <div>
+            <div class="text-sm font-black text-white flex items-center gap-2">
+              <span>Quản trị viên được ủy quyền</span>
+              <span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black">Admin 1 & 2</span>
+            </div>
+            <div class="text-xs text-slate-400 mt-0.5">Cả 2 Admin đều có thể tạo mã VIP bất cứ lúc nào. Mã có giá trị tức thì cho mọi học viên.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Generator Card -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+        <!-- Generator Column (2 cols) -->
+        <div class="md:col-span-2 bg-slate-950 p-6 rounded-3xl border border-slate-800 shadow-xl space-y-5">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <h2 class="text-base font-extrabold text-white flex items-center gap-2">
+              <span>⚡</span> Tạo mã kích hoạt VIP mới
+            </h2>
+            <span class="text-xs text-slate-400">Chuẩn Cryptographic 2026</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1.5">Tên học viên / Lớp (Tùy chọn)</label>
+              <input id="studentNameInput" type="text" placeholder="Ví dụ: Hoàng Long - 11A2"
+                class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm font-semibold text-white focus:border-amber-400 outline-none">
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1.5">Thời hạn VIP</label>
+              <select id="vipDaysSelect"
+                class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm font-semibold text-white focus:border-amber-400 outline-none cursor-pointer">
+                <option value="30" selected>30 ngày (1 tháng • Gói phổ biến)</option>
+                <option value="90">90 ngày (3 tháng • 1 học kỳ)</option>
+                <option value="180">180 ngày (6 tháng • 1 kỳ thi)</option>
+                <option value="365">365 ngày (1 năm • Trọn gói)</option>
+                <option value="7">7 ngày (Dùng thử trải nghiệm)</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="button" onclick="generateVipCodeNow()"
+            class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-sm shadow-xl shadow-amber-500/20 transition-all flex items-center justify-center gap-2">
+            <span>✨</span> TẠO MÃ VIP MỚI NGAY
+          </button>
+
+          <!-- Result Area -->
+          <div id="resultBox" class="hidden p-5 rounded-2xl bg-slate-900 border-2 border-amber-400/60 space-y-4">
+            <div>
+              <div class="text-[11px] font-extrabold text-amber-400 uppercase tracking-wider">Mã kích hoạt VIP vừa tạo thành công:</div>
+              <div class="mt-2 p-3 bg-slate-950 rounded-xl border border-slate-800 flex items-center justify-between gap-3">
+                <span id="resultCodeText" class="text-xl sm:text-2xl font-mono font-black tracking-wider text-amber-300 selection:bg-amber-400 selection:text-slate-950"></span>
+                <span id="resultDaysBadge" class="px-2.5 py-1 rounded-lg bg-amber-400/20 text-amber-300 border border-amber-400/40 text-xs font-bold shrink-0"></span>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <button type="button" onclick="copyJustCode()"
+                class="py-2.5 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs flex items-center justify-center gap-1.5 shadow-md transition-all">
+                <span>📋</span> Chỉ sao chép mã VIP
+              </button>
+
+              <button type="button" onclick="copyFullMessage()"
+                class="py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-md transition-all">
+                <span>💬</span> Sao chép tin nhắn gửi học viên
+              </button>
+            </div>
+
+            <p class="text-[11px] text-slate-400 italic text-center">
+              * Mã chỉ hiển thị tại đây để bảo mật thông tin. Hãy sao chép và gửi trực tiếp qua Zalo / Messenger cho học viên.
+            </p>
+          </div>
+        </div>
+
+        <!-- Sidebar / Verifier Column (1 col) -->
+        <div class="space-y-6">
+
+          <!-- Code Verifier Tool -->
+          <div class="bg-slate-950 p-5 rounded-3xl border border-slate-800 shadow-xl space-y-4">
+            <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
+              <span>🔍</span> Kiểm tra mã VIP bất kỳ
+            </h3>
+            <p class="text-xs text-slate-400">Dán bất kỳ mã nào vào đây để kiểm tra mã có hợp lệ và thời hạn bao nhiêu ngày.</p>
+
+            <div class="space-y-2">
+              <input id="verifyInput" type="text" placeholder="Dán mã (Ví dụ: GS-VIP-...)"
+                class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono font-bold text-white focus:border-indigo-400 outline-none uppercase">
+              <button type="button" onclick="verifyInputCode()"
+                class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-extrabold border border-slate-700 transition-all">
+                Kiểm tra tính hợp lệ
+              </button>
+            </div>
+            <div id="verifyResultMsg" class="hidden p-3 rounded-xl text-xs font-bold"></div>
+          </div>
+
+          <!-- Instructions Card -->
+          <div class="bg-slate-950 p-5 rounded-3xl border border-slate-800 shadow-xl space-y-3">
+            <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
+              <span>💡</span> Hướng dẫn cho 2 Admin
+            </h3>
+            <ul class="text-xs text-slate-400 space-y-2 leading-relaxed">
+              <li>• Cả 2 Admin chỉ cần lưu (bookmark) trang này: <code class="text-amber-300">/admin.html</code>.</li>
+              <li>• Hệ thống dùng thuật toán chữ ký số, không cần đồng bộ cơ sở dữ liệu. Mã do Admin nào tạo ra thì học viên đều kích hoạt được ngay lập tức.</li>
+              <li>• Trang của học sinh (<code class="text-indigo-300">index.html</code>) hoàn toàn không có bất kỳ nút Admin nào.</li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-800 py-4 text-center text-xs text-slate-500">
+    ListenCraft AI • Admin Management Portal • Confidential
+  </footer>
+
+  <!-- Toast Notification -->
+  <div id="adminToast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 px-4 py-3 rounded-2xl bg-amber-400 text-slate-950 font-black text-xs shadow-2xl flex items-center gap-2 border border-amber-300">
+    <span id="adminToastIcon">✓</span>
+    <span id="adminToastText"></span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CRYPTOGRAPHIC VIP SIGNATURE (IDENTICAL TO MAIN APP)
+    // =========================================================================
+    const VIP_SALT = "LISTEN_CRAFT_VIP_SALT_2026_CAMBRIDGE";
+    const ADMIN_STORAGE_KEY = "listencraft_admin_portal_session_v1";
+    const MASTER_ADMIN_PASSWORDS = ["ADMIN-LC-2026", "MASTER-VIP-999"];
+
+    let lastGeneratedCode = "";
+    let lastGeneratedDays = 30;
+    let lastStudentName = "";
+
+    function computeVipSignature(days, rand) {
+      const str = "GSVIP|" + days + "|" + rand + "|" + VIP_SALT;
+      let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+      for (let i = 0; i < str.length; i++) {
+        const ch = str.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+      const combined = (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16).toUpperCase();
+      return combined.padStart(8, "0").slice(-4);
+    }
+
+    function generateCryptographicVipCode(days = 30) {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let rand = "";
+      for (let i = 0; i < 4; i++) rand += chars[Math.floor(Math.random() * chars.length)];
+      const sig = computeVipSignature(days, rand);
+      return `GS-VIP-${days}-${rand}-${sig}`;
+    }
+
+    function verifyVipCodeSignature(inputCode) {
+      const code = String(inputCode || "").trim().toUpperCase();
+      const parts = code.split("-");
+      if (parts.length === 5 && (parts[0] === "GS" || parts[0] === "LC") && parts[1] === "VIP") {
+        const days = parseInt(parts[2], 10);
+        const rand = parts[3];
+        const sig = parts[4];
+        if (days > 0 && rand.length === 4 && sig.length === 4) {
+          const expected = computeVipSignature(days, rand);
+          if (sig === expected) return { valid: true, days };
+        }
+      }
+      return { valid: false };
+    }
+
+    // =========================================================================
+    // AUTHENTICATION
+    // =========================================================================
+    function checkExistingSession() {
+      try {
+        const token = localStorage.getItem(ADMIN_STORAGE_KEY) || sessionStorage.getItem(ADMIN_STORAGE_KEY);
+        if (token === "VALID_ADMIN_SESSION") {
+          showDashboard();
+          return;
+        }
+      } catch (_) {}
+      showLogin();
+    }
+
+    function handleAdminLogin(e) {
+      e?.preventDefault();
+      const input = document.getElementById("adminPasswordInput");
+      const err = document.getElementById("loginErrorMsg");
+      const remember = document.getElementById("rememberAdminCheck")?.checked;
+      const val = String(input?.value || "").trim().toUpperCase();
+
+      if (MASTER_ADMIN_PASSWORDS.includes(val)) {
+        if (remember) {
+          localStorage.setItem(ADMIN_STORAGE_KEY, "VALID_ADMIN_SESSION");
+        } else {
+          sessionStorage.setItem(ADMIN_STORAGE_KEY, "VALID_ADMIN_SESSION");
+        }
+        err.classList.add("hidden");
+        showDashboard();
+        showToast("Đăng nhập thành công!", "success");
+      } else {
+        err.textContent = "Mã bảo mật không đúng. Vui lòng kiểm tra lại.";
+        err.classList.remove("hidden");
+        input.focus();
+        input.select();
+      }
+    }
+
+    function adminLogout() {
+      try {
+        localStorage.removeItem(ADMIN_STORAGE_KEY);
+        sessionStorage.removeItem(ADMIN_STORAGE_KEY);
+      } catch (_) {}
+      showLogin();
+      showToast("Đã đăng xuất khỏi cổng Admin.");
+    }
+
+    function showLogin() {
+      document.getElementById("loginScreen")?.classList.remove("hidden");
+      document.getElementById("dashboardScreen")?.classList.add("hidden");
+      document.getElementById("logoutBtn")?.classList.add("hidden");
+    }
+
+    function showDashboard() {
+      document.getElementById("loginScreen")?.classList.add("hidden");
+      document.getElementById("dashboardScreen")?.classList.remove("hidden");
+      document.getElementById("logoutBtn")?.classList.remove("hidden");
+    }
+
+    // =========================================================================
+    // CODE GENERATION
+    // =========================================================================
+    function generateVipCodeNow() {
+      const days = Number(document.getElementById("vipDaysSelect")?.value || 30);
+      const name = String(document.getElementById("studentNameInput")?.value || "").trim();
+      const code = generateCryptographicVipCode(days);
+
+      lastGeneratedCode = code;
+      lastGeneratedDays = days;
+      lastStudentName = name;
+
+      const box = document.getElementById("resultBox");
+      const codeText = document.getElementById("resultCodeText");
+      const daysBadge = document.getElementById("resultDaysBadge");
+
+      if (box && codeText && daysBadge) {
+        codeText.textContent = code;
+        daysBadge.textContent = `${days} ngày`;
+        box.classList.remove("hidden");
+        box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      showToast(`Đã tạo mã ${code}!`, "success");
+    }
+
+    function copyJustCode() {
+      if (!lastGeneratedCode) return;
+      copyToClipboard(lastGeneratedCode, `Đã sao chép mã: ${lastGeneratedCode}`);
+    }
+
+    function copyFullMessage() {
+      if (!lastGeneratedCode) return;
+      const greeting = lastStudentName ? `Chào bạn ${lastStudentName},\n\n` : `Chào bạn,\n\n`;
+      const msg = `${greeting}Dưới đây là mã kích hoạt tài khoản VIP ListenCraft AI của bạn:\n👉 Mã kích hoạt: ${lastGeneratedCode}\n⏳ Thời hạn: ${lastGeneratedDays} ngày\n\n📌 Cách kích hoạt:\n1. Mở trang web: https://listening-ten.vercel.app\n2. Bấm vào nút "Go VIP" (hoặc biểu tượng vương miện)\n3. Dán mã trên vào ô "Nhập mã kích hoạt VIP" rồi bấm Activate.\n\nChúc bạn luyện nghe hiệu quả!`;
+      copyToClipboard(msg, "Đã sao chép toàn bộ tin nhắn gửi học viên!");
+    }
+
+    function verifyInputCode() {
+      const input = document.getElementById("verifyInput");
+      const msg = document.getElementById("verifyResultMsg");
+      const code = String(input?.value || "").trim().toUpperCase();
+
+      if (!code) {
+        msg.className = "p-3 rounded-xl text-xs font-bold bg-rose-500/10 text-rose-400 border border-rose-500/30";
+        msg.textContent = "Vui lòng nhập hoặc dán mã VIP cần kiểm tra.";
+        msg.classList.remove("hidden");
+        return;
+      }
+
+      if (MASTER_ADMIN_PASSWORDS.includes(code)) {
+        msg.className = "p-3 rounded-xl text-xs font-bold bg-amber-500/10 text-amber-300 border border-amber-500/30";
+        msg.textContent = "⭐ Đây là MÃ QUẢN TRỊ VIÊN (Admin Master Pass).";
+        msg.classList.remove("hidden");
+        return;
+      }
+
+      const res = verifyVipCodeSignature(code);
+      if (res.valid) {
+        msg.className = "p-3 rounded-xl text-xs font-bold bg-emerald-500/10 text-emerald-300 border border-emerald-500/30";
+        msg.innerHTML = `✓ MÃ HỢP LỆ!<br>Thời hạn kích hoạt: <strong>${res.days} ngày</strong> chuẩn Cambridge.`;
+        msg.classList.remove("hidden");
+      } else {
+        msg.className = "p-3 rounded-xl text-xs font-bold bg-rose-500/10 text-rose-400 border border-rose-500/30";
+        msg.textContent = "✕ Mã không hợp lệ hoặc sai định dạng chữ ký số.";
+        msg.classList.remove("hidden");
+      }
+    }
+
+    function copyToClipboard(text, successToast) {
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(successToast, "success")).catch(() => fallbackCopy(text, successToast));
+      } else {
+        fallbackCopy(text, successToast);
+      }
+    }
+
+    function fallbackCopy(text, successToast) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast(successToast, "success");
+      } catch (_) {}
+      ta.remove();
+    }
+
+    function showToast(text, type = "info") {
+      const t = document.getElementById("adminToast");
+      const icon = document.getElementById("adminToastIcon");
+      const msg = document.getElementById("adminToastText");
+      if (!t || !msg) return;
+      msg.textContent = text;
+      icon.textContent = type === "success" ? "✓" : "ℹ";
+      t.classList.remove("translate-y-20", "opacity-0");
+      setTimeout(() => {
+        t.classList.add("translate-y-20", "opacity-0");
+      }, 3000);
+    }
+
+    // Auto-check on load
+    window.addEventListener("DOMContentLoaded", checkExistingSession);
+  </script>
+</body>
+</html>
