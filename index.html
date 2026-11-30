@@ -1740,20 +1740,29 @@
       showAiDiagnostic("Testing connection...", "info");
       const results = [];
       if (gVal) {
-        try {
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(gVal)}`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: "Reply OK" }] }], generationConfig: { maxOutputTokens: 16 } })
-          });
-          if (res.ok) results.push("Gemini: Connected ✓");
-          else {
-            const errJson = await res.json().catch(() => ({}));
-            results.push(`Gemini error (${res.status}): ${errJson?.error?.message || "Check key/quota"}`);
+        const testModels = ["gemini-2.0-flash", "gemini-1.5-flash", "gemini-1.5-pro", "gemini-2.5-flash"];
+        let gemOk = false;
+        let lastErr = "";
+        for (const tm of testModels) {
+          try {
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${tm}:generateContent?key=${encodeURIComponent(gVal)}`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: "Reply OK" }] }], generationConfig: { maxOutputTokens: 16 } })
+            });
+            if (res.ok) {
+              gemOk = true;
+              results.push(`Gemini (${tm}): Connected ✓`);
+              break;
+            } else {
+              const errJson = await res.json().catch(() => ({}));
+              lastErr = `Gemini (${tm}) error (${res.status}): ${errJson?.error?.message || "Check key/quota"}`;
+            }
+          } catch (e) {
+            lastErr = `Gemini network error: ${e?.message || "Failed"}`;
           }
-        } catch (e) {
-          results.push(`Gemini network error: ${e?.message || "Failed"}`);
         }
+        if (!gemOk) results.push(lastErr);
       }
       if (oVal) {
         try {
@@ -3829,7 +3838,7 @@ Return strictly valid JSON:
         appState.lastAiErrorReason = "Chưa cấu hình Gemini API Key";
         return null;
       }
-      const models = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash", "gemini-1.5-pro"];
+      const models = ["gemini-2.0-flash", "gemini-1.5-flash", "gemini-1.5-pro", "gemini-2.5-flash"];
 
       const callGeminiModel = async (modelName, thinkingBudgetVal) => {
         const ctrl = new AbortController();
