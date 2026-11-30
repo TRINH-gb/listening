@@ -78,7 +78,7 @@
             <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 leading-none truncate">
               ListenCraft <span class="text-indigo-600">AI</span>
             </h1>
-            <span class="px-1.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-[10px] font-extrabold">v3.8</span>
+            <span class="px-1.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-[10px] font-extrabold">v3.9</span>
             <span id="roleHeaderBadge" class="hidden px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider shrink-0"></span>
           </div>
           <p class="text-[10px] sm:text-[11px] text-slate-500 font-medium mt-0.5 truncate">CEFR &amp; Global Success 10–12</p>
@@ -1840,10 +1840,10 @@
 
           if (available.length > 0) {
             const priority = [
-              "gemini-2.0-flash",
               "gemini-1.5-flash",
-              "gemini-2.5-flash",
-              "gemini-1.5-flash-8b"
+              "gemini-2.0-flash",
+              "gemini-1.5-flash-8b",
+              "gemini-2.5-flash"
             ];
             const sortedModels = [
               ...priority.filter(p => available.includes(p)),
@@ -4036,8 +4036,9 @@ Return strictly valid JSON:
               return null;
             }
             if (res.status === 429) {
-              appState.lastAiErrorReason = `Google Gemini đã đạt giới hạn gọi miễn phí (Quota Exceeded - 429). Vui lòng đợi 1 phút hoặc tạo Key mới tại aistudio.google.com.`;
-              return null;
+              appState.lastAiErrorReason = `Google Gemini (${model}) đạt giới hạn gọi miễn phí (Quota 429). Đang chuyển sang model khác...`;
+              console.warn(`Gemini (${model}) hit 429, trying next model in list...`);
+              continue;
             }
             if (res.status === 403) {
               appState.lastAiErrorReason = `Quyền truy cập bị từ chối (HTTP 403: ${errMsg}). Vui lòng kiểm tra lại tài khoản Google AI Studio.`;
@@ -4068,6 +4069,9 @@ Return strictly valid JSON:
           appState.lastAiErrorReason = err?.name === "AbortError" ? `Gemini (${model}) hết thời gian chờ (timeout)` : (err?.message || "Lỗi gọi Gemini");
           console.warn(`Gemini model ${model} failed:`, err);
         }
+      }
+      if (!appState.lastAiErrorReason || appState.lastAiErrorReason.includes("429")) {
+        appState.lastAiErrorReason = "Tất cả model Gemini đều đang đạt giới hạn lượt gọi miễn phí (Quota 429). Vui lòng đợi 1 phút hoặc tạo Key mới trên aistudio.google.com.";
       }
       return null;
     }
