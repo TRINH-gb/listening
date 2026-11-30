@@ -78,7 +78,7 @@
             <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 leading-none truncate">
               ListenCraft <span class="text-indigo-600">AI</span>
             </h1>
-            <span class="px-1.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-[10px] font-extrabold">v2.4</span>
+            <span class="px-1.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-[10px] font-extrabold">v2.5</span>
             <span id="roleHeaderBadge" class="hidden px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider shrink-0"></span>
           </div>
           <p class="text-[10px] sm:text-[11px] text-slate-500 font-medium mt-0.5 truncate">CEFR &amp; Global Success 10–12</p>
@@ -1730,6 +1730,82 @@
       showToast("API keys removed. Using built-in studio episodes.", "info");
     }
 
+    async function discoverWorkingGeminiModel(apiKey) {
+      if (!apiKey) return null;
+      const versions = ["v1beta", "v1"];
+      let lastErr = "";
+
+      for (const ver of versions) {
+        try {
+          const listRes = await fetch(`https://generativelanguage.googleapis.com/${ver}/models?key=${encodeURIComponent(apiKey)}`);
+          if (listRes.ok) {
+            const listData = await listRes.json();
+            const available = (listData?.models || [])
+              .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
+              .map(m => m.name.replace(/^models\//, ""))
+              .filter(Boolean);
+
+            if (available.length > 0) {
+              const priority = ["1.5-flash", "2.0-flash", "1.5-flash-8b", "flash", "1.5-pro", "pro"];
+              available.sort((a, b) => {
+                const idxA = priority.findIndex(p => a.toLowerCase().includes(p));
+                const idxB = priority.findIndex(p => b.toLowerCase().includes(p));
+                return (idxA === -1 ? 999 : idxA) - (idxB === -1 ? 999 : idxB);
+              });
+
+              for (const cand of available) {
+                try {
+                  const ping = await fetch(`https://generativelanguage.googleapis.com/${ver}/models/${cand}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: "Reply OK" }] }], generationConfig: { maxOutputTokens: 10 } })
+                  });
+                  if (ping.ok) {
+                    return { ok: true, apiVersion: ver, model: cand };
+                  }
+                } catch (_) {}
+              }
+            }
+          } else {
+            const errJson = await listRes.json().catch(() => ({}));
+            lastErr = errJson?.error?.message || `HTTP ${listRes.status}`;
+          }
+        } catch (e) {
+          lastErr = e?.message || "Network error";
+        }
+      }
+
+      const fallbacks = [
+        { ver: "v1beta", model: "gemini-1.5-flash" },
+        { ver: "v1",     model: "gemini-1.5-flash" },
+        { ver: "v1beta", model: "gemini-2.0-flash" },
+        { ver: "v1beta", model: "gemini-2.0-flash-exp" },
+        { ver: "v1beta", model: "gemini-1.5-flash-8b" },
+        { ver: "v1",     model: "gemini-1.5-flash-8b" },
+        { ver: "v1beta", model: "gemini-1.5-flash-002" },
+        { ver: "v1beta", model: "gemini-1.5-flash-001" },
+        { ver: "v1beta", model: "gemini-1.5-pro" },
+        { ver: "v1",     model: "gemini-1.5-pro" },
+        { ver: "v1beta", model: "gemini-pro" },
+        { ver: "v1",     model: "gemini-pro" }
+      ];
+
+      for (const fb of fallbacks) {
+        try {
+          const ping = await fetch(`https://generativelanguage.googleapis.com/${fb.ver}/models/${fb.model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: "Reply OK" }] }], generationConfig: { maxOutputTokens: 10 } })
+          });
+          if (ping.ok) {
+            return { ok: true, apiVersion: fb.ver, model: fb.model };
+          }
+        } catch (_) {}
+      }
+
+      return { ok: false, error: lastErr || "Không tìm thấy model Gemini khả dụng cho API key này." };
+    }
+
     async function testSavedAiKeys() {
       const gVal = String(document.getElementById("geminiKeyInput")?.value || "").trim();
       const oVal = String(document.getElementById("openaiKeyInput")?.value || "").trim();
@@ -1740,29 +1816,18 @@
       showAiDiagnostic("Testing connection...", "info");
       const results = [];
       if (gVal) {
-        const testModels = ["gemini-3.8-flash", "gemini-2.0-flash", "gemini-1.5-flash", "gemini-1.5-pro"];
-        let gemOk = false;
-        let lastErr = "";
-        for (const tm of testModels) {
+        const gemResult = await discoverWorkingGeminiModel(gVal);
+        if (gemResult && gemResult.ok) {
+          appState.activeGeminiModel = gemResult.model;
+          appState.activeGeminiApiVersion = gemResult.apiVersion;
           try {
-            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${tm}:generateContent?key=${encodeURIComponent(gVal)}`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: "Reply OK" }] }], generationConfig: { maxOutputTokens: 16 } })
-            });
-            if (res.ok) {
-              gemOk = true;
-              results.push(`Gemini (${tm}): Connected ✓`);
-              break;
-            } else {
-              const errJson = await res.json().catch(() => ({}));
-              lastErr = `Gemini (${tm}) error (${res.status}): ${errJson?.error?.message || "Check key/quota"}`;
-            }
-          } catch (e) {
-            lastErr = `Gemini network error: ${e?.message || "Failed"}`;
-          }
+            localStorage.setItem("listencraft_gemini_model", gemResult.model);
+            localStorage.setItem("listencraft_gemini_apiver", gemResult.apiVersion);
+          } catch (_) {}
+          results.push(`Gemini (${gemResult.model}): Connected ✓`);
+        } else {
+          results.push(`Gemini error: ${gemResult?.error || "Không thể kết nối"}`);
         }
-        if (!gemOk) results.push(lastErr);
       }
       if (oVal) {
         try {
@@ -1780,7 +1845,7 @@
           results.push(`OpenAI network error: ${e?.message || "Failed"}`);
         }
       }
-      const allOk = results.every(r => r.includes("✓"));
+      const allOk = results.length > 0 && results.every(r => r.includes("✓"));
       showAiDiagnostic(results.join(" | "), allOk ? "success" : "error");
     }
 
@@ -3867,9 +3932,30 @@ Return strictly valid JSON:
         appState.lastAiErrorReason = "Chưa cấu hình Gemini API Key";
         return null;
       }
-      const models = ["gemini-3.8-flash", "gemini-2.0-flash", "gemini-1.5-flash", "gemini-1.5-pro"];
 
-      const callGeminiModel = async (modelName, thinkingBudgetVal) => {
+      let activeVer = appState.activeGeminiApiVersion || localStorage.getItem("listencraft_gemini_apiver") || "v1beta";
+      let activeModel = appState.activeGeminiModel || localStorage.getItem("listencraft_gemini_model");
+
+      if (!activeModel) {
+        const disc = await discoverWorkingGeminiModel(apiKey);
+        if (disc && disc.ok) {
+          activeModel = disc.model;
+          activeVer = disc.apiVersion;
+          appState.activeGeminiModel = activeModel;
+          appState.activeGeminiApiVersion = activeVer;
+        }
+      }
+
+      const candidateModels = Array.from(new Set([
+        activeModel,
+        "gemini-1.5-flash",
+        "gemini-2.0-flash",
+        "gemini-1.5-flash-8b",
+        "gemini-1.5-pro",
+        "gemini-pro"
+      ].filter(Boolean)));
+
+      const callGeminiModel = async (modelName, apiVer, thinkingBudgetVal) => {
         const ctrl = new AbortController();
         const reqTimer = setTimeout(() => ctrl.abort(), 45000);
         try {
@@ -3881,7 +3967,7 @@ Return strictly valid JSON:
           if (typeof thinkingBudgetVal === "number" && (modelName === "gemini-3.8-flash" || modelName === "gemini-2.5-flash")) {
             genConfig.thinkingConfig = { thinkingBudget: thinkingBudgetVal };
           }
-          return await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          return await fetch(`https://generativelanguage.googleapis.com/${apiVer}/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             signal: ctrl.signal,
@@ -3895,33 +3981,40 @@ Return strictly valid JSON:
         }
       };
 
-      for (const model of models) {
-        try {
-          const initialBudget = (model === "gemini-3.8-flash" || model === "gemini-2.5-flash") ? 1024 : null;
-          let res = await callGeminiModel(model, initialBudget);
-          if (!res.ok && res.status === 400 && initialBudget !== null) {
-            res = await callGeminiModel(model, null);
+      for (const model of candidateModels) {
+        const versionsToTry = [activeVer, activeVer === "v1beta" ? "v1" : "v1beta"];
+        for (const ver of versionsToTry) {
+          try {
+            const initialBudget = (model === "gemini-3.8-flash" || model === "gemini-2.5-flash") ? 1024 : null;
+            let res = await callGeminiModel(model, ver, initialBudget);
+            if (!res.ok && res.status === 400 && initialBudget !== null) {
+              res = await callGeminiModel(model, ver, null);
+            }
+            if (!res.ok) {
+              const errBody = await res.json().catch(() => ({}));
+              appState.lastAiErrorReason = `Gemini (${model} ${ver}) HTTP ${res.status}: ${errBody?.error?.message || "Kiểm tra API key hoặc quota"}`;
+              console.warn(appState.lastAiErrorReason);
+              continue;
+            }
+            const data = await res.json();
+            const parts = data?.candidates?.[0]?.content?.parts || [];
+            const rawText = parts.filter(p => p && !p.thought && typeof p.text === "string").map(p => p.text).join("\n").trim();
+            if (!rawText) {
+              appState.lastAiErrorReason = `Gemini (${model}) trả về dữ liệu rỗng`;
+              continue;
+            }
+            const parsed = extractJsonFromModelText(rawText);
+            const normalized = normalizeAiLessonPayload(parsed, words, level, isMonotalk, soloSpeaker, "Gemini");
+            if (normalized) {
+              appState.activeGeminiModel = model;
+              appState.activeGeminiApiVersion = ver;
+              return normalized;
+            }
+            appState.lastAiErrorReason = `Gemini (${model}) cấu trúc JSON không khớp yêu cầu`;
+          } catch (err) {
+            appState.lastAiErrorReason = err?.name === "AbortError" ? `Gemini (${model}) hết thời gian chờ (timeout)` : (err?.message || "Lỗi gọi Gemini");
+            console.warn(`Gemini model ${model} (${ver}) failed:`, err);
           }
-          if (!res.ok) {
-            const errBody = await res.json().catch(() => ({}));
-            appState.lastAiErrorReason = `Gemini (${model}) HTTP ${res.status}: ${errBody?.error?.message || "Kiểm tra API key hoặc quota"}`;
-            console.warn(appState.lastAiErrorReason);
-            continue;
-          }
-          const data = await res.json();
-          const parts = data?.candidates?.[0]?.content?.parts || [];
-          const rawText = parts.filter(p => p && !p.thought && typeof p.text === "string").map(p => p.text).join("\n").trim();
-          if (!rawText) {
-            appState.lastAiErrorReason = `Gemini (${model}) trả về dữ liệu rỗng`;
-            continue;
-          }
-          const parsed = extractJsonFromModelText(rawText);
-          const normalized = normalizeAiLessonPayload(parsed, words, level, isMonotalk, soloSpeaker, "Gemini");
-          if (normalized) return normalized;
-          appState.lastAiErrorReason = `Gemini (${model}) cấu trúc JSON không khớp yêu cầu`;
-        } catch (err) {
-          appState.lastAiErrorReason = err?.name === "AbortError" ? `Gemini (${model}) hết thời gian chờ (timeout)` : (err?.message || "Lỗi gọi Gemini");
-          console.warn(`Gemini model ${model} failed:`, err);
         }
       }
       return null;
