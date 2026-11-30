@@ -3824,8 +3824,11 @@ Return strictly valid JSON:
 
     async function generatePodcastWithGeminiOnly(words, level, format, prompt, isMonotalk, soloSpeaker) {
       const apiKey = getGeminiApiKey();
-      if (!apiKey) return null;
-      const models = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"];
+      if (!apiKey) {
+        appState.lastAiErrorReason = "Chưa cấu hình Gemini API Key";
+        return null;
+      }
+      const models = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash", "gemini-1.5-pro"];
 
       const callGeminiModel = async (modelName, thinkingBudgetVal) => {
         const ctrl = new AbortController();
@@ -3836,7 +3839,7 @@ Return strictly valid JSON:
             temperature: 0.65,
             maxOutputTokens: 8192
           };
-          if (typeof thinkingBudgetVal === "number") {
+          if (typeof thinkingBudgetVal === "number" && modelName === "gemini-2.5-flash") {
             genConfig.thinkingConfig = { thinkingBudget: thinkingBudgetVal };
           }
           return await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`, {
@@ -3855,15 +3858,14 @@ Return strictly valid JSON:
 
       for (const model of models) {
         try {
-          // Allow light reasoning (thinkingBudget: 1024) on gemini-2.5-flash for natural story planning like Gemini web
-          const initialBudget = model === "gemini-2.5-flash" ? 1024 : (model.startsWith("gemini-2.5") ? 0 : null);
+          const initialBudget = model === "gemini-2.5-flash" ? 1024 : null;
           let res = await callGeminiModel(model, initialBudget);
           if (!res.ok && res.status === 400 && initialBudget !== null) {
             res = await callGeminiModel(model, null);
           }
           if (!res.ok) {
             const errBody = await res.json().catch(() => ({}));
-            appState.lastAiErrorReason = `Gemini (${model}) HTTP ${res.status}: ${errBody?.error?.message || "Check API key or quota"}`;
+            appState.lastAiErrorReason = `Gemini (${model}) HTTP ${res.status}: ${errBody?.error?.message || "Kiểm tra API key hoặc quota"}`;
             console.warn(appState.lastAiErrorReason);
             continue;
           }
@@ -3871,15 +3873,15 @@ Return strictly valid JSON:
           const parts = data?.candidates?.[0]?.content?.parts || [];
           const rawText = parts.filter(p => p && !p.thought && typeof p.text === "string").map(p => p.text).join("\n").trim();
           if (!rawText) {
-            appState.lastAiErrorReason = `Gemini (${model}) returned empty output`;
+            appState.lastAiErrorReason = `Gemini (${model}) trả về dữ liệu rỗng`;
             continue;
           }
           const parsed = extractJsonFromModelText(rawText);
-          const normalized = normalizeAiLessonPayload(parsed, words, level, isMonotalk, soloSpeaker, "AI");
+          const normalized = normalizeAiLessonPayload(parsed, words, level, isMonotalk, soloSpeaker, "Gemini");
           if (normalized) return normalized;
-          appState.lastAiErrorReason = `Gemini (${model}) JSON did not match required lesson structure`;
+          appState.lastAiErrorReason = `Gemini (${model}) cấu trúc JSON không khớp yêu cầu`;
         } catch (err) {
-          appState.lastAiErrorReason = err?.name === "AbortError" ? `Gemini (${model}) timed out` : (err?.message || "Gemini request failed");
+          appState.lastAiErrorReason = err?.name === "AbortError" ? `Gemini (${model}) hết thời gian chờ (timeout)` : (err?.message || "Lỗi gọi Gemini");
           console.warn(`Gemini model ${model} failed:`, err);
         }
       }
@@ -4839,39 +4841,33 @@ Return strictly valid JSON:
         ]
       },
       general: {
-        title: "Real-Life Perspectives",
-        soloOpenEasy: ["Today I want to share a few practical ideas from everyday life that are easy to remember and use.", "Hôm nay mình muốn chia sẻ vài ý tưởng thực tế trong đời sống hằng ngày rất dễ nhớ và dễ áp dụng."],
-        soloOpenStd: ["In today's talk, let's look at how practical concepts show up in real situations people navigate every week.", "Trong bài nói hôm nay, hãy cùng xem những khái niệm thực tế xuất hiện thế nào trong đời sống hằng tuần."],
+        title: "Everyday Life & Routines",
+        soloOpenEasy: ["Every morning, our daily habits shape how smoothly the day unfolds.", "Mỗi buổi sáng, những thói quen thường nhật quyết định ngày mới diễn ra suôn sẻ ra sao."],
+        soloOpenStd: ["In everyday life, navigating work, home, and personal responsibilities requires clear routines.", "Trong cuộc sống thường nhật, việc cân bằng công việc, gia đình và trách nhiệm cá nhân đòi hỏi những thói quen rõ ràng."],
         soloStoryEasy: [
-          ["Paying attention to small examples around us turns new English words into natural habits.", "Để ý những ví dụ nhỏ xung quanh biến từ vựng tiếng Anh mới thành thói quen tự nhiên."],
-          ["For instance, listening during a quiet morning walk helps your brain remember phrases naturally.", "Ví dụ, nghe tiếng Anh trong lúc đi bộ buổi sáng giúp não bộ ghi nhớ cụm từ một cách tự nhiên."],
-          ["Later that same week, speaking one short line aloud with a friend builds lasting confidence.", "Sau đó trong tuần, nói thành tiếng một câu ngắn với bạn bè giúp xây dựng sự tự tin bền vững."],
-          ["Little everyday moments are often where real language fluency begins.", "Những khoảnh khắc nhỏ hằng ngày thường chính là nơi sự trôi chảy thật sự bắt đầu."]
+          ["Starting with a clear plan before breakfast saves time and keeps stress low.", "Bắt đầu với một kế hoạch rõ ràng trước bữa sáng giúp tiết kiệm thời gian và giảm căng thẳng."],
+          ["When friends and family communicate openly, daily challenges become much easier to solve.", "Khi bạn bè và người thân chia sẻ cởi mở, những khó khăn thường nhật trở nên dễ giải quyết hơn nhiều."],
+          ["Taking a few quiet minutes in the evening helps everyone recharge for tomorrow.", "Dành vài phút yên tĩnh buổi tối giúp mọi người tái tạo năng lượng cho ngày mai."]
         ],
         soloStoryStd: [
-          ["Hearing real examples in context helps ideas stick far better than memorizing isolated word lists.", "Nghe ví dụ thực tế trong ngữ cảnh giúp ghi nhớ sâu hơn nhiều so với học thuộc danh sách rời rạc."],
-          ["Whenever you recognize an expression inside an actual conversation, its tone and timing suddenly click.", "Mỗi khi bạn nhận ra một cụm từ trong cuộc trò chuyện thật, sắc thái và nhịp điệu của nó lập tức trở nên rõ ràng."],
-          ["Over a few weeks, familiar phrases move smoothly from passive notes into natural speech.", "Sau vài tuần, các cụm từ quen thuộc chuyển dần từ ghi chú thụ động sang lời nói tự nhiên."],
-          ["That steady bridge between listening and speaking makes practice feel meaningful every day.", "Nhịp cầu đều đặn giữa nghe và nói giúp việc luyện tập trở nên ý nghĩa mỗi ngày."]
+          ["Balancing demanding schedules becomes manageable when expectations are shared honestly.", "Cân bằng lịch trình bận rộn sẽ trở nên dễ dàng khi mọi người thẳng thắn trao đổi kỳ vọng với nhau."],
+          ["Small cooperative habits create a calm, supportive environment for everyone involved.", "Những thói quen hợp tác nhỏ tạo nên một môi trường êm ấm, hỗ trợ cho mọi người."]
         ],
         podOpenEasy: [
-          ["host", "Welcome! Today we are connecting useful English words to real situations from daily life.", "Chào mừng! Hôm nay chúng ta kết nối những từ tiếng Anh hữu ích với tình huống thực tế hằng ngày."],
-          ["guest", "Yes! Hearing natural examples makes every word much easier to understand and remember.", "Đúng rồi! Nghe ví dụ tự nhiên giúp mọi từ dễ hiểu và dễ nhớ hơn nhiều."]
+          ["host", "Welcome back! Today Liam and I are talking about how people manage busy everyday routines.", "Chào mừng trở lại! Hôm nay mình và Liam cùng trò chuyện về cách mọi người quản lý lịch trình bận rộn hằng ngày."],
+          ["guest", "Right! Between family responsibilities and daily plans, finding balance is something we all face.", "Đúng vậy! Giữa trách nhiệm gia đình và các kế hoạch mỗi ngày, tìm kiếm sự cân bằng là điều ai cũng gặp."]
         ],
         podOpenStd: [
-          ["host", "Welcome back! Today Liam and I are sharing concrete stories that bring these practical ideas to life.", "Chào mừng trở lại! Hôm nay mình và Liam chia sẻ những câu chuyện cụ thể giúp các ý tưởng trở nên sống động."],
-          ["guest", "Real stories always reveal how words work naturally rather than how they sit in dictionaries.", "Câu chuyện thật luôn cho thấy từ ngữ vận hành tự nhiên ra sao ngoài đời chứ không nằm khô cứng trong từ điển."]
+          ["host", "Welcome back to our talk! Today we're exploring realistic ways people manage responsibilities at home and school.", "Chào mừng trở lại! Hôm nay chúng ta cùng khám phá những cách thực tế để quản lý việc nhà và trường lớp."],
+          ["guest", "Definitely—when daily tasks pile up, small shared routines make an enormous difference.", "Chắc chắn rồi—khi việc hằng ngày dồn dập, những thói quen cùng làm chia sẻ sẽ tạo nên sự khác biệt rất lớn."]
         ],
         podStoryEasy: [
-          ["host", "Notice how each example fits smoothly into normal conversation.", "Hãy để ý cách mỗi ví dụ hòa vào lời nói thường ngày thật tự nhiên."],
-          ["guest", "Exactly! You can hear this kind of phrasing in cafés, classrooms, and family dinners.", "Chính xác! Bạn có thể nghe cách diễn đạt này ở quán cà phê, lớp học và bữa cơm gia đình."],
-          ["host", "Even listening for five minutes on the bus builds stronger ears week by week.", "Ngay cả nghe năm phút trên xe buýt cũng giúp đôi tai nhạy bén hơn từng tuần."],
-          ["guest", "And repeating just one favorite sentence aloud locks it right into memory.", "Và chỉ cần nhắc lại một câu yêu thích thành tiếng sẽ ghi nhớ ngay lập tức."]
+          ["host", "Having a clear plan for daily tasks keeps stress away from the household.", "Có kế hoạch rõ ràng cho các công việc mỗi ngày giúp gia đình tránh khỏi căng thẳng."],
+          ["guest", "I agree—when everyone lends a hand, even the busiest days feel manageable.", "Mình đồng ý—khi ai cũng góp một tay, cả những ngày bận rộn nhất cũng trở nên nhẹ nhàng."]
         ],
         podStoryStd: [
-          ["host", "Context turns unfamiliar vocabulary into tools you can use right away.", "Ngữ cảnh biến từ vựng lạ thành công cụ bạn có thể dùng ngay lập tức."],
-          ["guest", "And once you hear a word inside a natural exchange, using it yourself feels effortless.", "Và một khi đã nghe một từ trong đối thoại tự nhiên, tự mình sử dụng lại trở nên nhẹ nhàng."],
-          ["host", "Try picking one line from today's episode and weaving it into a chat this week.", "Hãy thử chọn một câu trong tập hôm nay và lồng vào cuộc trò chuyện tuần này."]
+          ["host", "Effective communication is really the secret to keeping daily teamwork smooth.", "Giao tiếp hiệu quả thực sự là bí quyết giúp tinh thần đồng đội mỗi ngày luôn suôn sẻ."],
+          ["guest", "True—and celebrating small everyday accomplishments keeps motivation high.", "Đúng thế—và biết ghi nhận những thành quả nhỏ hằng ngày sẽ giữ cho tinh thần luôn tích cực."]
         ]
       }
     };
@@ -5434,6 +5430,21 @@ Return strictly valid JSON:
       }
       if (barEl) barEl.style.width = "40%";
 
+      if (!hasAiKey) {
+        const wantKey = confirm(
+          "⚠️ BẠN CHƯA CẤU HÌNH API KEY (GEMINI HOẶC OPENAI)\n\n" +
+          "• Để AI tự sáng tạo kịch bản hội thoại thông minh, mạch lạc và tự nhiên 100% như khi bạn dán từ lên Gemini / ChatGPT, bạn cần dán API Key (lấy miễn phí tại aistudio.google.com).\n\n" +
+          "• Bấm 'OK' để mở ô nhập Key ngay.\n" +
+          "• Bấm 'Cancel' để tạo tạm bằng bộ câu mẫu cơ bản."
+        );
+        if (wantKey) {
+          document.getElementById("loadingView")?.classList.add("hidden");
+          document.getElementById("setupView")?.classList.remove("hidden");
+          openApiKeyModal();
+          return;
+        }
+      }
+
       if (hasAiKey) {
         try {
           const aiLesson = await generatePodcastWithGeminiAI(appState.vocabulary, appState.level, activeFormat);
@@ -5441,14 +5452,25 @@ Return strictly valid JSON:
           if (aiLesson) {
             if (barEl) barEl.style.width = "100%";
             renderLessonPractice(aiLesson);
-            showToast(activeFormat === "monotalk" ? "AI monotalk episode ready!" : "AI podcast episode ready!", "success");
+            showToast(activeFormat === "monotalk" ? "✨ AI Monotalk do Gemini tạo thành công!" : "✨ AI Podcast do Gemini tạo thành công!", "success");
             return;
           }
         } catch (err) {
           appState.lastAiErrorReason = err?.message || "Unexpected AI error";
         }
-        const reasonText = appState.lastAiErrorReason ? ` (${appState.lastAiErrorReason})` : "";
-        showToast(`AI failed${reasonText}. Switched to built-in studio.`, "warning");
+        const reasonText = appState.lastAiErrorReason ? `\nChi tiết lỗi: ${appState.lastAiErrorReason}` : "";
+        const proceedFallback = confirm(
+          `⚠️ KẾT NỐI GEMINI AI THẤT BẠI${reasonText}\n\n` +
+          "Nguyên nhân thường gặp: API Key chưa đúng, hết hạn ngạch (quota) hoặc mất kết nối mạng.\n\n" +
+          "• Bấm 'OK' để tạo bài bằng bộ câu mẫu cơ bản.\n" +
+          "• Bấm 'Cancel' để kiểm tra lại API Key trong mục AI Key."
+        );
+        if (!proceedFallback) {
+          document.getElementById("loadingView")?.classList.add("hidden");
+          document.getElementById("setupView")?.classList.remove("hidden");
+          openApiKeyModal();
+          return;
+        }
       }
 
       if (statusEl) statusEl.textContent = "Checking word definitions & building your episode...";
