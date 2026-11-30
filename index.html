@@ -390,6 +390,35 @@
     </div>
   </div>
 
+  <!-- Confirm Incomplete Task Submission Modal -->
+  <div id="confirmSubmitModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden transform transition-all animate-in fade-in duration-200">
+      <div class="bg-gradient-to-r from-amber-500 to-orange-500 p-4 text-white flex items-center justify-between">
+        <h3 class="text-sm font-extrabold flex items-center gap-2"><span>📝</span> Xác nhận nộp bài</h3>
+        <button type="button" onclick="closeConfirmSubmitModal()" class="w-7 h-7 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white text-xs">✕</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="flex items-start gap-3.5">
+          <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl shrink-0 font-bold">⚠️</div>
+          <div class="space-y-1.5 min-w-0">
+            <p id="confirmSubmitNotice" class="text-xs sm:text-sm text-slate-800 font-semibold leading-relaxed">
+              Bạn còn câu số <span id="confirmSubmitNumbers" class="font-extrabold text-rose-600"></span> chưa làm.
+            </p>
+            <p class="text-xs text-slate-500 leading-normal">Bạn có chắc chắn muốn nộp bài không? Nếu nộp, hệ thống sẽ chấm điểm và hiển thị toàn bộ đáp án chi tiết.</p>
+          </div>
+        </div>
+        <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeConfirmSubmitModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors">
+            Làm tiếp
+          </button>
+          <button type="button" id="btnConfirmForceSubmit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition-colors shadow-sm">
+            Xác nhận nộp bài
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Main Workspace -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-5">
 
@@ -3580,7 +3609,11 @@ CRITICAL NATURALNESS & GRAMMAR RULES (MUST OBEY):
    - "maskedSentence" MUST be a grammatically complete, natural sentence at CEFR ${level} containing ONE "_____" slot in place of "answer" (do NOT leave broken grammar around the blank; strip conversational fillers like "Hi Maya!", "Yeah,").
    - "posHint" MUST accurately match the grammatical role of "answer" in "maskedSentence": strictly one of "Noun", "Verb", "Adjective", or "Adverb" (do NOT label a verb like "prepare" as "Noun", or a clause-initial gerund as "Verb").
    - Include: "answer", "posHint", "maskedSentence", "fullSentence" (exact "sentences[sentenceIndex]"), "sentenceVi", "sentenceIndex".
-6. "task2": Array of 6–8 IELTS-style True/False statements (half true, half false) in chronological "sentenceIndex" order that cleanly PARAPHRASE the audio (never copy verbatim, never invent robotic negatives). Make false items plausible factual contradictions. Include "statement", "isTrue", "evidence" (exact sentence from "sentences"), "evidenceVi", "sentenceIndex".
+6. "task2": Array of 6–8 Cambridge/IELTS-style True/False listening comprehension statements (strictly half true, half false) in chronological "sentenceIndex" order:
+   - CRITICAL: NEVER copy verbatim sentences from "sentences"! NEVER test greetings or opening welcoming lines (like "Welcome to today's talk...").
+   - Paraphrase facts, habits, details, or opinions into natural third-person listening comprehension statements (8–14 words, e.g. "The speaker's father was the only earner in the family during childhood." or "Dividing household chores helps couples avoid extreme fatigue.").
+   - For False statements: Formulate plausible misconceptions or direct factual contradictions based on the listening passage (e.g., claiming someone handles all chores alone, or that a habit weakens family relationships). NEVER create lazy mechanical negations like "disagrees with the idea that" or adding "not" to the raw sentence.
+   - Include: "statement", "isTrue", "evidence" (exact sentence from "sentences"), "evidenceVi", "sentenceIndex".
 7. "vocabEntries": Array covering strictly the user's Target vocabulary items (${JSON.stringify(words)}) — NEVER split idioms or phrasal verbs. Include "term", "pos", "ipa", "vi", and "def" (clear Oxford-style English definition that NEVER contains the target word itself).
 
 Return strictly valid JSON:
@@ -4474,14 +4507,50 @@ Return strictly valid JSON:
     }
 
     function buildNaturalTrueFalsePair(item, idx, isMonotalk = false, speakerName = "Maya") {
-      const s = item.sentence;
+      const s = String(item.sentence || "").trim();
       const isTrue = idx % 2 === 0;
-      const { core } = paraphraseGapFillCore(s, "");
+
+      // Clean conversational discourse openers & personal references
+      let clean = s
+        .replace(/^(honestly|growing up|for generations|in fact|to be honest|as you know|believe it or not|well|you see|of course|in addition|personally|right now|on the other hand)[,!.]?\s*/i, "")
+        .replace(/^(hi\s+[a-z]+|hello\s+[a-z]+|thanks\s+[a-z]+)[,!.]?\s*/i, "");
+
+      clean = clean
+        .replace(/\bmy (father|dad)\b/gi, "the speaker's father")
+        .replace(/\bmy (mother|mom)\b/gi, "the speaker's mother")
+        .replace(/\bmy (sister|brother)\b/gi, "the speaker's $1")
+        .replace(/\bmy\b/gi, "the speaker's")
+        .replace(/\b(i was|i am|i have)\b/gi, "the speaker $1")
+        .replace(/\b(i|me)\b/gi, "the speaker")
+        .replace(/\bour\b/gi, "the family's")
+        .replace(/\bwe\b/gi, "the family");
 
       if (isTrue) {
-        const cleanBody = stripConversationalOpeners(core).replace(/^Remember to\b/i, "People should remember to");
+        let stmt = clean
+          .replace(/\bwas the sole breadwinner\b/gi, "was the only earner in the household")
+          .replace(/\bhandle everything indoors\b/gi, "take care of all domestic chores")
+          .replace(/\bcarried out endless invisible work\b/gi, "did demanding unpaid work at home all day")
+          .replace(/\bsharing responsibility (fairly|equally) keeps nobody from burning out\b/gi, "dividing household chores helps prevent extreme fatigue")
+          .replace(/\bsharing responsibility (fairly|equally)\b/gi, "sharing domestic chores fairly")
+          .replace(/\bpicks up the groceries\b/gi, "buys the family's food")
+          .replace(/\bprepares dinner\b/gi, "cooks the evening meal")
+          .replace(/\bhandles the laundry\b/gi, "washes the clothes")
+          .replace(/\bgetting the rubbish out\b/gi, "taking out the household trash")
+          .replace(/\bstrengthen family bonds\b/gi, "help family members build closer relationships")
+          .replace(/\blabels and habits make life much happier\b/gi, "make home life more enjoyable")
+          .replace(/\blower our carbon footprint\b/gi, "reduce greenhouse gas emissions")
+          .replace(/\bsustainable habits\b/gi, "environmentally friendly routines")
+          .replace(/\bcarrying your own water bottle\b/gi, "bringing a reusable water bottle")
+          .replace(/\benergy-efficient appliances\b/gi, "appliances that save electricity")
+          .replace(/\bprotecting nature\b/gi, "preserving natural wildlife and forests")
+          .replace(/\bhelp students learn faster\b/gi, "support faster student progress")
+          .replace(/\bremember to\b/gi, "people should remember to");
+
+        stmt = stmt.charAt(0).toUpperCase() + stmt.slice(1);
+        if (!/[.!?]$/.test(stmt)) stmt += ".";
+
         return {
-          statement: cleanBody.charAt(0).toUpperCase() + cleanBody.slice(1),
+          statement: stmt,
           isTrue: true,
           evidence: s,
           evidenceVi: item.sentenceVi,
@@ -4489,8 +4558,53 @@ Return strictly valid JSON:
         };
       }
 
+      // FALSE: Build authentic comprehension contradictions
+      let falseStmt = "";
+      if (/breadwinner/i.test(clean)) {
+        falseStmt = "Both parents earned money outside the home during the speaker's childhood.";
+      } else if (/homemaker|invisible work/i.test(clean)) {
+        falseStmt = "Homemakers in the past had very little domestic housework to manage.";
+      } else if (/sharing responsibility|divide/i.test(clean)) {
+        falseStmt = "The husband expects his wife to handle all domestic duties alone.";
+      } else if (/groceries|dinner/i.test(clean)) {
+        falseStmt = "The sister is required to do both food shopping and cooking without any help.";
+      } else if (/laundry/i.test(clean)) {
+        falseStmt = "The teenage son refuses to help with washing clothes on the weekend.";
+      } else if (/rubbish|trash/i.test(clean)) {
+        falseStmt = "Nobody in the household takes responsibility for taking out the trash.";
+      } else if (/strengthen family bonds|happier/i.test(clean)) {
+        falseStmt = "Sharing daily chores is said to cause tension and weaken family relationships.";
+      } else if (/carbon footprint|sustainable/i.test(clean)) {
+        falseStmt = "Small daily habits have no noticeable impact on the environment.";
+      } else if (/water bottle/i.test(clean)) {
+        falseStmt = "Using disposable single-use plastic bottles is recommended for students.";
+      } else if (/appliances|energy/i.test(clean)) {
+        falseStmt = "Modern appliances consume much more electricity without saving any energy.";
+      } else {
+        let inverted = clean;
+        let matched = false;
+        for (const [re, rep] of FALSE_INVERSION_RULES) {
+          if (re.test(inverted)) {
+            re.lastIndex = 0;
+            const flipped = inverted.replace(re, rep);
+            if (flipped !== inverted) {
+              inverted = flipped;
+              matched = true;
+              break;
+            }
+          }
+        }
+        if (matched) {
+          falseStmt = inverted.charAt(0).toUpperCase() + inverted.slice(1);
+          if (!/[.!?]$/.test(falseStmt)) falseStmt += ".";
+        } else {
+          const coreIdea = clean.replace(/[.!?]+$/, "");
+          falseStmt = `According to the audio, the speaker advises people against ${coreIdea.toLowerCase()}.`;
+        }
+      }
+
       return {
-        statement: buildFalseStatementFromEvidence(s, core, isMonotalk, speakerName, idx),
+        statement: falseStmt,
         isTrue: false,
         evidence: s,
         evidenceVi: item.sentenceVi,
@@ -4877,9 +4991,9 @@ Return strictly valid JSON:
         const chosenTurns = useSoloBlueprint
           ? (isEasy ? blueprint.soloEasyTurns : blueprint.soloTurns)
           : ((isEasy && Array.isArray(blueprint.easyTurns)) ? blueprint.easyTurns : blueprint.turns);
-        const chosenTf = (!isMonotalk && isEasy && Array.isArray(blueprint.easyTf))
+        const chosenTf = (isEasy && Array.isArray(blueprint.easyTf))
           ? blueprint.easyTf
-          : (!isMonotalk ? blueprint.tf : null);
+          : (Array.isArray(blueprint.tf) ? blueprint.tf : null);
 
         chosenTurns.forEach(([sp, en, vi]) => {
           segTurns.push({
@@ -4944,11 +5058,22 @@ Return strictly valid JSON:
         if (chosenTf) {
           segTf = chosenTf.map(([statement, isTrue, sentIdx], idx) => {
             const safeIdx = Math.min(sentIdx, segTurns.length - 1);
+            let adaptedStatement = statement;
+            if (isMonotalk) {
+              adaptedStatement = adaptedStatement
+                .replace(/\bIn Liam's childhood home\b/gi, "In the speaker's childhood home")
+                .replace(/\bIn Liam's\b/gi, "In the speaker's")
+                .replace(/\bLiam's sister\b/gi, "The speaker's sister")
+                .replace(/\bLiam's\b/gi, "The speaker's")
+                .replace(/\bMaya's\b/gi, "The speaker's")
+                .replace(/\b(Maya and Liam|Liam and Maya)\b/gi, "The speaker")
+                .replace(/\b(Maya|Liam) (notes|says|thinks|mentions|believes|was)\b/gi, "The speaker $2");
+            }
             return {
               id: idx + 1,
               part: partNum,
               partTitle,
-              statement,
+              statement: adaptedStatement,
               isTrue,
               evidence: segTurns[safeIdx]?.en || segTurns[0].en,
               evidenceVi: segTurns[safeIdx]?.vi || "",
@@ -5182,13 +5307,19 @@ Return strictly valid JSON:
 
       const task1Items = buildDiverseListeningTask1(turns, wordLocations, 8, isMonotalk);
 
-      // Build chronological True/False items; if custom episode has <6 target locations, cover body turns too
-      let task2SourceItems = wordLocations;
+      // Build chronological True/False items; strictly filter out introductory greetings
+      function isIntroOrGreetingSentence(text) {
+        if (!text) return true;
+        const s = text.trim();
+        return /^(welcome\b|hi\s+(everyone|there|guys|maya|liam)|hello\b|good\s+(morning|afternoon|evening)|today\s+(i\s+want\s+to|we\s+are|let's|i'd\s+like)|in\s+today's\s+talk|thanks\s+for\s+(having|listening)|thank\s+you\s+for\s+listening|that's\s+all\s+for\s+today)/i.test(s);
+      }
+
+      let task2SourceItems = wordLocations.filter(w => !isIntroOrGreetingSentence(w.sentence) && w.sentenceIndex > 0);
       if (!task2Raw && task2SourceItems.length < 6) {
         const coveredIdx = new Set(task2SourceItems.map(w => w.sentenceIndex));
         const supplemented = [...task2SourceItems];
-        for (let tIdx = 1; tIdx < turns.length - 1 && supplemented.length < 6; tIdx++) {
-          if (!coveredIdx.has(tIdx) && !turns[tIdx]?.isAnnouncement && !turns[tIdx]?.isTransition) {
+        for (let tIdx = 1; tIdx < turns.length - 1 && supplemented.length < 8; tIdx++) {
+          if (!coveredIdx.has(tIdx) && !turns[tIdx]?.isAnnouncement && !turns[tIdx]?.isTransition && !isIntroOrGreetingSentence(turns[tIdx].en)) {
             const keyCandidate = pickBestContentWordInSentence(turns[tIdx].en, "Noun", new Set(), new Set());
             supplemented.push({
               info: { term: keyCandidate?.word || cleanedWords[0] || "idea" },
@@ -6788,17 +6919,59 @@ Return strictly valid JSON:
       refreshTask1HearButtons();
     }
 
-    function checkTask1() {
+    let pendingTaskSubmissionCallback = null;
+
+    function showIncompleteSubmitModal(taskLabel, unansweredNums, onConfirm) {
+      pendingTaskSubmissionCallback = onConfirm;
+      const modal = document.getElementById("confirmSubmitModal");
+      const numSpan = document.getElementById("confirmSubmitNumbers");
+      if (numSpan) {
+        numSpan.textContent = unansweredNums.join(", ");
+      }
+      const confirmBtn = document.getElementById("btnConfirmForceSubmit");
+      if (confirmBtn) {
+        confirmBtn.onclick = () => {
+          closeConfirmSubmitModal();
+          if (typeof pendingTaskSubmissionCallback === "function") {
+            const cb = pendingTaskSubmissionCallback;
+            pendingTaskSubmissionCallback = null;
+            cb();
+          }
+        };
+      }
+      modal?.classList.remove("hidden");
+    }
+
+    function closeConfirmSubmitModal() {
+      pendingTaskSubmissionCallback = null;
+      document.getElementById("confirmSubmitModal")?.classList.add("hidden");
+    }
+
+    function checkTask1(forceSubmit = false) {
       const items = appState.currentLesson?.task1 || [];
+      if (!items.length) return;
       let correctCount = 0;
       let answeredCount = 0;
+      const unansweredNums = [];
       const normalize = s => String(s || "").trim().replace(/\s+/g, " ").toLowerCase();
+
+      items.forEach((item, idx) => {
+        const input = document.getElementById(`t1-input-${idx}`);
+        const userAns = normalize(input?.value);
+        if (userAns) answeredCount++;
+        else unansweredNums.push(idx + 1);
+      });
+
+      if (unansweredNums.length > 0 && !forceSubmit) {
+        showIncompleteSubmitModal("Task 1", unansweredNums, () => checkTask1(true));
+        return;
+      }
+
       items.forEach((item, idx) => {
         const input = document.getElementById(`t1-input-${idx}`);
         const fb = document.getElementById(`t1-feedback-${idx}`);
         const card = document.getElementById(`t1-card-${idx}`);
         const userAns = normalize(input?.value);
-        if (userAns) answeredCount++;
         const rightAns = normalize(item.answer);
         const isRight = Boolean(userAns) && (userAns === rightAns || userAns.replace(/-/g, " ") === rightAns.replace(/-/g, " "));
         if (isRight) correctCount++;
@@ -6806,8 +6979,8 @@ Return strictly valid JSON:
         if (fb) {
           fb.classList.remove("hidden");
           if (!userAns) {
-            fb.className = "text-xs font-bold pt-0.5 text-amber-700";
-            fb.textContent = "⚠ Please write 1 word in this blank to complete Task 1.";
+            fb.className = "text-xs font-bold pt-0.5 text-rose-600";
+            fb.textContent = `✕ Chưa làm — Đáp án đúng: "${item.answer}" — ${item.fullSentence}`;
           } else {
             fb.className = `text-xs font-bold pt-0.5 ${isRight ? "text-emerald-700" : "text-rose-600"}`;
             fb.textContent = isRight
@@ -6817,31 +6990,21 @@ Return strictly valid JSON:
         }
         if (card) {
           card.classList.remove("border-emerald-300", "border-rose-300", "border-amber-300");
-          if (!userAns) card.classList.add("border-amber-300");
+          if (!userAns) card.classList.add("border-rose-300");
           else card.classList.add(isRight ? "border-emerald-300" : "border-rose-300");
         }
       });
 
       const scoreEl = document.getElementById("score-task1");
       const statusEl = document.getElementById("status-task1");
-      const allAnswered = items.length > 0 && answeredCount === items.length;
-      if (scoreEl) scoreEl.textContent = allAnswered ? `${correctCount}/${items.length} correct` : `${answeredCount}/${items.length} filled`;
+      if (scoreEl) scoreEl.textContent = `${correctCount}/${items.length} correct`;
       if (statusEl) {
-        if (allAnswered) {
-          statusEl.textContent = `✓ ${correctCount}/${items.length}`;
-          statusEl.className = "text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-emerald-100 text-emerald-800";
-        } else {
-          statusEl.textContent = `${answeredCount}/${items.length}`;
-          statusEl.className = "text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-800";
-        }
+        statusEl.textContent = `✓ ${correctCount}/${items.length}`;
+        statusEl.className = "text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-emerald-100 text-emerald-800";
       }
-      updateHistoryScore("t1", `${correctCount}/${items.length}`, allAnswered);
-      if (allAnswered) {
-        markTaskCompleted("t1");
-        showToast(`Task 1 completed: ${correctCount}/${items.length} correct!`, correctCount >= Math.ceil(items.length / 2) ? "success" : "info");
-      } else {
-        showToast(`Please fill all ${items.length} blanks (${answeredCount}/${items.length} filled) to complete Task 1.`, "warning");
-      }
+      updateHistoryScore("t1", `${correctCount}/${items.length}`, true);
+      markTaskCompleted("t1");
+      showToast(`Task 1 đã hoàn thành: ${correctCount}/${items.length} câu đúng!`, correctCount >= Math.ceil(items.length / 2) ? "success" : "info");
     }
 
     function resetTask1() {
@@ -6908,55 +7071,60 @@ Return strictly valid JSON:
       }).join("");
     }
 
-    function checkTask2() {
+    function checkTask2(forceSubmit = false) {
       const items = appState.currentLesson?.task2 || [];
+      if (!items.length) return;
       let correctCount = 0;
       let answeredCount = 0;
+      const unansweredNums = [];
+
       items.forEach((item, idx) => {
         const selected = document.querySelector(`input[name="t2-${idx}"]:checked`)?.value;
         const hasChoice = (selected === "true" || selected === "false");
         if (hasChoice) answeredCount++;
+        else unansweredNums.push(idx + 1);
+      });
+
+      if (unansweredNums.length > 0 && !forceSubmit) {
+        showIncompleteSubmitModal("Task 2", unansweredNums, () => checkTask2(true));
+        return;
+      }
+
+      items.forEach((item, idx) => {
+        const selected = document.querySelector(`input[name="t2-${idx}"]:checked`)?.value;
+        const hasChoice = (selected === "true" || selected === "false");
         const fb = document.getElementById(`t2-feedback-${idx}`);
         const hearBtn = document.getElementById(`t2-hear-${idx}`);
         const card = document.getElementById(`t2-card-${idx}`);
         const isRight = hasChoice && selected === String(item.isTrue);
         if (isRight) correctCount++;
 
-        if (hearBtn) hearBtn.classList.toggle("hidden", !hasChoice);
+        if (hearBtn) hearBtn.classList.remove("hidden");
         if (fb) {
           fb.classList.remove("hidden");
           if (!hasChoice) {
-            fb.innerHTML = `<span class="font-bold text-amber-700">⚠ Choose True or False first to check and unlock Hear Evidence.</span>`;
+            fb.innerHTML = `<span class="font-extrabold text-rose-600">✕ Chưa chọn — Đáp án đúng: ${item.isTrue ? "True" : "False"}</span> — Evidence: <em>"${escapeHtml(item.evidence)}"</em>`;
           } else {
             fb.innerHTML = `<span class="font-extrabold ${isRight ? "text-emerald-700" : "text-rose-600"}">${isRight ? "✓ Correct" : `✕ Answer: ${item.isTrue ? "True" : "False"}`}</span> — Evidence: <em>"${escapeHtml(item.evidence)}"</em>`;
           }
         }
         if (card) {
           card.classList.remove("border-emerald-300", "border-rose-300", "border-amber-300");
-          if (!hasChoice) card.classList.add("border-amber-300");
+          if (!hasChoice) card.classList.add("border-rose-300");
           else card.classList.add(isRight ? "border-emerald-300" : "border-rose-300");
         }
       });
+
       const scoreEl = document.getElementById("score-task2");
       const statusEl = document.getElementById("status-task2");
-      const allAnswered = items.length > 0 && answeredCount === items.length;
-      if (scoreEl) scoreEl.textContent = allAnswered ? `${correctCount}/${items.length} correct` : `${answeredCount}/${items.length} answered`;
+      if (scoreEl) scoreEl.textContent = `${correctCount}/${items.length} correct`;
       if (statusEl) {
-        if (allAnswered) {
-          statusEl.textContent = `✓ ${correctCount}/${items.length}`;
-          statusEl.className = "text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-emerald-100 text-emerald-800";
-        } else {
-          statusEl.textContent = `${answeredCount}/${items.length}`;
-          statusEl.className = "text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-800";
-        }
+        statusEl.textContent = `✓ ${correctCount}/${items.length}`;
+        statusEl.className = "text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-emerald-100 text-emerald-800";
       }
-      updateHistoryScore("t2", `${correctCount}/${items.length}`, allAnswered);
-      if (allAnswered) {
-        markTaskCompleted("t2");
-        showToast(`Task 2 completed: ${correctCount}/${items.length} correct!`, "success");
-      } else {
-        showToast(`Please answer all ${items.length} statements (${answeredCount}/${items.length} done) to complete Task 2.`, "warning");
-      }
+      updateHistoryScore("t2", `${correctCount}/${items.length}`, true);
+      markTaskCompleted("t2");
+      showToast(`Task 2 đã hoàn thành: ${correctCount}/${items.length} câu đúng!`, "success");
     }
 
     function resetTask2() {
@@ -6996,49 +7164,53 @@ Return strictly valid JSON:
       `).join("");
     }
 
-    function checkTask3() {
+    function checkTask3(forceSubmit = false) {
       const items = appState.currentLesson?.task3 || [];
+      if (!items.length) return;
       let correctCount = 0;
       let answeredCount = 0;
+      const unansweredNums = [];
+
+      items.forEach((item, idx) => {
+        const select = document.getElementById(`t3-select-${idx}`);
+        if (select?.value) answeredCount++;
+        else unansweredNums.push(idx + 1);
+      });
+
+      if (unansweredNums.length > 0 && !forceSubmit) {
+        showIncompleteSubmitModal("Task 3", unansweredNums, () => checkTask3(true));
+        return;
+      }
+
       items.forEach((item, idx) => {
         const select = document.getElementById(`t3-select-${idx}`);
         const fb = document.getElementById(`t3-feedback-${idx}`);
         const answer = item.answerDef || item.answerVi;
         const hasVal = Boolean(select?.value);
-        if (hasVal) answeredCount++;
         const isRight = hasVal && select?.value === answer;
         if (isRight) correctCount++;
         if (fb) {
           fb.classList.remove("hidden");
           if (!hasVal) {
-            fb.className = "text-xs font-bold mt-1 text-amber-700";
-            fb.textContent = "⚠ Choose a meaning to complete Task 3.";
+            fb.className = "text-xs font-bold mt-1 text-rose-600";
+            fb.textContent = `✕ Chưa chọn — Đáp án đúng: ${answer}`;
           } else {
             fb.className = `text-xs font-bold mt-1 ${isRight ? "text-emerald-700" : "text-rose-600"}`;
             fb.textContent = isRight ? `✓ Correct` : `✕ Answer: ${answer}`;
           }
         }
       });
+
       const scoreEl = document.getElementById("score-task3");
       const statusEl = document.getElementById("status-task3");
-      const allAnswered = items.length > 0 && answeredCount === items.length;
-      if (scoreEl) scoreEl.textContent = allAnswered ? `${correctCount}/${items.length} correct` : `${answeredCount}/${items.length} selected`;
+      if (scoreEl) scoreEl.textContent = `${correctCount}/${items.length} correct`;
       if (statusEl) {
-        if (allAnswered) {
-          statusEl.textContent = `✓ ${correctCount}/${items.length}`;
-          statusEl.className = "text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-emerald-100 text-emerald-800";
-        } else {
-          statusEl.textContent = `${answeredCount}/${items.length}`;
-          statusEl.className = "text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-800";
-        }
+        statusEl.textContent = `✓ ${correctCount}/${items.length}`;
+        statusEl.className = "text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-emerald-100 text-emerald-800";
       }
-      updateHistoryScore("t3", `${correctCount}/${items.length}`, allAnswered);
-      if (allAnswered) {
-        markTaskCompleted("t3");
-        showToast(`Task 3 completed: ${correctCount}/${items.length} correct!`, "success");
-      } else {
-        showToast(`Please select meanings for all ${items.length} terms (${answeredCount}/${items.length} done).`, "warning");
-      }
+      updateHistoryScore("t3", `${correctCount}/${items.length}`, true);
+      markTaskCompleted("t3");
+      showToast(`Task 3 đã hoàn thành: ${correctCount}/${items.length} câu đúng!`, "success");
     }
 
     function resetTask3() {
