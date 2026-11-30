@@ -65,67 +65,66 @@
 <body class="min-h-screen flex flex-col antialiased overflow-x-hidden selection:bg-indigo-100 selection:text-indigo-800">
 
   <!-- Top Navigation Header -->
-  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
-    <div class="max-w-6xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2 sm:gap-3 min-w-0">
-        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-md shadow-indigo-200 shrink-0">
-          <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-sm shadow-indigo-200 shrink-0">
+          <svg class="w-4 h-4 sm:w-4.5 sm:h-4.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
           </svg>
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
-            <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-slate-900 leading-none truncate">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 leading-none truncate">
               ListenCraft <span class="text-indigo-600">AI</span>
             </h1>
             <span id="roleHeaderBadge" class="hidden px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider shrink-0"></span>
           </div>
-          <p class="text-[10px] sm:text-xs text-slate-500 font-medium mt-0.5 truncate">CEFR &amp; Global Success 10–12</p>
+          <p class="text-[10px] sm:text-[11px] text-slate-500 font-medium mt-0.5 truncate">CEFR &amp; Global Success 10–12</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <!-- Saved Flashcard Decks Button -->
-        <button type="button" id="decksBtn" onclick="openDecksModal()" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition-all flex items-center gap-1.5 whitespace-nowrap">
+      <div class="flex items-center gap-1.5 shrink-0">
+        <!-- Library Group -->
+        <button type="button" id="decksBtn" onclick="openDecksModal()" class="h-8 sm:h-9 px-2.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-bold bg-slate-50 hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 border border-slate-200 hover:border-emerald-200 transition-all flex items-center gap-1.5 whitespace-nowrap">
           <span>🗂️</span>
-          <span class="hidden sm:inline">Flashcard Decks</span>
-          <span class="sm:hidden">Decks</span>
-          <span id="decksCountBadge" class="px-1.5 py-0.2 rounded-full bg-emerald-200 text-emerald-900 text-[10px] font-extrabold">0</span>
+          <span class="hidden md:inline">Flashcard Decks</span>
+          <span class="md:hidden">Decks</span>
+          <span id="decksCountBadge" class="px-1.5 py-0.2 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">0</span>
         </button>
 
-        <!-- Episode History Button -->
-        <button type="button" id="historyBtn" onclick="openHistoryModal()" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition-all flex items-center gap-1 whitespace-nowrap">
+        <button type="button" id="historyBtn" onclick="openHistoryModal()" class="h-8 sm:h-9 px-2.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-bold bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 transition-all flex items-center gap-1.5 whitespace-nowrap">
           <span>📚</span>
           <span class="hidden sm:inline">History</span>
           <span id="historyCountBadge" class="px-1.5 py-0.2 rounded-full bg-slate-200 text-slate-700 text-[10px] font-extrabold">0</span>
         </button>
 
-        <!-- Optional Gemini AI Key Settings Button -->
-        <button type="button" id="aiKeyBtn" onclick="openApiKeyModal()" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition-all flex items-center gap-1 whitespace-nowrap">
+        <span class="hidden sm:block h-5 w-px bg-slate-200 mx-0.5"></span>
+
+        <!-- Settings & VIP Group -->
+        <button type="button" id="aiKeyBtn" onclick="openApiKeyModal()" class="h-8 sm:h-9 px-2.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition-all flex items-center gap-1 whitespace-nowrap">
           <span>🔑</span>
           <span id="aiKeyBtnLabel" class="hidden sm:inline">AI Key</span>
         </button>
 
-        <!-- Admin Control Panel Button -->
-        <button type="button" id="adminPanelBtn" onclick="openAdminModal()" class="hidden px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold bg-slate-900 text-amber-300 hover:bg-slate-800 border border-slate-700 shadow-sm transition-all flex items-center gap-1">
+        <button type="button" id="adminPanelBtn" onclick="openAdminModal()" class="hidden h-8 sm:h-9 px-2.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-extrabold bg-slate-900 text-amber-300 hover:bg-slate-800 border border-slate-700 shadow-xs transition-all flex items-center gap-1">
           <span>🛠️</span>
           <span class="hidden sm:inline">VIP Codes</span>
           <span class="sm:hidden">Admin</span>
         </button>
 
-        <!-- VIP / Free Status Badge Button -->
-        <button type="button" id="vipStatusBtn" onclick="openVipModal()" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1 shadow-sm border bg-gradient-to-r from-amber-50 to-orange-50 text-amber-800 border-amber-300 hover:from-amber-100 hover:to-orange-100 whitespace-nowrap">
+        <button type="button" id="vipStatusBtn" onclick="openVipModal()" class="h-8 sm:h-9 px-2.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1 shadow-xs border bg-gradient-to-r from-amber-50 to-orange-50 text-amber-800 border-amber-300 hover:from-amber-100 hover:to-orange-100 whitespace-nowrap">
           <span>👑</span>
           <span class="hidden sm:inline">Free • Go VIP</span>
           <span class="sm:hidden">VIP</span>
         </button>
 
-        <button type="button" id="btnResetSetup" onclick="backToSetup()" class="hidden px-2.5 sm:px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 border border-slate-200 transition-all flex items-center gap-1">
-          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <button type="button" id="btnResetSetup" onclick="backToSetup()" class="hidden h-8 sm:h-9 px-2.5 sm:px-3 rounded-xl text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition-all flex items-center gap-1 whitespace-nowrap">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
           </svg>
-          <span class="hidden sm:inline">Change Words</span>
-          <span class="sm:hidden text-[11px]">Words</span>
+          <span class="hidden sm:inline">New Lesson</span>
+          <span class="sm:hidden text-[11px]">Setup</span>
         </button>
       </div>
     </div>
@@ -134,30 +133,49 @@
   <!-- Toast Notification Container -->
   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
-  <!-- Gemini API Key Modal (Optional AI Podcast Upgrade) -->
+  <!-- AI API Key Modal (Gemini & OpenAI/ChatGPT) -->
   <div id="apiKeyModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
       <div class="bg-gradient-to-r from-indigo-600 to-violet-600 p-5 text-white flex items-center justify-between">
         <div>
-          <h3 class="text-base font-extrabold flex items-center gap-2"><span>🔑</span> Gemini AI Key (Optional)</h3>
-          <p class="text-xs text-indigo-100 mt-0.5">Unlock custom AI-written dialogues for any word list.</p>
+          <h3 class="text-base font-extrabold flex items-center gap-2"><span>🔑</span> AI Writer Key (Gemini / ChatGPT)</h3>
+          <p class="text-xs text-indigo-100 mt-0.5">Generate natural, exam-ready dialogues for any word list.</p>
         </div>
         <button type="button" onclick="closeApiKeyModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white" aria-label="Close">✕</button>
       </div>
       <div class="p-5 space-y-4">
         <p class="text-xs text-slate-600 leading-relaxed">
-          Without a key, the built-in studio still runs smoothly with <strong>30 Global Success episodes (240+ terms)</strong>. Adding a free Gemini key generates bespoke, exam-ready dialogues for any custom topic.
+          Add a <strong>Google Gemini</strong> key (free tier supported + AI voices) or an <strong>OpenAI (ChatGPT)</strong> key to write natural, contextual listening scripts like Gemini/ChatGPT web.
         </p>
         <div class="space-y-1.5">
           <div class="flex items-center justify-between">
             <label class="text-xs font-extrabold text-slate-700">Google Gemini API Key</label>
-            <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noreferrer" class="text-[11px] font-bold text-indigo-600 hover:underline">Get free key →</a>
+            <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noreferrer" class="text-[11px] font-bold text-indigo-600 hover:underline">Get Gemini key →</a>
           </div>
           <input id="geminiKeyInput" type="password" placeholder="AIzaSy..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-600 outline-none text-xs font-mono">
         </div>
-        <div class="flex items-center justify-end gap-2">
-          <button type="button" onclick="clearGeminiApiKey()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Clear</button>
-          <button type="button" onclick="saveGeminiApiKey()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold">Save Key</button>
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-extrabold text-slate-700">OpenAI (ChatGPT) API Key <span class="text-slate-400 font-semibold">(Optional)</span></label>
+            <a href="https://platform.openai.com/api-keys" target="_blank" rel="noreferrer" class="text-[11px] font-bold text-indigo-600 hover:underline">Get OpenAI key →</a>
+          </div>
+          <input id="openaiKeyInput" type="password" placeholder="sk-..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-600 outline-none text-xs font-mono">
+        </div>
+        <div class="space-y-1.5">
+          <label class="text-xs font-extrabold text-slate-700">Script Writer Preference</label>
+          <select id="aiProviderSelect" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 outline-none focus:border-indigo-600">
+            <option value="auto">Auto (Try Gemini → OpenAI if available)</option>
+            <option value="gemini">Prefer Google Gemini</option>
+            <option value="openai">Prefer OpenAI (ChatGPT)</option>
+          </select>
+        </div>
+        <div id="aiKeyDiagnosticBox" class="hidden p-2.5 rounded-xl text-[11px] font-semibold"></div>
+        <div class="flex items-center justify-between gap-2">
+          <button type="button" onclick="testSavedAiKeys()" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold">Test Key</button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="clearGeminiApiKey()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Clear</button>
+            <button type="button" onclick="saveGeminiApiKey()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold">Save Key</button>
+          </div>
         </div>
       </div>
     </div>
@@ -373,115 +391,173 @@
   </div>
 
   <!-- Main Workspace -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-8">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-5">
 
     <!-- ==================== VIEW 1: SETUP VIEW ==================== -->
-    <section id="setupView" class="space-y-5 sm:space-y-6">
-      <div class="text-center max-w-2xl mx-auto space-y-2 px-1">
-        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-700 text-[11px] sm:text-xs font-extrabold">
-          🎙️ AI Listening Studio
-        </span>
-        <h2 class="text-xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-snug">
-          Turn Vocabulary Into <span class="text-indigo-600">Authentic Audio</span>
-        </h2>
-        <p class="text-xs sm:text-sm text-slate-500">
-          Pick or enter words, choose your level, select Podcast or Monotalk, and pick your voice.
-        </p>
+    <section id="setupView" class="space-y-4">
+      <!-- Compact Studio Header + 4-Step Progress Stepper -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 px-4 py-3 sm:px-5 sm:py-3.5 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="flex items-start sm:items-center gap-3 min-w-0">
+          <span class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-indigo-50 border border-indigo-100 text-indigo-700 text-[11px] font-extrabold shrink-0">
+            🎙️ Studio
+          </span>
+          <div class="min-w-0">
+            <h2 class="text-base sm:text-xl font-extrabold text-slate-900 tracking-tight leading-tight">
+              Turn Vocabulary Into <span class="text-indigo-600">Authentic Audio</span>
+            </h2>
+            <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5 truncate">
+              Build your word list, select CEFR level, choose format &amp; voice, then generate.
+            </p>
+          </div>
+        </div>
+
+        <!-- Live 4-Step Progress Bar -->
+        <div class="grid grid-cols-4 gap-1.5 sm:gap-2 shrink-0">
+          <div id="stepper-1" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-800 transition-all">
+            <span class="w-4 h-4 rounded-full bg-indigo-600 text-white text-[10px] font-extrabold flex items-center justify-center shrink-0">1</span>
+            <span class="text-[11px] font-extrabold truncate">Vocab</span>
+          </div>
+          <div id="stepper-2" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-400 transition-all">
+            <span class="w-4 h-4 rounded-full bg-slate-200 text-slate-600 text-[10px] font-extrabold flex items-center justify-center shrink-0">2</span>
+            <span class="text-[11px] font-bold truncate">Level</span>
+          </div>
+          <div id="stepper-3" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-400 transition-all">
+            <span class="w-4 h-4 rounded-full bg-slate-200 text-slate-600 text-[10px] font-extrabold flex items-center justify-center shrink-0">3</span>
+            <span class="text-[11px] font-bold truncate">Format</span>
+          </div>
+          <div id="stepper-4" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-400 transition-all">
+            <span class="w-4 h-4 rounded-full bg-slate-200 text-slate-600 text-[10px] font-extrabold flex items-center justify-center shrink-0">4</span>
+            <span class="text-[11px] font-bold truncate">Voice</span>
+          </div>
+        </div>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         <!-- Left Column: Step 1 Vocabulary Selection -->
-        <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200/90 p-4 sm:p-6 shadow-sm space-y-5 min-w-0">
-          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-            <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-700">Step 1 • Vocabulary</span>
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-sm space-y-3.5 min-w-0">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+            <div class="flex items-center gap-2">
+              <span class="w-5 h-5 rounded-full bg-indigo-600 text-white text-[11px] font-extrabold flex items-center justify-center shrink-0">1</span>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-slate-800">Vocabulary Builder</span>
+            </div>
             <span id="step1Badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-50 text-amber-700 border border-amber-200">Required</span>
           </div>
 
-          <div class="space-y-3">
+          <!-- Source A: Textbook Units -->
+          <div class="p-3 rounded-xl bg-slate-50/70 border border-slate-200/70 space-y-2.5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <label class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Textbook Units</label>
-              <div class="grid grid-cols-3 sm:flex items-center gap-1.5">
-                <button type="button" data-grade="10" onclick="selectGrade('10')" class="grade-btn px-3 py-2 rounded-xl border text-xs sm:text-sm font-bold transition-all bg-indigo-600 text-white border-indigo-600">Grade 10</button>
-                <button type="button" data-grade="11" onclick="selectGrade('11')" class="grade-btn px-3 py-2 rounded-xl border text-xs sm:text-sm font-bold transition-all bg-white text-slate-700 border-slate-200">Grade 11</button>
-                <button type="button" data-grade="12" onclick="selectGrade('12')" class="grade-btn px-3 py-2 rounded-xl border text-xs sm:text-sm font-bold transition-all bg-white text-slate-700 border-slate-200">Grade 12</button>
+              <label class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Global Success Textbook</label>
+              <div class="grid grid-cols-3 gap-1 bg-slate-200/70 p-0.5 rounded-xl">
+                <button type="button" data-grade="10" onclick="selectGrade('10')" class="grade-btn px-3 py-1 rounded-lg text-xs font-extrabold transition-all bg-white text-indigo-700 shadow-xs">Grade 10</button>
+                <button type="button" data-grade="11" onclick="selectGrade('11')" class="grade-btn px-3 py-1 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900">Grade 11</button>
+                <button type="button" data-grade="12" onclick="selectGrade('12')" class="grade-btn px-3 py-1 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900">Grade 12</button>
               </div>
             </div>
 
             <div class="flex flex-col sm:flex-row gap-2">
-              <select id="unitSelect" onchange="onUnitChange()" class="w-full sm:flex-1 px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm font-bold text-slate-800 outline-none focus:border-indigo-500 truncate"></select>
-              <button type="button" onclick="loadUnitVocabulary(true)" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shrink-0 transition-colors">
-                ⚡ Select Unit
+              <select id="unitSelect" onchange="onUnitChange()" class="w-full sm:flex-1 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-bold text-slate-800 outline-none focus:border-indigo-500 truncate"></select>
+              <button type="button" onclick="loadUnitVocabulary(true)" class="w-full sm:w-auto px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shrink-0 transition-colors">
+                ⚡ Select All
               </button>
             </div>
 
-            <div class="space-y-1.5 pt-1">
-              <div class="text-[11px] font-bold text-slate-500">Click any word below to toggle:</div>
-              <div id="unitWordsPreview" class="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto pr-1"></div>
+            <div class="space-y-1">
+              <div class="text-[11px] font-semibold text-slate-500">Click individual words to toggle:</div>
+              <div id="unitWordsPreview" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto pr-1"></div>
             </div>
           </div>
 
-          <div class="border-t border-slate-100 pt-4 space-y-3">
-            <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-500">Custom Words</label>
+          <!-- Source B: Custom Words -->
+          <div class="space-y-1.5">
+            <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Or Add Custom Words</label>
             <div class="flex flex-col sm:flex-row gap-2">
               <input id="vocabInput" type="text" onkeydown="if(event.key==='Enter'){event.preventDefault();addFromVocabInput();}"
                 placeholder="Type words separated by commas (e.g. sustainable, carbon footprint, preserve)..."
-                class="w-full sm:flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-medium outline-none focus:border-indigo-500">
-              <button type="button" onclick="addFromVocabInput()" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold shrink-0">
+                class="w-full sm:flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-medium outline-none focus:border-indigo-500">
+              <button type="button" onclick="addFromVocabInput()" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold shrink-0">
                 + Add
               </button>
             </div>
           </div>
 
-          <div class="border-t border-slate-100 pt-4 space-y-2.5">
+          <!-- Selected Vocabulary Tray -->
+          <div class="p-3 rounded-xl bg-indigo-50/40 border border-indigo-100 space-y-2">
             <div class="flex items-center justify-between">
-              <span id="vocabCountLabel" class="text-xs font-extrabold text-indigo-700">0 selected</span>
-              <button type="button" onclick="clearVocabulary()" class="text-xs font-bold text-slate-400 hover:text-rose-600">Clear all</button>
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600">Selected List</span>
+                <span id="vocabCountLabel" class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[10px] font-extrabold">0 selected</span>
+              </div>
+              <button type="button" onclick="clearVocabulary()" class="text-[11px] font-bold text-slate-400 hover:text-rose-600 transition-colors">Clear all</button>
             </div>
-            <div id="vocabChipsContainer" class="min-h-[64px] p-3 rounded-2xl bg-slate-50 border border-slate-200 flex flex-wrap gap-2 items-center"></div>
+            <div id="vocabChipsContainer" class="min-h-[48px] max-h-28 overflow-y-auto flex flex-wrap gap-1.5 items-center"></div>
           </div>
         </div>
 
-        <!-- Right Column: Step 2 (Level) -> Step 3 (Format) -> Step 4 (Voice) -->
-        <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200/90 p-4 sm:p-6 shadow-sm space-y-5 min-w-0">
+        <!-- Right Column: Step 2 (Level) -> Step 3 (Format) -> Step 4 (Voice) -> Generate -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-sm space-y-3.5 min-w-0">
 
           <!-- Step 2: CEFR Level -->
-          <div id="step2Card" class="space-y-2 transition-opacity">
+          <div id="step2Card" class="p-3 rounded-xl bg-slate-50/70 border border-slate-200/70 space-y-2 transition-opacity">
             <div class="flex items-center justify-between">
-              <label class="text-xs font-extrabold uppercase tracking-wider text-slate-600">Step 2 • CEFR Level</label>
+              <div class="flex items-center gap-2">
+                <span class="w-5 h-5 rounded-full bg-slate-700 text-white text-[10px] font-extrabold flex items-center justify-center shrink-0">2</span>
+                <label class="text-xs font-extrabold uppercase tracking-wider text-slate-700">CEFR Level</label>
+              </div>
               <span id="step2Badge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">Waiting Step 1</span>
             </div>
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-              <button type="button" data-level="A1" onclick="selectLevel('A1')" class="level-btn py-2.5 px-2 rounded-xl border text-xs font-bold transition-all bg-white text-slate-700 border-slate-200">A1 • Starter</button>
-              <button type="button" data-level="A2" onclick="selectLevel('A2')" class="level-btn py-2.5 px-2 rounded-xl border text-xs font-bold transition-all bg-white text-slate-700 border-slate-200">A2 • Basic</button>
-              <button type="button" data-level="B1" onclick="selectLevel('B1')" class="level-btn py-2.5 px-2 rounded-xl border text-xs font-bold transition-all bg-white text-slate-700 border-slate-200">B1 • Intermediate</button>
-              <button type="button" data-level="B2" onclick="selectLevel('B2')" class="level-btn py-2.5 px-2 rounded-xl border text-xs font-bold transition-all bg-white text-slate-700 border-slate-200">B2 🔒</button>
-              <button type="button" data-level="C1" onclick="selectLevel('C1')" class="level-btn py-2.5 px-2 rounded-xl border text-xs font-bold transition-all bg-white text-slate-700 border-slate-200">C1 🔒</button>
-              <button type="button" data-level="C2" onclick="selectLevel('C2')" class="level-btn py-2.5 px-2 rounded-xl border text-xs font-bold transition-all bg-white text-slate-700 border-slate-200">C2 🔒</button>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-level="A1" onclick="selectLevel('A1')" class="level-btn py-2 px-2 rounded-xl border text-center transition-all bg-white text-slate-700 border-slate-200">
+                <div class="text-xs font-extrabold leading-tight">A1</div>
+                <div class="text-[10px] font-semibold text-slate-400 leading-tight mt-0.5">Starter</div>
+              </button>
+              <button type="button" data-level="A2" onclick="selectLevel('A2')" class="level-btn py-2 px-2 rounded-xl border text-center transition-all bg-white text-slate-700 border-slate-200">
+                <div class="text-xs font-extrabold leading-tight">A2</div>
+                <div class="text-[10px] font-semibold text-slate-400 leading-tight mt-0.5">Basic</div>
+              </button>
+              <button type="button" data-level="B1" onclick="selectLevel('B1')" class="level-btn py-2 px-2 rounded-xl border text-center transition-all bg-white text-slate-700 border-slate-200">
+                <div class="text-xs font-extrabold leading-tight">B1</div>
+                <div class="text-[10px] font-semibold text-slate-400 leading-tight mt-0.5">Interm.</div>
+              </button>
+              <button type="button" data-level="B2" onclick="selectLevel('B2')" class="level-btn py-2 px-2 rounded-xl border text-center transition-all bg-white text-slate-700 border-slate-200">
+                <div class="text-xs font-extrabold leading-tight">B2 🔒</div>
+                <div class="text-[10px] font-semibold text-slate-400 leading-tight mt-0.5">Upper-Int</div>
+              </button>
+              <button type="button" data-level="C1" onclick="selectLevel('C1')" class="level-btn py-2 px-2 rounded-xl border text-center transition-all bg-white text-slate-700 border-slate-200">
+                <div class="text-xs font-extrabold leading-tight">C1 🔒</div>
+                <div class="text-[10px] font-semibold text-slate-400 leading-tight mt-0.5">Advanced</div>
+              </button>
+              <button type="button" data-level="C2" onclick="selectLevel('C2')" class="level-btn py-2 px-2 rounded-xl border text-center transition-all bg-white text-slate-700 border-slate-200">
+                <div class="text-xs font-extrabold leading-tight">C2 🔒</div>
+                <div class="text-[10px] font-semibold text-slate-400 leading-tight mt-0.5">Mastery</div>
+              </button>
             </div>
           </div>
 
           <!-- Step 3: Format (Podcast vs Monotalk) -->
-          <div id="step3Card" class="space-y-2 border-t border-slate-100 pt-4 transition-opacity">
+          <div id="step3Card" class="p-3 rounded-xl bg-slate-50/70 border border-slate-200/70 space-y-2 transition-opacity">
             <div class="flex items-center justify-between">
-              <label class="text-xs font-extrabold uppercase tracking-wider text-slate-600">Step 3 • Listening Format</label>
+              <div class="flex items-center gap-2">
+                <span class="w-5 h-5 rounded-full bg-slate-700 text-white text-[10px] font-extrabold flex items-center justify-center shrink-0">3</span>
+                <label class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Listening Format</label>
+              </div>
               <span id="step3Badge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">Waiting Step 2</span>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <button type="button" data-format="podcast" onclick="selectFormat('podcast')" class="format-btn p-3 rounded-2xl border-2 text-left transition-all bg-white border-slate-200 hover:border-indigo-300">
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-format="podcast" onclick="selectFormat('podcast')" class="format-btn p-2.5 rounded-xl border-2 text-left transition-all bg-white border-slate-200 hover:border-indigo-300">
                 <div class="flex items-center gap-2">
-                  <span class="text-lg">🎙️</span>
-                  <div>
+                  <span class="text-base">🎙️</span>
+                  <div class="min-w-0">
                     <div class="text-xs font-extrabold text-slate-900">Podcast</div>
-                    <div class="text-[10px] font-semibold text-slate-500">2 Speakers (F &amp; M)</div>
+                    <div class="text-[10px] font-semibold text-slate-500 truncate">2 Speakers (F &amp; M)</div>
                   </div>
                 </div>
               </button>
-              <button type="button" data-format="monotalk" onclick="selectFormat('monotalk')" class="format-btn p-3 rounded-2xl border-2 text-left transition-all bg-white border-slate-200 hover:border-indigo-300">
+              <button type="button" data-format="monotalk" onclick="selectFormat('monotalk')" class="format-btn p-2.5 rounded-xl border-2 text-left transition-all bg-white border-slate-200 hover:border-indigo-300">
                 <div class="flex items-center gap-2">
-                  <span class="text-lg">🗣️</span>
-                  <div>
+                  <span class="text-base">🗣️</span>
+                  <div class="min-w-0">
                     <div class="text-xs font-extrabold text-slate-900">Monotalk</div>
-                    <div class="text-[10px] font-semibold text-slate-500">1 Solo Speaker</div>
+                    <div class="text-[10px] font-semibold text-slate-500 truncate">1 Solo Speaker</div>
                   </div>
                 </div>
               </button>
@@ -489,84 +565,87 @@
           </div>
 
           <!-- Step 4: Voice Studio (Dynamic based on Podcast vs Monotalk) -->
-          <div id="step4Card" class="space-y-3 border-t border-slate-100 pt-4 transition-opacity">
-            <div class="flex items-center justify-between">
-              <label class="text-xs font-extrabold uppercase tracking-wider text-slate-600">Step 4 • Voice Selection</label>
-              <div class="flex items-center gap-1.5">
+          <div id="step4Card" class="p-3 rounded-xl bg-slate-50/70 border border-slate-200/70 space-y-2.5 transition-opacity">
+            <div class="flex items-center justify-between gap-1">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-5 h-5 rounded-full bg-slate-700 text-white text-[10px] font-extrabold flex items-center justify-center shrink-0">4</span>
+                <label class="text-xs font-extrabold uppercase tracking-wider text-slate-700 truncate">Voice &amp; Speed</label>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
                 <span id="voiceQualityBadge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Natural HD</span>
                 <span id="step4Badge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">Waiting Step 3</span>
               </div>
             </div>
 
-            <div id="voiceStepHint" class="p-3 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-center text-[11px] font-semibold text-slate-500">
-              Select Podcast or Monotalk in Step 3 to choose matching voices.
+            <div id="voiceStepHint" class="p-2.5 rounded-xl bg-white border border-dashed border-slate-300 text-center text-[11px] font-semibold text-slate-500">
+              Select Podcast or Monotalk in Step 3 to configure voices.
             </div>
 
             <!-- Podcast Mode: 2-Speaker (1 Female + 1 Male) Presets -->
-            <div id="podcastVoiceOptions" class="hidden space-y-2">
-              <div class="text-[11px] font-bold text-indigo-700">Choose a 2-speaker pair (1 Female + 1 Male):</div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                <button type="button" data-preset="duo-us" onclick="selectVoicePreset('duo-us')" class="voice-preset-btn py-2.5 px-3 rounded-xl border text-[11px] font-bold transition-all text-left bg-white text-slate-700 border-slate-200">
-                  🎭 US Duo (Female &amp; Male)
+            <div id="podcastVoiceOptions" class="hidden space-y-1.5">
+              <div class="grid grid-cols-2 gap-1.5">
+                <button type="button" data-preset="duo-us" onclick="selectVoicePreset('duo-us')" class="voice-preset-btn py-2 px-2.5 rounded-xl border text-[11px] font-bold transition-all text-left bg-white text-slate-700 border-slate-200">
+                  🎭 US Duo (F &amp; M)
                 </button>
-                <button type="button" data-preset="duo-uk" onclick="selectVoicePreset('duo-uk')" class="voice-preset-btn py-2.5 px-3 rounded-xl border text-[11px] font-bold transition-all text-left bg-white text-slate-700 border-slate-200">
-                  🇬🇧 UK Duo (Female &amp; Male)
+                <button type="button" data-preset="duo-uk" onclick="selectVoicePreset('duo-uk')" class="voice-preset-btn py-2 px-2.5 rounded-xl border text-[11px] font-bold transition-all text-left bg-white text-slate-700 border-slate-200">
+                  🇬🇧 UK Duo (F &amp; M)
                 </button>
-                <button type="button" data-preset="gemini-duo" onclick="selectVoicePreset('gemini-duo')" class="sm:col-span-2 voice-preset-btn py-2.5 px-3 rounded-xl border text-[11px] font-bold transition-all flex items-center justify-between bg-gradient-to-r from-violet-50 to-indigo-50 text-indigo-800 border-indigo-200">
-                  <span>✨ Gemini AI Duo (Aoede Female &amp; Puck Male)</span>
+                <button type="button" data-preset="gemini-duo" onclick="selectVoicePreset('gemini-duo')" class="col-span-2 voice-preset-btn py-2 px-2.5 rounded-xl border text-[11px] font-bold transition-all flex items-center justify-between bg-gradient-to-r from-violet-50 to-indigo-50 text-indigo-800 border-indigo-200">
+                  <span>✨ Gemini AI Duo (Aoede F &amp; Puck M)</span>
                   <span id="geminiTtsKeyTag" class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-white/80 text-indigo-700">API Key</span>
                 </button>
               </div>
             </div>
 
             <!-- Monotalk Mode: 1-Speaker Presets -->
-            <div id="monotalkVoiceOptions" class="hidden space-y-2.5">
-              <div class="text-[11px] font-bold text-indigo-700">Choose 1 speaker voice:</div>
+            <div id="monotalkVoiceOptions" class="hidden space-y-1.5">
               <div class="grid grid-cols-2 gap-1.5">
-                <button type="button" data-preset="us-female" onclick="selectVoicePreset('us-female')" class="voice-preset-btn py-2 px-2.5 rounded-xl border text-[11px] font-bold transition-all text-left bg-white text-slate-700 border-slate-200">
+                <button type="button" data-preset="us-female" onclick="selectVoicePreset('us-female')" class="voice-preset-btn py-1.5 px-2.5 rounded-xl border text-[11px] font-bold transition-all text-left bg-white text-slate-700 border-slate-200">
                   🇺🇸 US Female
                 </button>
-                <button type="button" data-preset="us-male" onclick="selectVoicePreset('us-male')" class="voice-preset-btn py-2 px-2.5 rounded-xl border text-[11px] font-bold transition-all text-left bg-white text-slate-700 border-slate-200">
+                <button type="button" data-preset="us-male" onclick="selectVoicePreset('us-male')" class="voice-preset-btn py-1.5 px-2.5 rounded-xl border text-[11px] font-bold transition-all text-left bg-white text-slate-700 border-slate-200">
                   🇺🇸 US Male
                 </button>
-                <button type="button" data-preset="uk-female" onclick="selectVoicePreset('uk-female')" class="voice-preset-btn py-2 px-2.5 rounded-xl border text-[11px] font-bold transition-all text-left bg-white text-slate-700 border-slate-200">
+                <button type="button" data-preset="uk-female" onclick="selectVoicePreset('uk-female')" class="voice-preset-btn py-1.5 px-2.5 rounded-xl border text-[11px] font-bold transition-all text-left bg-white text-slate-700 border-slate-200">
                   🇬🇧 UK Female
                 </button>
-                <button type="button" data-preset="uk-male" onclick="selectVoicePreset('uk-male')" class="voice-preset-btn py-2 px-2.5 rounded-xl border text-[11px] font-bold transition-all text-left bg-white text-slate-700 border-slate-200">
+                <button type="button" data-preset="uk-male" onclick="selectVoicePreset('uk-male')" class="voice-preset-btn py-1.5 px-2.5 rounded-xl border text-[11px] font-bold transition-all text-left bg-white text-slate-700 border-slate-200">
                   🇬🇧 UK Male
                 </button>
               </div>
             </div>
 
             <!-- Voice Engine Dropdown + Test + Speed (shown once Step 3 selected) -->
-            <div id="voiceEngineRow" class="hidden space-y-2.5">
-              <div class="space-y-1">
-                <div class="flex items-center justify-between text-[11px] font-bold text-slate-500">
-                  <span>Voice Engine</span>
-                  <span id="detectedVoiceCount" class="text-slate-400">Detecting voices...</span>
-                </div>
-                <div class="flex gap-1.5">
-                  <select id="voiceSelect" onchange="onVoiceSelectChange(this.value)" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-800 outline-none focus:border-indigo-500 truncate"></select>
-                  <button type="button" onclick="previewSelectedVoice()" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-extrabold shrink-0 transition-colors">
-                    🔊 Test
-                  </button>
-                </div>
+            <div id="voiceEngineRow" class="hidden space-y-2 pt-1">
+              <div class="flex items-center justify-between text-[10px] font-bold text-slate-500">
+                <span>Voice Engine</span>
+                <span id="detectedVoiceCount" class="text-slate-400">Detecting voices...</span>
+              </div>
+              <div class="flex gap-1.5">
+                <select id="voiceSelect" onchange="onVoiceSelectChange(this.value)" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-800 outline-none focus:border-indigo-500 truncate"></select>
+                <button type="button" onclick="previewSelectedVoice()" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-extrabold shrink-0 transition-colors">
+                  🔊 Test
+                </button>
               </div>
 
-              <div class="space-y-1">
-                <div class="flex items-center justify-between text-xs font-bold text-slate-600">
-                  <span>Speed</span>
-                  <span id="rateValueLabel" class="text-indigo-700">1.0x</span>
-                </div>
-                <input id="setupRateSlider" type="range" min="0.7" max="1.35" step="0.05" value="1" oninput="onRateChange(this.value)" class="w-full accent-indigo-600">
+              <div class="flex items-center gap-3 pt-0.5">
+                <span class="text-[11px] font-bold text-slate-600 shrink-0">Speed</span>
+                <input id="setupRateSlider" type="range" min="0.7" max="1.35" step="0.05" value="1" oninput="onRateChange(this.value)" class="flex-1 accent-indigo-600">
+                <span id="rateValueLabel" class="text-xs font-extrabold text-indigo-700 w-9 text-right shrink-0">1.0x</span>
               </div>
             </div>
           </div>
 
-          <button type="button" id="generateBtn" onclick="startLessonGeneration()" disabled
-            class="w-full py-3.5 px-5 rounded-2xl bg-slate-200 text-slate-500 font-extrabold text-sm sm:text-base transition-all flex items-center justify-center gap-2 cursor-not-allowed">
-            <span>🔒</span> Complete Steps 1–4 to Generate
-          </button>
+          <!-- Live Config Recap + Generate CTA -->
+          <div class="space-y-2 pt-0.5">
+            <div id="setupConfigSummary" class="px-3 py-1.5 rounded-xl bg-slate-100/80 border border-slate-200/80 text-[11px] font-semibold text-slate-500 text-center truncate">
+              Complete Steps 1–4 to configure your episode
+            </div>
+            <button type="button" id="generateBtn" onclick="startLessonGeneration()" disabled
+              class="w-full py-3 px-5 rounded-xl bg-slate-200 text-slate-500 font-extrabold text-sm transition-all flex items-center justify-center gap-2 cursor-not-allowed">
+              <span>🔒</span> Complete Steps 1–4 to Generate
+            </button>
+          </div>
         </div>
       </div>
     </section>
@@ -589,53 +668,63 @@
     </section>
 
     <!-- ==================== VIEW 3: PRACTICE & LEARNING VIEW ==================== -->
-    <section id="practiceView" class="hidden">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
+    <section id="practiceView" class="hidden space-y-4">
+      <!-- Compact Lesson Context & Overall Task Progress Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 px-4 py-3 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[10px] font-extrabold uppercase tracking-wider shrink-0">Studio</span>
+          <div class="min-w-0">
+            <h2 id="lessonTitle" class="text-sm sm:text-base font-extrabold text-slate-900 truncate">Listening Practice</h2>
+            <p id="lessonMeta" class="text-[11px] text-slate-500 font-medium truncate">CEFR • Podcast</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3 shrink-0">
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] font-bold text-slate-500">Tasks</span>
+            <div class="flex items-center gap-1">
+              <span id="progSeg-t1" class="w-6 h-2 rounded-full bg-slate-200 transition-colors" title="Task 1: Gap Fill"></span>
+              <span id="progSeg-t2" class="w-6 h-2 rounded-full bg-slate-200 transition-colors" title="Task 2: True / False"></span>
+              <span id="progSeg-t3" class="w-6 h-2 rounded-full bg-slate-200 transition-colors" title="Task 3: Vocab Match"></span>
+            </div>
+            <span id="practiceProgressLabel" class="text-[11px] font-extrabold text-slate-700">0/3</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
 
         <!-- ==================== LEFT COLUMN: AUDIO STUDIO & SCRIPT ==================== -->
-        <div class="lg:col-span-5 lg:sticky lg:top-20 space-y-4 min-w-0">
-          <div class="flex items-center justify-between px-1">
-            <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-700">Audio &amp; Script</span>
-            <span class="hidden lg:inline text-[11px] font-semibold text-slate-400">Pinned</span>
-          </div>
-
+        <div class="lg:col-span-5 lg:sticky lg:top-16 space-y-3.5 min-w-0">
           <!-- Audio Player Bar -->
-          <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-sm space-y-3.5">
-            <div class="space-y-1 min-w-0">
-              <div class="flex items-center gap-2">
-                <span class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[11px] font-extrabold shrink-0">STUDIO</span>
-                <h2 id="lessonTitle" class="text-sm sm:text-base font-extrabold text-slate-900 truncate">Listening Practice</h2>
-              </div>
-              <p id="lessonMeta" class="text-xs text-slate-500 font-medium truncate">CEFR • Podcast</p>
-            </div>
-
-            <div class="flex items-center justify-between gap-2 flex-wrap pt-2 border-t border-slate-100">
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-3.5 sm:p-4 shadow-sm space-y-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
               <div class="flex items-center gap-2 flex-wrap">
-                <div id="audioWave" class="wave-paused flex items-center gap-1 h-7 px-3 rounded-xl bg-slate-100">
+                <div id="audioWave" class="wave-paused flex items-center gap-1 h-7 px-2.5 rounded-xl bg-slate-100">
+                  <span class="wave-bar w-1 h-3.5 rounded-full bg-indigo-600"></span>
+                  <span class="wave-bar w-1 h-5 rounded-full bg-violet-600"></span>
                   <span class="wave-bar w-1 h-4 rounded-full bg-indigo-600"></span>
-                  <span class="wave-bar w-1 h-6 rounded-full bg-violet-600"></span>
-                  <span class="wave-bar w-1 h-5 rounded-full bg-indigo-600"></span>
-                  <span class="wave-bar w-1 h-6 rounded-full bg-violet-600"></span>
-                  <span class="wave-bar w-1 h-4 rounded-full bg-indigo-600"></span>
+                  <span class="wave-bar w-1 h-5 rounded-full bg-violet-600"></span>
+                  <span class="wave-bar w-1 h-3.5 rounded-full bg-indigo-600"></span>
                 </div>
-                <span id="audioProgressText" class="text-[11px] font-bold text-slate-500">Ready</span>
+                <span id="audioProgressText" class="text-[11px] font-bold text-slate-600">Ready</span>
                 <span id="listenCountBadge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">Listens: 0/2</span>
               </div>
-              <div class="flex items-center gap-2">
-                <button type="button" id="playAudioBtn" onclick="togglePlayAudio()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-xs transition-all flex items-center gap-1.5">
+              <div class="flex items-center gap-1.5">
+                <button type="button" id="playAudioBtn" onclick="togglePlayAudio()" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-xs transition-all flex items-center gap-1.5">
                   <span>▶</span> Listen
                 </button>
-                <button type="button" onclick="restartAudio()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all">
-                  ↺ Restart
+                <button type="button" onclick="restartAudio()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all" title="Restart audio">
+                  ↺
                 </button>
               </div>
             </div>
 
             <!-- Seekable Timeline / Scrubber -->
-            <div id="audioSeekWrap" class="pt-1.5 space-y-1">
+            <div id="audioSeekWrap" class="space-y-1">
               <div class="flex items-center gap-2">
                 <button type="button" id="audioRewindBtn" onclick="stepAudioTurn(-1)" title="Tua lùi 1 câu (Rewind)" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 text-[11px] font-extrabold transition-colors">⏪</button>
-                <input type="range" id="audioSeekSlider" min="0" max="0" value="0" step="1" oninput="onAudioSeekInput(this.value)" onchange="onAudioSeekChange(this.value)" aria-label="Seek listening progress" class="flex-1 h-2 bg-slate-200 rounded-lg accent-indigo-600 cursor-pointer">
+                <input type="range" id="audioSeekSlider" min="0" max="0" value="0" step="1" oninput="onAudioSeekInput(this.value)" onchange="onAudioSeekChange(this.value)" aria-label="Seek listening progress" class="flex-1 h-1.5 bg-slate-200 rounded-lg accent-indigo-600 cursor-pointer">
                 <button type="button" id="audioForwardBtn" onclick="stepAudioTurn(1)" title="Tua tới 1 câu (Forward)" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 text-[11px] font-extrabold transition-colors">⏩</button>
               </div>
               <div class="flex items-center justify-between text-[10px] font-bold text-slate-500">
@@ -645,12 +734,12 @@
             </div>
 
             <!-- Live Voice & Speed Switcher inside Player -->
-            <div class="pt-2 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center gap-2">
+            <div class="pt-2 border-t border-slate-100 flex items-center gap-2">
               <div class="flex items-center gap-1.5 flex-1 min-w-0">
                 <span class="text-xs shrink-0" title="Voice">🎙️</span>
                 <select id="playerVoiceSelect" onchange="onPlayerVoiceQuickChange(this.value)" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-[11px] font-bold text-slate-700 outline-none focus:border-indigo-500 truncate"></select>
               </div>
-              <div class="flex items-center gap-2 shrink-0">
+              <div class="flex items-center gap-1.5 shrink-0">
                 <span class="text-[11px] font-bold text-slate-500">Speed</span>
                 <select id="playerRateSelect" onchange="onRateChange(this.value)" class="px-2 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-[11px] font-extrabold text-indigo-700 outline-none">
                   <option value="0.75">0.75x</option>
@@ -676,26 +765,26 @@
           </div>
 
           <!-- Reading Passage Box -->
-          <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-sm space-y-3">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-3.5 sm:p-4 shadow-sm space-y-2.5">
+            <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
               <div class="flex items-center gap-2">
                 <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">SCRIPT</span>
-                <h3 class="text-sm font-extrabold text-slate-900">📖 Transcript</h3>
+                <h3 class="text-xs sm:text-sm font-extrabold text-slate-900">📖 Transcript</h3>
               </div>
-              <div id="transcriptControls" class="hidden flex flex-wrap items-center gap-1.5">
-                <button type="button" id="togglePassageViBtn" onclick="togglePassageTranslation()" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[11px] font-bold transition-colors">
+              <div id="transcriptControls" class="hidden flex items-center gap-1.5">
+                <button type="button" id="togglePassageViBtn" onclick="togglePassageTranslation()" class="px-2.5 py-1 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[11px] font-bold transition-colors">
                   🌐 Translation
                 </button>
-                <button type="button" id="togglePassageMaskBtn" onclick="togglePassageVisibility()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition-colors">
+                <button type="button" id="togglePassageMaskBtn" onclick="togglePassageVisibility()" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition-colors">
                   🙈 Hide Text
                 </button>
               </div>
             </div>
 
-            <div id="transcriptLockedBox" class="p-5 rounded-2xl bg-slate-50 border border-dashed border-slate-300 text-center space-y-3">
-              <div class="text-2xl">🔒</div>
-              <div class="text-xs sm:text-sm font-extrabold text-slate-800">Transcript Locked During Listening</div>
-              <p class="text-[11px] text-slate-500 leading-relaxed">Complete <strong>Task 1, Task 2, and Task 3</strong> to unlock the full script and translation.</p>
+            <div id="transcriptLockedBox" class="p-4 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-center space-y-2.5">
+              <div class="text-xl">🔒</div>
+              <div class="text-xs font-extrabold text-slate-800">Transcript Locked During Listening</div>
+              <p class="text-[11px] text-slate-500 leading-relaxed">Complete <strong>Tasks 1–3</strong> to unlock the interactive script &amp; translation.</p>
               <div id="transcriptTaskProgress" class="flex items-center justify-center gap-1.5 flex-wrap text-[10px] font-extrabold">
                 <span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-600">Task 1 ○</span>
                 <span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-600">Task 2 ○</span>
@@ -703,69 +792,64 @@
               </div>
             </div>
 
-            <div id="readingPassageBody" class="hidden space-y-3 max-h-[50vh] sm:max-h-[56vh] overflow-y-auto pr-1">
+            <div id="readingPassageBody" class="hidden space-y-2.5 max-h-[38vh] lg:max-h-[calc(100vh-23rem)] overflow-y-auto pr-1">
               <div id="readingPassageText" class="text-sm text-slate-800 leading-relaxed font-normal break-words space-y-2"></div>
-              <div id="readingPassageViWrap" class="hidden p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-100 text-xs text-slate-700 leading-relaxed whitespace-pre-line break-words"></div>
+              <div id="readingPassageViWrap" class="hidden p-3 rounded-xl bg-indigo-50/70 border border-indigo-100 text-xs text-slate-700 leading-relaxed whitespace-pre-line break-words"></div>
             </div>
 
-            <div id="readingPassageMaskedHint" class="hidden p-4 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-center text-xs text-slate-500">
+            <div id="readingPassageMaskedHint" class="hidden p-3.5 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-center text-xs text-slate-500">
               Transcript hidden for focused listening. Click <strong>“👁️ Show Text”</strong> anytime.
             </div>
           </div>
         </div>
 
         <!-- ==================== RIGHT COLUMN: PRACTICE & FLASHCARDS ==================== -->
-        <div class="lg:col-span-7 space-y-4 min-w-0">
-          <div class="flex items-center justify-between px-1">
-            <span class="text-xs font-extrabold uppercase tracking-wider text-violet-700">Practice &amp; Vocabulary</span>
-            <span class="text-[11px] font-semibold text-slate-400">Interactive</span>
-          </div>
-
-          <!-- Task & Script Navigation Tabs -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <button type="button" id="tab-task1" onclick="switchTab('task1')" class="task-tab p-3 rounded-2xl border border-slate-200 bg-white hover:border-indigo-300 text-left shadow-xs transition-all">
-              <div class="flex items-center justify-between gap-1 mb-0.5">
-                <span class="text-[11px] font-extrabold text-indigo-700">TASK 1 • FREE</span>
-                <span id="status-task1" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Pending</span>
+        <div class="lg:col-span-7 space-y-3.5 min-w-0">
+          <!-- Compact Horizontal 5-Tab Segmented Navigation -->
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5 bg-slate-100/90 p-1.5 rounded-2xl border border-slate-200/80">
+            <button type="button" id="tab-task1" onclick="switchTab('task1')" class="task-tab px-2.5 py-2 rounded-xl border border-transparent bg-white/70 hover:bg-white text-left transition-all flex flex-col justify-between gap-1">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[10px] font-extrabold uppercase tracking-wide text-indigo-700">Task 1</span>
+                <span id="status-task1" class="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-slate-100 text-slate-600">Pending</span>
               </div>
-              <div class="text-xs sm:text-sm font-extrabold text-slate-900">Gap Fill</div>
+              <div class="text-xs font-extrabold text-slate-900 truncate">Gap Fill</div>
             </button>
 
-            <button type="button" id="tab-task2" onclick="switchTab('task2')" class="task-tab p-3 rounded-2xl border border-slate-200 bg-white hover:border-indigo-300 text-left shadow-xs transition-all">
-              <div class="flex items-center justify-between gap-1 mb-0.5">
-                <span id="badge-task2" class="text-[11px] font-extrabold text-indigo-700">TASK 2 • LISTEN</span>
-                <span id="status-task2" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Pending</span>
+            <button type="button" id="tab-task2" onclick="switchTab('task2')" class="task-tab px-2.5 py-2 rounded-xl border border-transparent bg-white/70 hover:bg-white text-left transition-all flex flex-col justify-between gap-1">
+              <div class="flex items-center justify-between gap-1">
+                <span id="badge-task2" class="text-[10px] font-extrabold uppercase tracking-wide text-indigo-700">Task 2</span>
+                <span id="status-task2" class="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-slate-100 text-slate-600">Pending</span>
               </div>
-              <div class="text-xs sm:text-sm font-extrabold text-slate-900">True / False</div>
+              <div class="text-xs font-extrabold text-slate-900 truncate">True / False</div>
             </button>
 
-            <button type="button" id="tab-task3" onclick="switchTab('task3')" class="task-tab p-3 rounded-2xl border border-slate-200 bg-white hover:border-indigo-300 text-left shadow-xs transition-all">
-              <div class="flex items-center justify-between gap-1 mb-0.5">
-                <span id="badge-task3" class="text-[11px] font-extrabold text-indigo-700">TASK 3 • VOCAB</span>
-                <span id="status-task3" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Pending</span>
+            <button type="button" id="tab-task3" onclick="switchTab('task3')" class="task-tab px-2.5 py-2 rounded-xl border border-transparent bg-white/70 hover:bg-white text-left transition-all flex flex-col justify-between gap-1">
+              <div class="flex items-center justify-between gap-1">
+                <span id="badge-task3" class="text-[10px] font-extrabold uppercase tracking-wide text-indigo-700">Task 3</span>
+                <span id="status-task3" class="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-slate-100 text-slate-600">Pending</span>
               </div>
-              <div class="text-xs sm:text-sm font-extrabold text-slate-900">Vocab Match</div>
+              <div class="text-xs font-extrabold text-slate-900 truncate">Vocab Match</div>
             </button>
 
-            <button type="button" id="tab-shadow" onclick="switchTab('shadow')" class="task-tab p-3 rounded-2xl border border-slate-200 bg-white hover:border-indigo-300 text-left shadow-xs transition-all">
-              <div class="flex items-center justify-between gap-1 mb-0.5">
-                <span class="text-[11px] font-extrabold text-violet-700">SPEAK &amp; TYPE</span>
-                <span id="status-shadow" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-violet-50 text-violet-700">Lab</span>
+            <button type="button" id="tab-shadow" onclick="switchTab('shadow')" class="task-tab px-2.5 py-2 rounded-xl border border-transparent bg-white/70 hover:bg-white text-left transition-all flex flex-col justify-between gap-1">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[10px] font-extrabold uppercase tracking-wide text-violet-700">Lab</span>
+                <span id="status-shadow" class="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-violet-50 text-violet-700">Speak</span>
               </div>
-              <div class="text-xs sm:text-sm font-extrabold text-slate-900">Shadowing &amp; Dictation</div>
+              <div class="text-xs font-extrabold text-slate-900 truncate">Shadow &amp; Type</div>
             </button>
 
-            <button type="button" id="tab-script" onclick="switchTab('script')" class="sm:col-span-2 task-tab p-3 rounded-2xl border border-slate-200 bg-white hover:border-indigo-300 text-left shadow-xs transition-all">
-              <div class="flex items-center justify-between gap-1 mb-0.5">
-                <span class="text-[11px] font-extrabold text-emerald-700">VOCABULARY</span>
-                <span id="status-script" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">3D Cards</span>
+            <button type="button" id="tab-script" onclick="switchTab('script')" class="col-span-2 sm:col-span-1 task-tab px-2.5 py-2 rounded-xl border border-transparent bg-white/70 hover:bg-white text-left transition-all flex flex-col justify-between gap-1">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[10px] font-extrabold uppercase tracking-wide text-emerald-700">Cards</span>
+                <span id="status-script" class="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-emerald-50 text-emerald-700">3D</span>
               </div>
-              <div class="text-xs sm:text-sm font-extrabold text-slate-900">3D Flashcards</div>
+              <div class="text-xs font-extrabold text-slate-900 truncate">Flashcards</div>
             </button>
           </div>
 
           <!-- Task 1 Panel -->
-          <div id="panel-task1" class="task-panel bg-white rounded-3xl border border-slate-200/90 p-4 sm:p-6 shadow-sm space-y-4">
+          <div id="panel-task1" class="task-panel bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-sm space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
               <div>
                 <h3 class="text-base font-extrabold text-slate-900">Task 1 • Fill in the Blanks</h3>
@@ -1394,6 +1478,8 @@
     const VIP_CODES_STORAGE_KEY = "listencraft_issued_vip_codes_v1";
     const VIP_SESSION_STORAGE_KEY = "listencraft_vip_session_v1";
     const GEMINI_KEY_STORAGE = "listencraft_gemini_api_key_v1";
+    const OPENAI_KEY_STORAGE = "listencraft_openai_api_key_v1";
+    const AI_PROVIDER_STORAGE = "listencraft_ai_provider_v1";
     const VOICE_PREFS_STORAGE = "listencraft_voice_prefs_v1";
     const HISTORY_STORAGE_KEY = "listencraft_episode_history_v1";
     const FLASHCARD_DECKS_STORAGE_KEY = "listencraft_flashcard_decks_v1";
@@ -1498,21 +1584,67 @@
       }
     }
 
-    function updateApiKeyUI() {
-      const hasKey = Boolean(getGeminiApiKey());
-      const label = document.getElementById("aiKeyBtnLabel");
-      const btn = document.getElementById("aiKeyBtn");
-      if (label) label.textContent = hasKey ? "AI Key Ready" : "AI Key";
-      if (btn) {
-        btn.className = hasKey
-          ? "px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition-all flex items-center gap-1 whitespace-nowrap"
-          : "px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition-all flex items-center gap-1 whitespace-nowrap";
+    function getOpenAiApiKey() {
+      try {
+        return (localStorage.getItem(OPENAI_KEY_STORAGE) || "").trim();
+      } catch (_) {
+        return "";
       }
     }
 
+    function getPreferredAiProvider() {
+      try {
+        return localStorage.getItem(AI_PROVIDER_STORAGE) || "auto";
+      } catch (_) {
+        return "auto";
+      }
+    }
+
+    function hasAnyScriptAiKey() {
+      return Boolean(getGeminiApiKey() || getOpenAiApiKey());
+    }
+
+    function updateApiKeyUI() {
+      const hasGemini = Boolean(getGeminiApiKey());
+      const hasOpenAi = Boolean(getOpenAiApiKey());
+      const hasKey = hasGemini || hasOpenAi;
+      const label = document.getElementById("aiKeyBtnLabel");
+      const btn = document.getElementById("aiKeyBtn");
+      if (label) {
+        if (hasGemini && hasOpenAi) label.textContent = "AI Keys Ready";
+        else if (hasOpenAi) label.textContent = "ChatGPT Ready";
+        else if (hasGemini) label.textContent = "Gemini Ready";
+        else label.textContent = "AI Key";
+      }
+      if (btn) {
+        btn.className = hasKey
+          ? "h-8 sm:h-9 px-2.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition-all flex items-center gap-1 whitespace-nowrap"
+          : "h-8 sm:h-9 px-2.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition-all flex items-center gap-1 whitespace-nowrap";
+      }
+    }
+
+    function showAiDiagnostic(msg, tone = "info") {
+      const box = document.getElementById("aiKeyDiagnosticBox");
+      if (!box) return;
+      if (!msg) { box.classList.add("hidden"); box.textContent = ""; return; }
+      const cls = tone === "success"
+        ? "p-2.5 rounded-xl text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200"
+        : (tone === "error"
+          ? "p-2.5 rounded-xl text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200"
+          : "p-2.5 rounded-xl text-[11px] font-semibold bg-indigo-50 text-indigo-800 border border-indigo-200");
+      box.className = cls;
+      box.textContent = msg;
+      box.classList.remove("hidden");
+    }
+
     function openApiKeyModal() {
-      const input = document.getElementById("geminiKeyInput");
-      if (input) input.value = getGeminiApiKey();
+      const gInput = document.getElementById("geminiKeyInput");
+      const oInput = document.getElementById("openaiKeyInput");
+      const pSel = document.getElementById("aiProviderSelect");
+      if (gInput) gInput.value = getGeminiApiKey();
+      if (oInput) oInput.value = getOpenAiApiKey();
+      if (pSel) pSel.value = getPreferredAiProvider();
+      showAiDiagnostic("");
       document.getElementById("apiKeyModal")?.classList.remove("hidden");
     }
 
@@ -1521,27 +1653,96 @@
     }
 
     function saveGeminiApiKey() {
-      const input = document.getElementById("geminiKeyInput");
-      const val = String(input?.value || "").trim();
-      if (!val) {
-        showToast("Please paste a valid Gemini API key.", "warning");
+      const gInput = document.getElementById("geminiKeyInput");
+      const oInput = document.getElementById("openaiKeyInput");
+      const pSel = document.getElementById("aiProviderSelect");
+      let gVal = String(gInput?.value || "").trim();
+      let oVal = String(oInput?.value || "").trim();
+
+      // Convenience: if user pasted an OpenAI sk- key into the Gemini box, route it cleanly
+      if (gVal.startsWith("sk-") && !oVal) {
+        oVal = gVal;
+        gVal = "";
+        if (gInput) gInput.value = "";
+        if (oInput) oInput.value = oVal;
+      }
+
+      if (!gVal && !oVal) {
+        showToast("Please paste a valid Gemini or OpenAI API key.", "warning");
         return;
       }
-      localStorage.setItem(GEMINI_KEY_STORAGE, val);
+      if (gVal) localStorage.setItem(GEMINI_KEY_STORAGE, gVal);
+      else localStorage.removeItem(GEMINI_KEY_STORAGE);
+
+      if (oVal) localStorage.setItem(OPENAI_KEY_STORAGE, oVal);
+      else localStorage.removeItem(OPENAI_KEY_STORAGE);
+
+      if (pSel) localStorage.setItem(AI_PROVIDER_STORAGE, pSel.value || "auto");
+
       updateApiKeyUI();
       syncVoiceStudioUI();
       closeApiKeyModal();
-      showToast("Gemini API key saved! AI mode is enabled.", "success");
+      showToast("AI key(s) saved! Natural AI writing mode is enabled.", "success");
     }
 
     function clearGeminiApiKey() {
       localStorage.removeItem(GEMINI_KEY_STORAGE);
-      const input = document.getElementById("geminiKeyInput");
-      if (input) input.value = "";
+      localStorage.removeItem(OPENAI_KEY_STORAGE);
+      localStorage.removeItem(AI_PROVIDER_STORAGE);
+      const gInput = document.getElementById("geminiKeyInput");
+      const oInput = document.getElementById("openaiKeyInput");
+      if (gInput) gInput.value = "";
+      if (oInput) oInput.value = "";
+      showAiDiagnostic("");
       updateApiKeyUI();
       syncVoiceStudioUI();
       closeApiKeyModal();
-      showToast("API key removed. Using built-in studio episodes.", "info");
+      showToast("API keys removed. Using built-in studio episodes.", "info");
+    }
+
+    async function testSavedAiKeys() {
+      const gVal = String(document.getElementById("geminiKeyInput")?.value || "").trim();
+      const oVal = String(document.getElementById("openaiKeyInput")?.value || "").trim();
+      if (!gVal && !oVal) {
+        showAiDiagnostic("Please paste at least one API key first.", "error");
+        return;
+      }
+      showAiDiagnostic("Testing connection...", "info");
+      const results = [];
+      if (gVal) {
+        try {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(gVal)}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: "Reply OK" }] }], generationConfig: { maxOutputTokens: 16 } })
+          });
+          if (res.ok) results.push("Gemini: Connected ✓");
+          else {
+            const errJson = await res.json().catch(() => ({}));
+            results.push(`Gemini error (${res.status}): ${errJson?.error?.message || "Check key/quota"}`);
+          }
+        } catch (e) {
+          results.push(`Gemini network error: ${e?.message || "Failed"}`);
+        }
+      }
+      if (oVal) {
+        try {
+          const res = await fetch("https://api.openai.com/v1/chat/completions", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Authorization": `Bearer ${oVal}` },
+            body: JSON.stringify({ model: "gpt-4o-mini", messages: [{ role: "user", content: "Reply OK" }], max_tokens: 10 })
+          });
+          if (res.ok) results.push("OpenAI (ChatGPT): Connected ✓");
+          else {
+            const errJson = await res.json().catch(() => ({}));
+            results.push(`OpenAI error (${res.status}): ${errJson?.error?.message || "Check key/billing"}`);
+          }
+        } catch (e) {
+          results.push(`OpenAI network error: ${e?.message || "Failed"}`);
+        }
+      }
+      const allOk = results.every(r => r.includes("✓"));
+      showAiDiagnostic(results.join(" | "), allOk ? "success" : "error");
     }
 
     let customVocabCache = {};
@@ -1931,7 +2132,7 @@
 
       if (appState.isVip) {
         if (vipBtn) {
-          vipBtn.className = "px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold transition-all flex items-center gap-1 shadow-sm border bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 border-amber-500 whitespace-nowrap";
+          vipBtn.className = "h-8 sm:h-9 px-2.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-extrabold transition-all flex items-center gap-1 shadow-xs border bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 border-amber-500 whitespace-nowrap";
           vipBtn.innerHTML = `<span>👑</span><span>VIP Active</span>`;
         }
         if (roleBadge) {
@@ -1939,16 +2140,16 @@
           roleBadge.className = "px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider shrink-0 bg-amber-100 text-amber-800 border border-amber-300";
           roleBadge.textContent = appState.isAdmin ? "ADMIN" : "VIP";
         }
-        if (b2) { b2.textContent = "TASK 2 • LISTEN"; b2.className = "text-[11px] font-extrabold text-indigo-700"; }
-        if (b3) { b3.textContent = "TASK 3 • VOCAB"; b3.className = "text-[11px] font-extrabold text-indigo-700"; }
+        if (b2) { b2.textContent = "Task 2"; b2.className = "text-[10px] font-extrabold uppercase tracking-wide text-indigo-700"; }
+        if (b3) { b3.textContent = "Task 3"; b3.className = "text-[10px] font-extrabold uppercase tracking-wide text-indigo-700"; }
       } else {
         if (vipBtn) {
-          vipBtn.className = "px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1 shadow-sm border bg-gradient-to-r from-amber-50 to-orange-50 text-amber-800 border-amber-300 hover:from-amber-100 hover:to-orange-100 whitespace-nowrap";
+          vipBtn.className = "h-8 sm:h-9 px-2.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1 shadow-xs border bg-gradient-to-r from-amber-50 to-orange-50 text-amber-800 border-amber-300 hover:from-amber-100 hover:to-orange-100 whitespace-nowrap";
           vipBtn.innerHTML = `<span>👑</span><span class="hidden sm:inline">Free • Go VIP</span><span class="sm:hidden">VIP</span>`;
         }
         if (roleBadge) roleBadge.classList.add("hidden");
-        if (b2) { b2.textContent = "TASK 2 • LISTEN"; b2.className = "text-[11px] font-extrabold text-indigo-700"; }
-        if (b3) { b3.textContent = "TASK 3 • VOCAB"; b3.className = "text-[11px] font-extrabold text-indigo-700"; }
+        if (b2) { b2.textContent = "Task 2"; b2.className = "text-[10px] font-extrabold uppercase tracking-wide text-indigo-700"; }
+        if (b3) { b3.textContent = "Task 3"; b3.className = "text-[10px] font-extrabold uppercase tracking-wide text-indigo-700"; }
       }
 
       if (adminBtn) {
@@ -1959,21 +2160,24 @@
         const lvl = btn.dataset.level;
         const isAllowed = FREE_ALLOWED_LEVELS.includes(lvl) || appState.isVip;
         const isSelected = appState.level === lvl;
-        const labelMap = {
-          A1: "A1 • Starter",
-          A2: "A2 • Basic",
-          B1: "B1 • Intermediate",
-          B2: "B2 • Upper-Int",
-          C1: "C1 • Advanced",
-          C2: "C2 • Mastery"
+        const subMap = {
+          A1: "Starter",
+          A2: "Basic",
+          B1: "Interm.",
+          B2: "Upper-Int",
+          C1: "Advanced",
+          C2: "Mastery"
         };
-        btn.textContent = isAllowed ? labelMap[lvl] : `${lvl} 🔒`;
+        const subClass = isSelected
+          ? "text-[10px] font-semibold text-indigo-100 leading-tight mt-0.5"
+          : (isAllowed ? "text-[10px] font-semibold text-slate-400 leading-tight mt-0.5" : "text-[10px] font-semibold text-slate-400 leading-tight mt-0.5");
+        btn.innerHTML = `<div class="text-xs font-extrabold leading-tight">${isAllowed ? lvl : `${lvl} 🔒`}</div><div class="${subClass}">${subMap[lvl] || ""}</div>`;
         if (isSelected) {
-          btn.className = "level-btn py-2.5 px-2 rounded-xl border text-xs font-extrabold transition-all bg-indigo-600 text-white border-indigo-600";
+          btn.className = "level-btn py-2 px-2 rounded-xl border text-center transition-all bg-indigo-600 text-white border-indigo-600 shadow-xs";
         } else if (isAllowed) {
-          btn.className = "level-btn py-2.5 px-2 rounded-xl border text-xs font-bold transition-all bg-white text-slate-700 border-slate-200 hover:border-indigo-300";
+          btn.className = "level-btn py-2 px-2 rounded-xl border text-center transition-all bg-white text-slate-700 border-slate-200 hover:border-indigo-300";
         } else {
-          btn.className = "level-btn py-2.5 px-2 rounded-xl border text-xs font-bold transition-all bg-slate-50 text-slate-400 border-slate-200";
+          btn.className = "level-btn py-2 px-2 rounded-xl border text-center transition-all bg-slate-50 text-slate-400 border-slate-200";
         }
       });
 
@@ -2135,8 +2339,8 @@
       document.querySelectorAll(".grade-btn").forEach(btn => {
         const active = btn.dataset.grade === appState.selectedGrade;
         btn.className = active
-          ? "grade-btn px-3 py-2 rounded-xl border text-xs sm:text-sm font-bold transition-all bg-indigo-600 text-white border-indigo-600"
-          : "grade-btn px-3 py-2 rounded-xl border text-xs sm:text-sm font-bold transition-all bg-white text-slate-700 border-slate-200 hover:border-indigo-300";
+          ? "grade-btn px-3 py-1 rounded-lg text-xs font-extrabold transition-all bg-white text-indigo-700 shadow-xs"
+          : "grade-btn px-3 py-1 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900";
       });
       populateUnitSelect();
       renderUnitWordsPreview();
@@ -2322,7 +2526,28 @@
       const podBox = document.getElementById("podcastVoiceOptions");
       const monoBox = document.getElementById("monotalkVoiceOptions");
       const engRow = document.getElementById("voiceEngineRow");
+      const summaryEl = document.getElementById("setupConfigSummary");
       const genBtn = document.getElementById("generateBtn");
+
+      const updateStepperPill = (id, num, label, isDone, isActive) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (isDone) {
+          el.className = "flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 transition-all";
+          el.innerHTML = `<span class="w-4 h-4 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold flex items-center justify-center shrink-0">✓</span><span class="text-[11px] font-extrabold truncate">${label}</span>`;
+        } else if (isActive) {
+          el.className = "flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-800 transition-all";
+          el.innerHTML = `<span class="w-4 h-4 rounded-full bg-indigo-600 text-white text-[10px] font-extrabold flex items-center justify-center shrink-0">${num}</span><span class="text-[11px] font-extrabold truncate">${label}</span>`;
+        } else {
+          el.className = "flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-400 transition-all";
+          el.innerHTML = `<span class="w-4 h-4 rounded-full bg-slate-200 text-slate-600 text-[10px] font-extrabold flex items-center justify-center shrink-0">${num}</span><span class="text-[11px] font-bold truncate">${label}</span>`;
+        }
+      };
+
+      updateStepperPill("stepper-1", 1, "Vocab", hasVocab, !hasVocab);
+      updateStepperPill("stepper-2", 2, "Level", hasLevel, hasVocab && !hasLevel);
+      updateStepperPill("stepper-3", 3, "Format", hasFormat, hasLevel && !hasFormat);
+      updateStepperPill("stepper-4", 4, "Voice", hasVoice, hasFormat && !hasVoice);
 
       if (s1Badge) {
         s1Badge.textContent = hasVocab ? `✓ ${appState.vocabulary.length} words` : "Required";
@@ -2331,7 +2556,7 @@
           : "px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-50 text-amber-700 border border-amber-200";
       }
 
-      if (s2Card) s2Card.className = hasVocab ? "space-y-2 transition-opacity" : "space-y-2 transition-opacity opacity-45 pointer-events-none select-none";
+      if (s2Card) s2Card.className = hasVocab ? "p-3 rounded-xl bg-slate-50/70 border border-slate-200/70 space-y-2 transition-opacity" : "p-3 rounded-xl bg-slate-50/70 border border-slate-200/70 space-y-2 transition-opacity opacity-45 pointer-events-none select-none";
       if (s2Badge) {
         s2Badge.textContent = hasLevel ? `✓ ${appState.level}` : (hasVocab ? "Required" : "Waiting Step 1");
         s2Badge.className = hasLevel
@@ -2339,7 +2564,7 @@
           : (hasVocab ? "text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200" : "text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500");
       }
 
-      if (s3Card) s3Card.className = hasLevel ? "space-y-2 border-t border-slate-100 pt-4 transition-opacity" : "space-y-2 border-t border-slate-100 pt-4 transition-opacity opacity-45 pointer-events-none select-none";
+      if (s3Card) s3Card.className = hasLevel ? "p-3 rounded-xl bg-slate-50/70 border border-slate-200/70 space-y-2 transition-opacity" : "p-3 rounded-xl bg-slate-50/70 border border-slate-200/70 space-y-2 transition-opacity opacity-45 pointer-events-none select-none";
       if (s3Badge) {
         s3Badge.textContent = hasFormat ? `✓ ${appState.format === "podcast" ? "Podcast" : "Monotalk"}` : (hasLevel ? "Required" : "Waiting Step 2");
         s3Badge.className = hasFormat
@@ -2350,11 +2575,11 @@
       document.querySelectorAll(".format-btn").forEach(btn => {
         const active = hasLevel && btn.dataset.format === appState.format;
         btn.className = active
-          ? "format-btn p-3 rounded-2xl border-2 text-left transition-all bg-indigo-50 border-indigo-600 ring-2 ring-indigo-100"
-          : "format-btn p-3 rounded-2xl border-2 text-left transition-all bg-white border-slate-200 hover:border-indigo-300";
+          ? "format-btn p-2.5 rounded-xl border-2 text-left transition-all bg-indigo-50 border-indigo-600 ring-2 ring-indigo-100"
+          : "format-btn p-2.5 rounded-xl border-2 text-left transition-all bg-white border-slate-200 hover:border-indigo-300";
       });
 
-      if (s4Card) s4Card.className = hasFormat ? "space-y-3 border-t border-slate-100 pt-4 transition-opacity" : "space-y-3 border-t border-slate-100 pt-4 transition-opacity opacity-45 pointer-events-none select-none";
+      if (s4Card) s4Card.className = hasFormat ? "p-3 rounded-xl bg-slate-50/70 border border-slate-200/70 space-y-2.5 transition-opacity" : "p-3 rounded-xl bg-slate-50/70 border border-slate-200/70 space-y-2.5 transition-opacity opacity-45 pointer-events-none select-none";
       if (s4Badge) {
         s4Badge.textContent = hasVoice ? "✓ Selected" : (hasFormat ? "Required" : "Waiting Step 3");
         s4Badge.className = hasVoice
@@ -2367,6 +2592,24 @@
       if (monoBox) monoBox.classList.toggle("hidden", !hasFormat || appState.format !== "monotalk");
       if (engRow) engRow.classList.toggle("hidden", !hasFormat);
 
+      if (summaryEl) {
+        const parts = [];
+        if (hasVocab) parts.push(`${appState.vocabulary.length} words`);
+        if (hasLevel) parts.push(`CEFR ${appState.level}`);
+        if (hasFormat) parts.push(appState.format === "podcast" ? "Podcast" : "Monotalk");
+        if (hasVoice) {
+          const presetLabel = VOICE_PRESETS[appState.voicePreset]?.label || "Custom Voice";
+          parts.push(presetLabel);
+        }
+        if (parts.length) {
+          summaryEl.textContent = parts.join(" • ");
+          summaryEl.className = "px-3 py-1.5 rounded-xl bg-indigo-50/70 border border-indigo-100 text-[11px] font-bold text-indigo-800 text-center truncate";
+        } else {
+          summaryEl.textContent = "Complete Steps 1–4 to configure your episode";
+          summaryEl.className = "px-3 py-1.5 rounded-xl bg-slate-100/80 border border-slate-200/80 text-[11px] font-semibold text-slate-500 text-center truncate";
+        }
+      }
+
       if (genBtn) {
         const ready = hasVocab && hasLevel && hasFormat && hasVoice;
         genBtn.disabled = !ready;
@@ -2374,10 +2617,10 @@
           genBtn.innerHTML = appState.format === "monotalk"
             ? `<span>🗣️</span> Generate Monotalk`
             : `<span>🎧</span> Generate Podcast`;
-          genBtn.className = "w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-indigo-200 transition-all flex items-center justify-center gap-2";
+          genBtn.className = "w-full py-3 px-5 rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-extrabold text-sm shadow-md shadow-indigo-200 transition-all flex items-center justify-center gap-2";
         } else {
           genBtn.innerHTML = `<span>🔒</span> Complete Steps 1–4 to Generate`;
-          genBtn.className = "w-full py-3.5 px-5 rounded-2xl bg-slate-200 text-slate-500 font-extrabold text-sm sm:text-base transition-all flex items-center justify-center gap-2 cursor-not-allowed";
+          genBtn.className = "w-full py-3 px-5 rounded-xl bg-slate-200 text-slate-500 font-extrabold text-sm transition-all flex items-center justify-center gap-2 cursor-not-allowed";
         }
       }
     }
@@ -2587,12 +2830,12 @@
         const active = btn.dataset.preset === appState.voicePreset && appState.selectedVoiceId === "auto";
         if (isGeminiBtn) {
           btn.className = active
-            ? "sm:col-span-2 voice-preset-btn py-2.5 px-3 rounded-xl border text-[11px] font-bold transition-all flex items-center justify-between bg-indigo-600 text-white border-indigo-600"
-            : "sm:col-span-2 voice-preset-btn py-2.5 px-3 rounded-xl border text-[11px] font-bold transition-all flex items-center justify-between bg-gradient-to-r from-violet-50 to-indigo-50 text-indigo-800 border-indigo-200 hover:border-indigo-400";
+            ? "col-span-2 voice-preset-btn py-2 px-2.5 rounded-xl border text-[11px] font-bold transition-all flex items-center justify-between bg-indigo-600 text-white border-indigo-600"
+            : "col-span-2 voice-preset-btn py-2 px-2.5 rounded-xl border text-[11px] font-bold transition-all flex items-center justify-between bg-gradient-to-r from-violet-50 to-indigo-50 text-indigo-800 border-indigo-200 hover:border-indigo-400";
         } else {
           btn.className = active
-            ? "voice-preset-btn py-2.5 px-3 rounded-xl border text-[11px] font-bold transition-all text-left bg-indigo-600 text-white border-indigo-600"
-            : "voice-preset-btn py-2.5 px-3 rounded-xl border text-[11px] font-bold transition-all text-left bg-white text-slate-700 border-slate-200 hover:border-indigo-300";
+            ? "voice-preset-btn py-1.5 px-2.5 rounded-xl border text-[11px] font-bold transition-all text-left bg-indigo-600 text-white border-indigo-600"
+            : "voice-preset-btn py-1.5 px-2.5 rounded-xl border text-[11px] font-bold transition-all text-left bg-white text-slate-700 border-slate-200 hover:border-indigo-300";
         }
       });
 
@@ -2827,23 +3070,83 @@
       "maya", "liam", "noah", "everyone", "someone", "anyone", "nobody", "everything", "something", "nothing", "anything", "listenCraft", "listencraft", "everyday"
     ]);
 
-    const KNOWN_ADVERBS = new Set(["always", "often", "never", "usually", "sometimes", "really", "actually", "honestly", "quietly", "naturally", "quickly", "easily", "simply", "equally", "fairly", "clearly", "carefully", "suddenly", "smoothly", "hard", "fast", "well", "early", "together", "indoors", "outside", "daily", "weekly", "recently", "directly", "completely", "especially", "mostly", "truly", "definitely"]);
-    const KNOWN_ADJECTIVES = new Set(["small", "little", "tiny", "big", "huge", "simple", "easy", "easier", "hard", "good", "better", "best", "bad", "worse", "happy", "happier", "fair", "clean", "dirty", "fresh", "healthy", "modern", "common", "young", "old", "new", "bright", "warm", "calm", "quiet", "busy", "free", "real", "true", "full", "sole", "silent", "friendly", "shared", "green", "solar", "sustainable", "eco-friendly", "nervous", "scary", "exciting", "practical", "important", "helpful", "useful", "strong", "positive", "local", "national", "extra", "clear", "proud", "plastic", "unused", "tired", "relaxed", "crowded", "organized", "excited", "broken", "cooked"]);
-    const KNOWN_VERBS = new Set(["share", "shares", "shared", "sharing", "divide", "divides", "divided", "cook", "cooks", "cooked", "clean", "cleans", "cleaned", "wash", "washes", "handle", "handles", "help", "helps", "helped", "buy", "buys", "bought", "take", "takes", "took", "put", "puts", "carry", "carries", "argue", "skip", "skips", "burn", "burns", "shrink", "lowers", "lower", "reuse", "reduce", "save", "saves", "turn", "turns", "build", "builds", "plant", "planting", "stop", "stopping", "keep", "keeps", "feel", "feels", "felt", "make", "makes", "made", "bring", "brought", "ride", "rides", "start", "started", "learn", "learns", "work", "works", "worked", "stay", "stayed", "try", "tries", "support", "protect", "protects", "solve", "strengthen", "agree", "agreed", "enjoy", "smile", "cheer", "miss", "clap", "clapped", "release", "released", "perform", "chat", "talk", "talking", "remember", "notice", "choose", "chooses", "chose", "need", "want", "think", "know"]);
+    const KNOWN_ADVERBS = new Set(["always", "often", "never", "usually", "sometimes", "really", "actually", "honestly", "quietly", "naturally", "quickly", "easily", "simply", "equally", "fairly", "clearly", "carefully", "suddenly", "smoothly", "hard", "fast", "well", "early", "together", "indoors", "outside", "daily", "weekly", "recently", "directly", "completely", "especially", "mostly", "truly", "definitely", "calmly", "steadily", "patiently", "wisely", "deeply", "gradually", "rapidly", "dramatically", "severely", "automatically"]);
+    const KNOWN_ADJECTIVES = new Set(["small", "little", "tiny", "big", "huge", "simple", "easy", "easier", "hard", "good", "better", "best", "bad", "worse", "happy", "happier", "fair", "clean", "dirty", "fresh", "healthy", "modern", "common", "young", "old", "new", "bright", "warm", "calm", "quiet", "busy", "free", "real", "true", "full", "sole", "silent", "friendly", "shared", "green", "solar", "sustainable", "eco-friendly", "nervous", "scary", "exciting", "practical", "important", "helpful", "useful", "strong", "positive", "local", "national", "extra", "clear", "proud", "plastic", "unused", "tired", "relaxed", "crowded", "organized", "excited", "broken", "cooked", "responsible", "independent", "adaptable", "enthusiastic", "relevant", "fulfilling", "vulnerable", "extinct", "biased", "reusable", "contaminated", "affordable", "overcrowded", "academic", "inspiring", "multicultural", "extraordinary", "human-like", "carbon-neutral"]);
+    const KNOWN_VERBS = new Set([
+      "share", "shares", "shared", "sharing", "divide", "divides", "divided", "cook", "cooks", "cooked", "clean", "cleans", "cleaned", "wash", "washes", "handle", "handles", "handled",
+      "help", "helps", "helped", "buy", "buys", "bought", "take", "takes", "took", "put", "puts", "carry", "carries", "carried", "argue", "argues", "skip", "skips", "burn", "burns",
+      "shrink", "shrinks", "lowers", "lower", "reuse", "reuses", "reduce", "reduces", "reduced", "save", "saves", "saved", "turn", "turns", "turned", "build", "builds", "built",
+      "plant", "plants", "planting", "stop", "stops", "stopping", "keep", "keeps", "kept", "feel", "feels", "felt", "make", "makes", "made", "bring", "brings", "brought",
+      "ride", "rides", "rode", "start", "starts", "started", "learn", "learns", "learned", "work", "works", "worked", "stay", "stays", "stayed", "try", "tries", "tried",
+      "support", "supports", "supported", "protect", "protects", "protected", "solve", "solves", "solved", "strengthen", "strengthens", "agree", "agrees", "agreed",
+      "enjoy", "enjoys", "enjoyed", "smile", "smiles", "smiled", "cheer", "cheers", "miss", "misses", "missed", "clap", "clapped", "release", "releases", "released",
+      "perform", "performs", "performed", "chat", "chats", "talk", "talks", "talked", "talking", "remember", "remembers", "notice", "notices", "noticed",
+      "choose", "chooses", "chose", "need", "needs", "needed", "want", "wants", "wanted", "think", "thinks", "thought", "know", "knows", "knew",
+      "prepare", "prepares", "prepared", "preparing", "organize", "organizes", "organized", "encourage", "encourages", "encouraged", "volunteer", "volunteers", "volunteered",
+      "donate", "donates", "donated", "recycle", "recycles", "recycled", "improve", "improves", "improved", "create", "creates", "created", "develop", "develops", "developed",
+      "manage", "manages", "managed", "participate", "participates", "participated", "communicate", "communicates", "contribute", "contributes", "contributed",
+      "celebrate", "celebrates", "celebrated", "appreciate", "appreciates", "respect", "respects", "respected", "explore", "explores", "explored",
+      "discover", "discovers", "discovered", "invent", "invents", "invented", "inspire", "inspires", "inspired", "avoid", "avoids", "check", "checks", "checked",
+      "plan", "plans", "planned", "expect", "expects", "provide", "provides", "provided", "achieve", "achieves", "achieved", "require", "requires", "required",
+      "increase", "increases", "increased", "replace", "replaces", "replaced", "connect", "connects", "connected", "affect", "affects", "affected",
+      "cause", "causes", "caused", "prevent", "prevents", "prevented", "explain", "explains", "explained", "describe", "describes", "discuss", "discusses",
+      "mention", "mentions", "mentioned", "recommend", "recommends", "suggest", "suggests", "continue", "continues", "decide", "decides", "decided",
+      "prefer", "prefers", "allow", "allows", "include", "includes", "contain", "contains", "produce", "produces", "consume", "consumes", "waste", "wastes",
+      "collect", "collects", "collected", "sort", "sorts", "sorted", "deliver", "delivers", "repair", "repairs", "repaired",
+      "eat", "eats", "drink", "drinks", "sleep", "sleeps", "walk", "walks", "run", "runs", "listen", "listens", "listened", "speak", "speaks",
+      "read", "reads", "write", "writes", "practice", "practices", "practiced", "review", "reviews", "forget", "forgets", "arrive", "arrives", "leave", "leaves",
+      "return", "returns", "follow", "follows", "join", "joins", "joined", "visit", "visits", "visited", "travel", "travels", "move", "moves",
+      "change", "changes", "changed", "grow", "grows", "become", "becomes", "became", "remain", "remains", "seem", "seems", "appear", "appears",
+      "spend", "spends", "spent", "earn", "earns", "earned", "pay", "pays", "sell", "sells", "use", "uses", "used", "open", "opens", "close", "closes",
+      "fix", "fixes", "send", "sends", "receive", "receives", "give", "gives", "set", "sets", "tell", "tells", "ask", "asks", "answer", "answers",
+      "show", "shows", "lead", "leads", "watch", "watches", "hear", "hears", "see", "sees", "look", "looks", "find", "finds", "lose", "loses", "win", "wins",
+      "believe", "believes", "hope", "hopes", "wish", "wishes", "worry", "worries", "care", "cares", "love", "loves", "like", "likes", "hate", "hates",
+      "focus", "focuses", "deal", "deals", "relax", "relaxes", "rest", "rests", "adjust", "adjusts", "balance", "balances", "adapt", "adapts",
+      "admire", "admires", "restore", "restores", "preserve", "preserves", "absorb", "absorbs", "integrate", "integrates", "automate", "automates",
+      "update", "updates", "decompose", "decomposes", "degrade", "degrades", "attend", "attends", "completed", "complete", "completes"
+    ]);
 
     const ING_AUX_PRECEDERS = /^(am|is|are|was|were|be|been|keep|keeps|kept|start|starts|started|enjoy|enjoys|try|tries|stop|stopped)$/;
+    const VERB_TRIGGER_PRECEDERS = /^(to|can|could|will|would|shall|should|may|might|must|cannot|don't|doesn't|didn't|won't|wouldn't|shouldn't|couldn't|can't|let|let's|help|helps|helped|also|often|always|usually|never|really)$/;
+    const NOUN_DET_PRECEDERS = /^(a|an|the|my|our|your|his|her|their|this|that|these|those|some|any|many|much|few|several|each|every|bus|car|bike|train|morning|school|daily|good|team|busy|young|new|old)$/;
 
-    function classifyWordPosForBlank(word, prevWord = "", tokIdx = -1) {
+    function getSentenceNeighborWords(sentence, targetWord) {
+      const cleanWord = String(targetWord || "").trim();
+      if (!sentence || !cleanWord) return { prev: "", next: "", tokIdx: -1 };
+      const rawTokens = String(sentence).match(/[A-Za-z][A-Za-z'-]*/g) || [];
+      const lowerTarget = cleanWord.toLowerCase();
+      const idx = rawTokens.findIndex(t => t.replace(/^['-]+|['-]+$/g, "").toLowerCase() === lowerTarget);
+      if (idx < 0) return { prev: "", next: "", tokIdx: -1 };
+      return {
+        prev: idx > 0 ? rawTokens[idx - 1].replace(/^['-]+|['-]+$/g, "") : "",
+        next: idx < rawTokens.length - 1 ? rawTokens[idx + 1].replace(/^['-]+|['-]+$/g, "") : "",
+        tokIdx: idx
+      };
+    }
+
+    function classifyWordPosForBlank(word, prevWord = "", tokIdx = -1, nextWord = "") {
       const clean = String(word || "").trim().replace(/^[^A-Za-z-]+|[^A-Za-z-]+$/g, "");
       if (!clean) return "Noun";
       const lower = clean.toLowerCase();
       const prev = String(prevWord || "").toLowerCase();
+      const next = String(nextWord || "").toLowerCase();
       const isAuxBeforeIng = ING_AUX_PRECEDERS.test(prev);
+
+      if (/^(daily|weekly|monthly|yearly|early)$/i.test(lower)) {
+        const isBeforeNoun = Boolean(next) && !/^(and|or|but|so|to|for|in|on|at|by|with|from|as|if|when|while|because|that|which|who)$/i.test(next) && !KNOWN_VERBS.has(next);
+        return (isBeforeNoun || NOUN_DET_PRECEDERS.test(prev) || /^(from|in|during|for|of|with)$/i.test(prev)) ? "Adjective" : "Adverb";
+      }
+      if (KNOWN_ADVERBS.has(lower) || (/ly$/i.test(lower) && lower.length > 4 && !/^(family|only|early|daily|weekly|monthly|yearly|friendly|ugly|lovely|supply|reply|rely|apply)$/i.test(lower))) {
+        return "Adverb";
+      }
       if (/ing$/i.test(lower) && lower.length > 5 && !isAuxBeforeIng) {
         return "Noun";
       }
-      if (/^(ride|rides|work|turn|turns|share|shares|plan|plans|smile|help|support|study|visit)$/i.test(lower) && /^(a|an|the|my|our|your|his|her|their|bus|car|bike|train|morning|school|daily|good|team)$/i.test(prev)) {
+      if (/^(ride|rides|work|turn|turns|share|shares|plan|plans|smile|help|support|study|visit|care|rest|walk|talk|cook|wash|clean|need|want|use|change|focus|balance)$/i.test(lower) && NOUN_DET_PRECEDERS.test(prev)) {
         return "Noun";
+      }
+      if (VERB_TRIGGER_PRECEDERS.test(prev) && (KNOWN_VERBS.has(lower) || /^(ize|ise|ate|ify)$/i.test(lower) || findVocabEntrySync(clean)?.pos?.toLowerCase().includes("verb"))) {
+        return "Verb";
       }
       const dict = findVocabEntrySync(clean);
       if (dict?.pos) {
@@ -2851,9 +3154,6 @@
         if (/adj/i.test(dict.pos)) return "Adjective";
         if (/verb/i.test(dict.pos) && !/noun/i.test(dict.pos)) return "Verb";
         if (/noun/i.test(dict.pos) && !/verb/i.test(dict.pos)) return "Noun";
-      }
-      if (KNOWN_ADVERBS.has(lower) || (/ly$/i.test(lower) && lower.length > 4 && !/^(family|only|early|daily|friendly|ugly|lovely)$/i.test(lower))) {
-        return "Adverb";
       }
       if (KNOWN_ADJECTIVES.has(lower) || /(able|ible|ful|less|ous|ive|ic|ish|ary)$/i.test(lower)) {
         return "Adjective";
@@ -2864,7 +3164,10 @@
       if (KNOWN_VERBS.has(lower) || /(ize|ise|ate|ify)$/i.test(lower)) {
         return "Verb";
       }
-      if (/ed$/i.test(lower) && lower.length > 4) return "Verb";
+      if (/ed$/i.test(lower) && lower.length > 4) {
+        if (NOUN_DET_PRECEDERS.test(prev) && next && !/^(by|in|on|at|to|for|with|from)$/i.test(next)) return "Adjective";
+        return "Verb";
+      }
       return "Noun";
     }
 
@@ -2896,7 +3199,7 @@
 
     function stripConversationalOpeners(text, protectedWord = "") {
       let stem = String(text || "").trim();
-      const fillerRe = /^(?:(?:Let's take a look|I see that too|You're right, and|Love that point|Good point|Fair point|Great question|That's true|I agree|Same here|Makes sense|No doubt|Totally agree|Thank you|Hi|Hey|Hello|Thanks|Well|Right|Yes|Yeah|Sure|Indeed|Definitely|Exactly|True|Totally|Honestly|Wait|Actually|Also|Oh|Haha|You know)\b[,!.\-—]*|(?:So|Now)\b(?!\s+that\b)[,!.\-—]*)(?:\s+(?:and|also)\b[,!.\-—]*)?(?:\s+(?:Maya|Liam)\b[,!.\-—]*)?\s*/i;
+      const fillerRe = /^(?:(?:Let's take a look|I see that too|You're right, and|Love that point|Good point|Fair point|Great question|Great example|That makes sense|That helps a lot|That's true|I agree|Same in our house|Same here|Makes sense|No doubt|Totally agree|Thank you|Hi|Hey|Hello|Thanks|Well|Right|Yes|Yeah|Sure|Indeed|Definitely|Exactly|True|Totally|Honestly|Wait|Actually|Also|Oh|Haha|You know)\b[,!.\-—]*|(?:So|Now)\b(?!\s+that\b)[,!.\-—]*)(?:\s+(?:and|also)\b[,!.\-—]*)?(?:\s+(?:Maya|Liam)\b[,!.\-—]*)?\s*/i;
       for (let pass = 0; pass < 4; pass++) {
         const m = stem.match(fillerRe);
         if (!m) break;
@@ -2986,8 +3289,9 @@
         ? paraphraseGapFillStem(full, finalBlankWord, isMonotalk, idx)
         : full;
 
+      const neighbors = getSentenceNeighborWords(full, finalBlankWord);
       let resolvedPos = (!posHint || /phrase|term|word/i.test(String(posHint)))
-        ? classifyWordPosForBlank(finalBlankWord)
+        ? classifyWordPosForBlank(finalBlankWord, neighbors.prev, neighbors.tokIdx, neighbors.next)
         : String(posHint);
       if (resolvedPos === "Verb" && /ing$/i.test(finalBlankWord) && /^_____/.test(masked.trim())) {
         resolvedPos = "Noun";
@@ -3017,7 +3321,8 @@
         // Skip clause-initial gerunds (e.g. "Sharing household chores...") so blanks stay inside clauses
         if (tokIdx === 0 && /ing$/i.test(lower)) return;
         const prevTok = tokIdx > 0 ? rawTokens[tokIdx - 1].replace(/^['-]+|['-]+$/g, "") : "";
-        const pos = classifyWordPosForBlank(clean, prevTok, tokIdx);
+        const nextTok = tokIdx < rawTokens.length - 1 ? rawTokens[tokIdx + 1].replace(/^['-]+|['-]+$/g, "") : "";
+        const pos = classifyWordPosForBlank(clean, prevTok, tokIdx, nextTok);
         let score = 10;
         if (tokIdx === 0) score -= 22;
         if (pos === preferPos) score += 25;
@@ -3047,13 +3352,13 @@
       for (let i = 1; i < turns.length; i++) {
         const turn = turns[i];
         const txt = String(turn?.en || "").trim();
-        if (txt && !turn?.isTransition && !txt.endsWith("?") && txt.split(/\s+/).length >= 5) {
+        if (txt && !turn?.isTransition && !turn?.isAnnouncement && !txt.endsWith("?") && txt.split(/\s+/).length >= 5) {
           bodyIndices.push(i);
         }
       }
       if (!bodyIndices.length && turns.length) {
         for (let i = 0; i < turns.length; i++) {
-          if (turns[i]?.en && turns[i].en.trim().split(/\s+/).length >= 5) bodyIndices.push(i);
+          if (turns[i]?.en && !turns[i]?.isAnnouncement && turns[i].en.trim().split(/\s+/).length >= 5) bodyIndices.push(i);
         }
       }
 
@@ -3100,7 +3405,8 @@
         if (targetLoc && (i % 3 === 0 || (chosen && chosen.pos !== preferPos))) {
           const tSingle = pickSingleWordBlank(targetLoc.info?.term || "");
           if (tSingle && !usedAnswers.has(tSingle.toLowerCase())) {
-            const tPos = classifyWordPosForBlank(tSingle);
+            const nb = getSentenceNeighborWords(turn.en, tSingle);
+            const tPos = classifyWordPosForBlank(tSingle, nb.prev, nb.tokIdx, nb.next);
             if (tPos === preferPos || i === 0) {
               chosen = { word: tSingle, pos: tPos };
             }
@@ -3163,43 +3469,119 @@
       });
     }
 
-    async function generatePodcastWithGeminiAI(words, level, format = appState.format || "podcast") {
-      const apiKey = getGeminiApiKey();
-      if (!apiKey) return null;
+    function injectPartAnnouncementsToLesson(lesson, soloSpeaker = getSoloSpeakerInfo()) {
+      if (!lesson || !Array.isArray(lesson.turns) || !lesson.turns.length) return lesson;
+      const turns = lesson.turns;
+      const distinctParts = Array.from(new Set(turns.map(t => t.part || 1)));
+      if (distinctParts.length < 2) return lesson;
 
+      const isMono = lesson.formatMode === "monotalk";
+      const mediaEn = isMono ? "a short talk" : "a conversation";
+      const mediaVi = isMono ? "một bài nói ngắn" : "một đoạn hội thoại";
+
+      const newTurns = [];
+      const oldToNewIdx = new Array(turns.length).fill(0);
+      const announcedParts = new Set();
+
+      turns.forEach((turn, oldIdx) => {
+        const partNum = turn.part || 1;
+        if (!announcedParts.has(partNum)) {
+          announcedParts.add(partNum);
+          const rawTitle = String(turn.partTitle || "").trim();
+          const cleanTopic = rawTitle.replace(/^part\s*\d+\s*[•:\-–.]*\s*/i, "").trim();
+          const hasTopic = Boolean(cleanTopic && !/^extract\s*\d+$/i.test(cleanTopic));
+          const topicClauseEn = hasTopic ? ` about ${cleanTopic}` : "";
+          const topicClauseVi = hasTopic ? ` về chủ đề ${cleanTopic}` : "";
+
+          const alreadyAnnounced = Boolean(turn.isAnnouncement) || new RegExp(`^part\\s*${partNum}\\b`, "i").test(String(turn.en || "").trim());
+          if (!alreadyAnnounced) {
+            const annEn = partNum === 1
+              ? `Part 1. You will hear ${mediaEn}${topicClauseEn}. Listen carefully and complete the questions for Part 1.`
+              : `Part ${partNum}. Now you will hear ${mediaEn}${topicClauseEn}. Listen carefully and complete the questions for Part ${partNum}.`;
+            const annVi = partNum === 1
+              ? `Phần 1. Bạn sẽ nghe ${mediaVi}${topicClauseVi}. Hãy lắng nghe kỹ và hoàn thành các câu hỏi cho Phần 1.`
+              : `Phần ${partNum}. Bây giờ bạn sẽ nghe ${mediaVi}${topicClauseVi}. Hãy lắng nghe kỹ và hoàn thành các câu hỏi cho Phần ${partNum}.`;
+
+            newTurns.push({
+              part: partNum,
+              partTitle: rawTitle || `Part ${partNum}`,
+              speaker: "host",
+              name: "Announcer",
+              gender: isMono ? (soloSpeaker?.gender || "female") : "female",
+              isAnnouncement: true,
+              en: annEn,
+              vi: annVi
+            });
+          }
+        }
+        oldToNewIdx[oldIdx] = newTurns.length;
+        newTurns.push(turn);
+      });
+
+      const remapIndex = idx => (Number.isFinite(idx) && idx >= 0 && idx < oldToNewIdx.length) ? oldToNewIdx[idx] : 0;
+
+      lesson.turns = newTurns;
+      lesson.sentences = newTurns.map(t => t.en);
+      lesson.passageEn = lesson.sentences.join(" ");
+      lesson.translationVi = newTurns.map(t => `${t.isAnnouncement ? `[Part ${t.part}]` : t.name}: ${t.vi}`).filter(Boolean).join("\n\n");
+      lesson.partCount = distinctParts.length;
+      if (Array.isArray(lesson.task1)) {
+        lesson.task1 = lesson.task1.map(item => ({ ...item, sentenceIndex: remapIndex(item.sentenceIndex) }));
+      }
+      if (Array.isArray(lesson.task2)) {
+        lesson.task2 = lesson.task2.map(item => ({ ...item, sentenceIndex: remapIndex(item.sentenceIndex) }));
+      }
+      return lesson;
+    }
+
+    function extractJsonFromModelText(rawText) {
+      const cleaned = String(rawText || "").replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+      try {
+        return JSON.parse(cleaned);
+      } catch (_) {
+        const firstBrace = cleaned.indexOf("{");
+        const lastBrace = cleaned.lastIndexOf("}");
+        if (firstBrace >= 0 && lastBrace > firstBrace) {
+          return JSON.parse(cleaned.slice(firstBrace, lastBrace + 1));
+        }
+        throw _;
+      }
+    }
+
+    function buildAiLessonPrompt(words, level, format, soloSpeaker) {
       const isMonotalk = format === "monotalk";
-      const soloSpeaker = getSoloSpeakerInfo();
       const formatRule = isMonotalk
         ? `solo Monotalk (genuine single-speaker mini-talk/speech) delivered by ONE speaker ("${soloSpeaker.name}" as "host" with "gender": "${soloSpeaker.gender}"). STRICTLY ONE VOICE ONLY: NEVER greet a co-host ("Hi Maya!", "Hi Liam!"), NEVER thank another host, and NEVER write conversational Q&A back-and-forth.`
-        : `two-host English Podcast conversation between a female host ("Maya" as "host" with "gender": "female") and a male guest ("Liam" as "guest" with "gender": "male"). STRICT DIALOGUE COORDINATION: Maya and Liam MUST alternate back-and-forth cleanly ("host" -> "guest" -> "host" -> "guest") — NEVER output two consecutive turns by the same speaker, and make each speaker respond naturally to what their partner just said!`;
+        : `two-host English Podcast conversation between a female host ("Maya" as "host" with "gender": "female") and a male guest ("Liam" as "guest" with "gender": "male"). STRICT DIALOGUE COORDINATION: Maya and Liam MUST alternate back-and-forth cleanly ("host" -> "guest" -> "host" -> "guest") — NEVER output two consecutive turns by the same speaker, and make each speaker react directly and naturally to what the other just said!`;
 
       const isEasyLevel = (level === "A1" || level === "A2");
       const levelGuide = isEasyLevel
-        ? `STRICT CEFR ${level} (Elementary/Beginner) COMPLEXITY: Use short, clear everyday sentences (7–13 words each), simple Present/Past/Future tenses, high-frequency everyday words (excluding the target vocabulary), ZERO idioms, ZERO slang like "battleground/dawn till dusk/burns out", and zero complex clauses.`
+        ? `STRICT CEFR ${level} (Elementary/Beginner) COMPLEXITY: Use short, clear everyday sentences (7–14 words each), simple Present/Past/Future tenses, high-frequency everyday words (excluding the target vocabulary), ZERO obscure idioms, and ZERO overly dense academic clauses.`
         : (level === "B1"
-          ? `STRICT CEFR B1 (Intermediate) COMPLEXITY: Natural everyday conversational English (10–16 words per turn), relatable daily examples, clear linking words, and moderate phrasal verbs.`
-          : `STRICT CEFR ${level} (Upper-Intermediate/Advanced) COMPLEXITY: Rich native-like fluency, natural idioms, nuanced viewpoints, and varied complex sentence structures.`);
+          ? `STRICT CEFR B1 (Intermediate) COMPLEXITY: Natural everyday conversational English (10–16 words per turn), relatable daily situations, smooth linking words, and natural phrasal verbs.`
+          : `STRICT CEFR ${level} (Upper-Intermediate/Advanced) COMPLEXITY: Rich native-like fluency, natural collocations, nuanced viewpoints, and varied complex sentence structures.`);
 
-      const models = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"];
-      const prompt = `You are ListenCraft AI — an expert English Audio Scriptwriter & ESL Assessment Designer (Cambridge / IELTS / BBC 6 Minute English style).
-Create an authentic, engaging, natural CEFR ${level} ${formatRule} naturally incorporating EVERY target vocabulary item below:
+      return `You are ListenCraft AI — an expert English Audio Scriptwriter & ESL Assessment Designer (Cambridge / IELTS / BBC 6 Minute English style).
+First, mentally design a REALISTIC, COHERENT everyday scenario (e.g., family life at home, classmates planning a project, friends chatting about habits) where EVERY target vocabulary item fits naturally, logically, and grammatically.
+Write an authentic, engaging CEFR ${level} ${formatRule} incorporating EVERY target vocabulary item below:
 Target vocabulary: ${JSON.stringify(words)}
 
 ${levelGuide}
 
-STRICT QUALITY & PEDAGOGY RULES:
-1. "title": Short, punchy 3–6 word episode title (NO hashtags, NO generic "Podcast #123").
-2. "sentences": Array of ${isMonotalk ? "8–12 cohesive solo talk sentences by " + soloSpeaker.name : "10–14 natural alternating dialogue turns between Maya (host) and Liam (guest)"}.
-   - AUTHENTICITY & SEGMENTATION RULE: If all target words naturally belong together in one realistic topic, keep them in 1 unified story ("part": 1). However, if the words cover 2–3 unrelated themes where forcing one story would feel fake, split them cleanly into 2 or 3 short natural listening extracts ("part": 1, 2, or 3, each with a concise "partTitle" like "Part 1 • Family Life", "Part 2 • Green Habits")!
-   - MONOTALK RULE (if single speaker): Write genuine solo speech — NEVER write dialogue greetings like "Hi Liam!" or "Thanks Maya!".
-   - PODCAST COORDINATION RULE (if duo): Strictly alternate "host" and "guest" every turn; each speaker reacts directly to the previous speaker's point so the conversation flows naturally.
-   - Each item has: { "part": 1, "partTitle": "...", "speaker": ${isMonotalk ? '"host"' : '"host" | "guest"'}, "name": "${isMonotalk ? soloSpeaker.name : '...'}", "gender": ${isMonotalk ? `"${soloSpeaker.gender}"` : '"female" | "male"'}, "en": "...", "vi": "..." }.
-3. "task1": Array of 6–8 Gap-Fill listening items aligned strictly in chronological "sentenceIndex" order.
-   - CRITICAL ESL PEDAGOGY RULE FOR "maskedSentence": Either quote a clean listening sentence (stripping conversational fillers like "Yes!", "Honestly,", "Hi Maya!") OR use a simple, natural paraphrase at the target CEFR level — DO NOT rewrite first-person subjects into heavy reported speech ("the speaker's father", "A key point mentioned is that..."). Keep ONE missing slot ("_____") matching the EXACT single word ("answer") spoken in "sentences[sentenceIndex]".
-   - GRAMMAR & POS VARIETY: Balance Nouns, finite Verbs (do NOT blank sentence-initial gerunds like "Sharing..." and label them Verb), Adjectives, and Adverbs inside clauses. Replace the ENTIRE word ("_____" only — NEVER "_____s" or "_____ed").
-   - Include "answer", "posHint" ("Noun", "Verb", "Adjective", or "Adverb"), "maskedSentence" (clean stem with "_____"), "fullSentence" (exact verbatim sentence from "sentences[sentenceIndex]"), "sentenceVi", "sentenceIndex".
-4. "task2": Array of 6–8 IELTS-style True/False comprehension statements (half true, half false) ordered chronologically by "sentenceIndex" ascending that PARAPHRASE the audio ideas cleanly and idiomatically (NEVER copy verbatim lines and NEVER use robotic templates). Make false items plausible factual contradictions (flipped frequency, negation, subject, reason, or timing). Include "statement", "isTrue", "evidence" (exact sentence from "sentences"), "evidenceVi", "sentenceIndex".
-5. "vocabEntries": Array covering strictly the user's Target vocabulary items ONLY (${JSON.stringify(words)}) — NEVER split any idiom, phrasal verb, or fixed multi-word collocation into separate single words! Include "term", "pos", "ipa" (accurate IPA), "vi" (concise Vietnamese gloss), and "def" (clear, accurate English definition matching Oxford Learner's style — NEVER put the target word itself inside "def").
+CRITICAL NATURALNESS & GRAMMAR RULES (MUST OBEY):
+1. ZERO ROBOTIC TEMPLATES: NEVER use filler sentences like "My friend talked about X yesterday" or "People think about X in daily life". Every line must advance a real story, personal example, or natural reaction.
+2. GRAMMATICAL INFLECTION & COLLOCATION: Adapt target words grammatically in context! Add articles for singular countable nouns ("a housewife", "the responsibility"), use natural plurals ("housewives", "chores"), conjugate verbs naturally ("preparing for", "prepared for"), and always include natural objects after transitive/phrasal verbs ("prepare for the weekend exam").
+3. "title": Short, punchy 3–6 word episode title (NO hashtags, NO generic "Podcast #123").
+4. "sentences": Array of ${isMonotalk ? "8–12 cohesive solo talk sentences by " + soloSpeaker.name : "10–14 natural alternating dialogue turns between Maya (host) and Liam (guest)"}.
+   - SEGMENTATION RULE: If all target words naturally fit ONE realistic topic/story, keep them in 1 unified story ("part": 1). Only split into 2 parts ("part": 1 and "part": 2, each 5–7 turns with concise "partTitle" like "Part 1 • Home Routines", "Part 2 • School Plans") if the words genuinely belong to unrelated themes. Do NOT put "Part 1" or "Part 2" announcements inside character speech — the audio player automatically announces Part 1 and Part 2 instructions.
+   - Each item: { "part": 1, "partTitle": "...", "speaker": ${isMonotalk ? '"host"' : '"host" | "guest"'}, "name": "${isMonotalk ? soloSpeaker.name : '...'}", "gender": ${isMonotalk ? `"${soloSpeaker.gender}"` : '"female" | "male"'}, "en": "...", "vi": "..." }.
+5. "task1": Array of 6–8 Gap-Fill listening items strictly in chronological "sentenceIndex" order.
+   - "answer" MUST be strictly ONE single word exactly as spoken in "sentences[sentenceIndex]".
+   - "maskedSentence" MUST be a grammatically complete, natural sentence at CEFR ${level} containing ONE "_____" slot in place of "answer" (do NOT leave broken grammar around the blank; strip conversational fillers like "Hi Maya!", "Yeah,").
+   - "posHint" MUST accurately match the grammatical role of "answer" in "maskedSentence": strictly one of "Noun", "Verb", "Adjective", or "Adverb" (do NOT label a verb like "prepare" as "Noun", or a clause-initial gerund as "Verb").
+   - Include: "answer", "posHint", "maskedSentence", "fullSentence" (exact "sentences[sentenceIndex]"), "sentenceVi", "sentenceIndex".
+6. "task2": Array of 6–8 IELTS-style True/False statements (half true, half false) in chronological "sentenceIndex" order that cleanly PARAPHRASE the audio (never copy verbatim, never invent robotic negatives). Make false items plausible factual contradictions. Include "statement", "isTrue", "evidence" (exact sentence from "sentences"), "evidenceVi", "sentenceIndex".
+7. "vocabEntries": Array covering strictly the user's Target vocabulary items (${JSON.stringify(words)}) — NEVER split idioms or phrasal verbs. Include "term", "pos", "ipa", "vi", and "def" (clear Oxford-style English definition that NEVER contains the target word itself).
 
 Return strictly valid JSON:
 {
@@ -3209,20 +3591,222 @@ Return strictly valid JSON:
   "task2": [{ "statement": "...", "isTrue": true, "evidence": "...", "evidenceVi": "...", "sentenceIndex": 0 }],
   "vocabEntries": [{ "term": "...", "pos": "...", "ipa": "...", "vi": "...", "def": "..." }]
 }`;
+    }
 
-      const callGeminiModel = async (modelName, useThinkingZero) => {
+    function normalizeAiLessonPayload(parsed, words, level, isMonotalk, soloSpeaker, providerLabel = "AI") {
+      if (!Array.isArray(parsed?.sentences) || parsed.sentences.length < 4 || !Array.isArray(parsed?.task1) || parsed.task1.length < 4) {
+        return null;
+      }
+
+      const turns = parsed.sentences
+        .map((s, idx) => {
+          const partNum = Number.isFinite(Number(s.part)) && Number(s.part) >= 1 ? Number(s.part) : 1;
+          const partTitle = String(s.partTitle || "").trim();
+          if (isMonotalk) {
+            return {
+              part: partNum,
+              partTitle,
+              speaker: "host",
+              name: soloSpeaker.name,
+              gender: soloSpeaker.gender,
+              en: adaptTextToMonotalk(String(s.en || "").trim(), false),
+              vi: adaptTextToMonotalk(String(s.vi || "").trim(), true)
+            };
+          }
+          const speaker = s.speaker === "guest" ? "guest" : (s.speaker === "host" ? "host" : (idx % 2 === 1 ? "guest" : "host"));
+          const name = speaker === "guest" ? "Liam" : "Maya";
+          const gender = speaker === "guest" ? "male" : "female";
+          return {
+            part: partNum,
+            partTitle,
+            speaker,
+            name,
+            gender,
+            en: String(s.en || "").trim(),
+            vi: String(s.vi || "").trim()
+          };
+        })
+        .filter(t => t.en);
+
+      if (turns.length < 4) return null;
+      const partCount = new Set(turns.map(t => t.part || 1)).size;
+      const sentences = turns.map(t => t.en);
+      const translationVi = turns.map(t => `${t.name}: ${t.vi}`).filter(Boolean).join("\n\n");
+      const passageEn = sentences.join(" ");
+
+      const validPosSet = new Set(["Noun", "Verb", "Adjective", "Adverb"]);
+      const rawTask1 = parsed.task1.map(t => {
+        const rawAns = String(t.answer || "").trim();
+        const rawMasked = String(t.maskedSentence || "").trim();
+        let full = String(t.fullSentence || "").trim();
+        if (!full && rawMasked && rawAns) {
+          full = rawMasked.replace(/_____([a-z]*)/i, (_, suf) => rawAns + (suf && !rawAns.toLowerCase().endsWith(suf.toLowerCase()) ? suf : ""));
+        }
+        let sIdx = Number.isFinite(Number(t.sentenceIndex)) ? Number(t.sentenceIndex) : -1;
+        if (sIdx < 0 || sIdx >= sentences.length) {
+          sIdx = Math.max(0, sentences.findIndex(s => full && s.toLowerCase().includes(full.slice(0, 24).toLowerCase())));
+        }
+        return { rawAns, rawMasked, posHint: t.posHint, full: sentences[sIdx] || full, sentenceVi: t.sentenceVi, sentenceIndex: sIdx };
+      }).sort((a, b) => a.sentenceIndex - b.sentenceIndex);
+
+      const task1 = rawTask1.map((t, idx) => {
+        const singleFromAi = pickSingleWordBlank(t.rawAns);
+        const targetWord = (!/\s/.test(t.rawAns) && t.rawAns) ? t.rawAns : singleFromAi;
+        const cleanRawMasked = t.rawMasked.replace(/_____([a-z]+)/gi, "_____");
+        const hasCleanAiBlank = /_____/.test(cleanRawMasked) && targetWord && !new RegExp(`\\b${escapeRegExp(targetWord)}\\b`, "i").test(cleanRawMasked);
+
+        if (hasCleanAiBlank) {
+          const nb = getSentenceNeighborWords(t.full, targetWord);
+          const aiPosNorm = String(t.posHint || "").trim();
+          const resolvedPos = validPosSet.has(aiPosNorm)
+            ? aiPosNorm
+            : classifyWordPosForBlank(targetWord, nb.prev, nb.tokIdx, nb.next);
+          const tTurn = turns[t.sentenceIndex];
+          return {
+            id: idx + 1,
+            part: tTurn?.part || 1,
+            partTitle: tTurn?.partTitle || `Part ${tTurn?.part || 1}`,
+            answer: targetWord,
+            posHint: resolvedPos,
+            maskedSentence: stripConversationalOpeners(cleanRawMasked),
+            fullSentence: t.full,
+            sentenceVi: String(t.sentenceVi || tTurn?.vi || ""),
+            sentenceIndex: t.sentenceIndex
+          };
+        }
+
+        const built = buildSingleWordTask1Item(targetWord || t.rawAns, t.full, t.posHint, t.sentenceVi, t.sentenceIndex, idx, isMonotalk);
+        const tTurn = turns[t.sentenceIndex];
+        built.part = tTurn?.part || 1;
+        built.partTitle = tTurn?.partTitle || `Part ${built.part}`;
+        return built;
+      }).filter(item => item.answer && item.maskedSentence);
+
+      const task2 = (parsed.task2 || [])
+        .map((t, idx) => {
+          const sIdx = (Number.isFinite(Number(t.sentenceIndex)) && Number(t.sentenceIndex) >= 0 && Number(t.sentenceIndex) < turns.length)
+            ? Number(t.sentenceIndex)
+            : 0;
+          const tTurn = turns[sIdx];
+          return {
+            id: idx + 1,
+            part: tTurn?.part || 1,
+            partTitle: tTurn?.partTitle || `Part ${tTurn?.part || 1}`,
+            statement: String(t.statement || "").trim(),
+            isTrue: Boolean(t.isTrue),
+            evidence: String(t.evidence || sentences[sIdx] || sentences[0] || "").trim(),
+            evidenceVi: String(t.evidenceVi || tTurn?.vi || "").trim(),
+            sentenceIndex: sIdx
+          };
+        })
+        .filter(t => t.statement)
+        .sort((a, b) => a.sentenceIndex - b.sentenceIndex)
+        .map((t, idx) => ({ ...t, id: idx + 1 }));
+
+      const vocabEntries = (parsed.vocabEntries && parsed.vocabEntries.length ? parsed.vocabEntries : words.map(w => getVocabLexicalInfo(w)))
+        .map(v => {
+          const term = String(v.term || "").trim();
+          const localFallback = getVocabLexicalInfo(term);
+          const rawDef = String(v.def || "").trim();
+          const safeDef = sanitizeDefinitionNoLeak(rawDef || localFallback.def, term);
+          return {
+            term,
+            pos: String(v.pos || localFallback.pos || "Vocabulary"),
+            ipa: String(v.ipa || localFallback.ipa || ""),
+            vi: String(v.vi || localFallback.vi || ""),
+            def: safeDef
+          };
+        })
+        .filter(v => v.term && (v.def || v.vi));
+
+      const task3 = buildTask3WithPoolDistractors(vocabEntries);
+      const flashcards = buildEpisodeFlashcards(vocabEntries, turns);
+
+      const lesson = {
+        title: String(parsed.title || (isMonotalk ? `${providerLabel} Solo Monotalk (${level})` : `${providerLabel} Podcast Studio (${level})`)),
+        level,
+        formatMode: isMonotalk ? "monotalk" : "podcast",
+        format: `${providerLabel} ${isMonotalk ? "Solo Monotalk" : "Two-Host Podcast"}${partCount > 1 ? ` • ${partCount} Parts` : ""}`,
+        partCount,
+        passageEn,
+        translationVi,
+        turns,
+        sentences,
+        task1,
+        task2,
+        task3,
+        flashcards,
+        isAiGenerated: true
+      };
+
+      return injectPartAnnouncementsToLesson(lesson, soloSpeaker);
+    }
+
+    async function generatePodcastWithOpenAI(words, level, format, prompt, isMonotalk, soloSpeaker) {
+      const openAiKey = getOpenAiApiKey();
+      if (!openAiKey) return null;
+      const openAiModels = ["gpt-4o-mini", "gpt-4.1-mini"];
+      for (const model of openAiModels) {
         const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 35000);
+        const reqTimer = setTimeout(() => ctrl.abort(), 45000);
+        try {
+          const res = await fetch("https://api.openai.com/v1/chat/completions", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${openAiKey}`
+            },
+            signal: ctrl.signal,
+            body: JSON.stringify({
+              model,
+              response_format: { type: "json_object" },
+              temperature: 0.7,
+              messages: [
+                { role: "system", content: "You are an expert English ESL scriptwriter. Output strictly valid JSON matching the user schema." },
+                { role: "user", content: prompt }
+              ]
+            })
+          });
+          if (!res.ok) {
+            const errBody = await res.json().catch(() => ({}));
+            appState.lastAiErrorReason = `OpenAI (${model}) HTTP ${res.status}: ${errBody?.error?.message || "Request failed"}`;
+            console.warn(appState.lastAiErrorReason);
+            continue;
+          }
+          const data = await res.json();
+          const rawText = String(data?.choices?.[0]?.message?.content || "").trim();
+          if (!rawText) continue;
+          const parsed = extractJsonFromModelText(rawText);
+          const normalized = normalizeAiLessonPayload(parsed, words, level, isMonotalk, soloSpeaker, "ChatGPT");
+          if (normalized) return normalized;
+        } catch (err) {
+          appState.lastAiErrorReason = err?.name === "AbortError" ? "OpenAI request timed out" : (err?.message || "OpenAI error");
+          console.warn("OpenAI error:", err);
+        } finally {
+          clearTimeout(reqTimer);
+        }
+      }
+      return null;
+    }
+
+    async function generatePodcastWithGeminiOnly(words, level, format, prompt, isMonotalk, soloSpeaker) {
+      const apiKey = getGeminiApiKey();
+      if (!apiKey) return null;
+      const models = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"];
+
+      const callGeminiModel = async (modelName, thinkingBudgetVal) => {
+        const ctrl = new AbortController();
+        const reqTimer = setTimeout(() => ctrl.abort(), 45000);
         try {
           const genConfig = {
             responseMimeType: "application/json",
-            temperature: 0.55,
-            maxOutputTokens: 6144
+            temperature: 0.65,
+            maxOutputTokens: 8192
           };
-          if (useThinkingZero) {
-            genConfig.thinkingConfig = { thinkingBudget: 0 };
+          if (typeof thinkingBudgetVal === "number") {
+            genConfig.thinkingConfig = { thinkingBudget: thinkingBudgetVal };
           }
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          return await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             signal: ctrl.signal,
@@ -3231,154 +3815,64 @@ Return strictly valid JSON:
               generationConfig: genConfig
             })
           });
-          clearTimeout(timer);
-          return res;
-        } catch (err) {
-          clearTimeout(timer);
-          throw err;
+        } finally {
+          clearTimeout(reqTimer);
         }
       };
 
       for (const model of models) {
         try {
-          let res = await callGeminiModel(model, model.startsWith("gemini-2.5"));
-          if (!res.ok && model.startsWith("gemini-2.5") && res.status === 400) {
-            res = await callGeminiModel(model, false);
+          // Allow light reasoning (thinkingBudget: 1024) on gemini-2.5-flash for natural story planning like Gemini web
+          const initialBudget = model === "gemini-2.5-flash" ? 1024 : (model.startsWith("gemini-2.5") ? 0 : null);
+          let res = await callGeminiModel(model, initialBudget);
+          if (!res.ok && res.status === 400 && initialBudget !== null) {
+            res = await callGeminiModel(model, null);
           }
           if (!res.ok) {
-            console.warn(`Gemini model ${model} returned HTTP ${res.status}`);
+            const errBody = await res.json().catch(() => ({}));
+            appState.lastAiErrorReason = `Gemini (${model}) HTTP ${res.status}: ${errBody?.error?.message || "Check API key or quota"}`;
+            console.warn(appState.lastAiErrorReason);
             continue;
           }
           const data = await res.json();
           const parts = data?.candidates?.[0]?.content?.parts || [];
           const rawText = parts.filter(p => p && !p.thought && typeof p.text === "string").map(p => p.text).join("\n").trim();
-          if (!rawText) continue;
-
-          const cleaned = rawText.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").trim();
-          const parsed = JSON.parse(cleaned);
-          if (!Array.isArray(parsed?.sentences) || parsed.sentences.length < 4 || !Array.isArray(parsed?.task1) || parsed.task1.length < 4) {
+          if (!rawText) {
+            appState.lastAiErrorReason = `Gemini (${model}) returned empty output`;
             continue;
           }
-
-          const turns = parsed.sentences
-            .map((s, idx) => {
-              const partNum = Number.isFinite(Number(s.part)) && Number(s.part) >= 1 ? Number(s.part) : 1;
-              const partTitle = String(s.partTitle || "").trim();
-              if (isMonotalk) {
-                return {
-                  part: partNum,
-                  partTitle,
-                  speaker: "host",
-                  name: soloSpeaker.name,
-                  gender: soloSpeaker.gender,
-                  en: adaptTextToMonotalk(String(s.en || "").trim(), false),
-                  vi: adaptTextToMonotalk(String(s.vi || "").trim(), true)
-                };
-              }
-              const speaker = s.speaker === "guest" ? "guest" : (s.speaker === "host" ? "host" : (idx % 2 === 1 ? "guest" : "host"));
-              const name = speaker === "guest" ? "Liam" : "Maya";
-              const gender = speaker === "guest" ? "male" : "female";
-              return {
-                part: partNum,
-                partTitle,
-                speaker,
-                name,
-                gender,
-                en: String(s.en || "").trim(),
-                vi: String(s.vi || "").trim()
-              };
-            })
-            .filter(t => t.en);
-          const partCount = new Set(turns.map(t => t.part || 1)).size;
-
-          const sentences = turns.map(t => t.en);
-          const translationVi = turns.map(t => `${t.name}: ${t.vi}`).filter(Boolean).join("\n\n");
-          const passageEn = sentences.join(" ");
-
-          const rawTask1 = parsed.task1.map(t => {
-            const rawAns = String(t.answer || "").trim();
-            const rawMasked = String(t.maskedSentence || "").trim();
-            let full = String(t.fullSentence || "").trim();
-            if (!full && rawMasked && rawAns) {
-              full = rawMasked.replace(/_____([a-z]*)/i, (_, suf) => rawAns + (suf && !rawAns.toLowerCase().endsWith(suf.toLowerCase()) ? suf : ""));
-            }
-            const sIdx = Number.isFinite(t.sentenceIndex) ? t.sentenceIndex : Math.max(0, sentences.findIndex(s => full && s.toLowerCase().includes(full.slice(0, 24).toLowerCase())));
-            return { rawAns, rawMasked, posHint: t.posHint, full: sentences[sIdx] || full, sentenceVi: t.sentenceVi, sentenceIndex: sIdx };
-          }).sort((a, b) => a.sentenceIndex - b.sentenceIndex);
-
-          const task1 = rawTask1.map((t, idx) => {
-            const built = buildSingleWordTask1Item(t.rawAns, t.full, t.posHint, t.sentenceVi, t.sentenceIndex, idx, isMonotalk);
-            const cleanRawMasked = t.rawMasked.replace(/_____([a-z]+)/gi, "_____");
-            const hasSingleBlank = /_____/.test(cleanRawMasked) && !new RegExp(`\\b${escapeRegExp(built.answer)}\\b`, "i").test(cleanRawMasked);
-            const isVerbatim = cleanRawMasked.replace(/_____/g, built.answer).toLowerCase() === String(t.full || "").toLowerCase();
-            if (hasSingleBlank && !isVerbatim) {
-              built.maskedSentence = stripConversationalOpeners(cleanRawMasked);
-            }
-            const tTurn = turns[t.sentenceIndex];
-            built.part = tTurn?.part || 1;
-            built.partTitle = tTurn?.partTitle || `Part ${built.part}`;
-            return built;
-          });
-
-          const task2 = (parsed.task2 || [])
-            .map((t, idx) => {
-              const sIdx = Number.isFinite(t.sentenceIndex) ? t.sentenceIndex : 0;
-              const tTurn = turns[sIdx];
-              return {
-                id: idx + 1,
-                part: tTurn?.part || 1,
-                partTitle: tTurn?.partTitle || `Part ${tTurn?.part || 1}`,
-                statement: String(t.statement || "").trim(),
-                isTrue: Boolean(t.isTrue),
-                evidence: String(t.evidence || sentences[0] || "").trim(),
-                evidenceVi: String(t.evidenceVi || "").trim(),
-                sentenceIndex: sIdx
-              };
-            })
-            .filter(t => t.statement)
-            .sort((a, b) => a.sentenceIndex - b.sentenceIndex)
-            .map((t, idx) => ({ ...t, id: idx + 1 }));
-
-          const vocabEntries = (parsed.vocabEntries && parsed.vocabEntries.length ? parsed.vocabEntries : words.map(w => getVocabLexicalInfo(w)))
-            .map(v => {
-              const term = String(v.term || "").trim();
-              const localFallback = getVocabLexicalInfo(term);
-              const rawDef = String(v.def || "").trim();
-              const safeDef = sanitizeDefinitionNoLeak(rawDef || localFallback.def, term);
-              return {
-                term,
-                pos: String(v.pos || localFallback.pos || "Vocabulary"),
-                ipa: String(v.ipa || localFallback.ipa || ""),
-                vi: String(v.vi || localFallback.vi || ""),
-                def: safeDef
-              };
-            })
-            .filter(v => v.term && (v.def || v.vi));
-
-          const task3 = buildTask3WithPoolDistractors(vocabEntries);
-          const flashcards = buildEpisodeFlashcards(vocabEntries, turns);
-
-          return {
-            title: String(parsed.title || (isMonotalk ? `AI Solo Monotalk (${level})` : `AI Podcast Studio (${level})`)),
-            level,
-            formatMode: isMonotalk ? "monotalk" : "podcast",
-            format: `${isMonotalk ? "AI Solo Monotalk" : "AI Two-Host Podcast"}${partCount > 1 ? ` • ${partCount} Parts` : ""}`,
-            partCount,
-            passageEn,
-            translationVi,
-            turns,
-            sentences,
-            task1,
-            task2,
-            task3,
-            flashcards,
-            isAiGenerated: true
-          };
-        } catch (_) {
-          clearTimeout(timer);
+          const parsed = extractJsonFromModelText(rawText);
+          const normalized = normalizeAiLessonPayload(parsed, words, level, isMonotalk, soloSpeaker, "AI");
+          if (normalized) return normalized;
+          appState.lastAiErrorReason = `Gemini (${model}) JSON did not match required lesson structure`;
+        } catch (err) {
+          appState.lastAiErrorReason = err?.name === "AbortError" ? `Gemini (${model}) timed out` : (err?.message || "Gemini request failed");
+          console.warn(`Gemini model ${model} failed:`, err);
         }
       }
       return null;
+    }
+
+    async function generatePodcastWithGeminiAI(words, level, format = appState.format || "podcast") {
+      const hasGemini = Boolean(getGeminiApiKey());
+      const hasOpenAi = Boolean(getOpenAiApiKey());
+      if (!hasGemini && !hasOpenAi) return null;
+
+      appState.lastAiErrorReason = "";
+      const isMonotalk = format === "monotalk";
+      const soloSpeaker = getSoloSpeakerInfo();
+      const prompt = buildAiLessonPrompt(words, level, format, soloSpeaker);
+      const pref = getPreferredAiProvider();
+
+      if (pref === "openai") {
+        const oa = await generatePodcastWithOpenAI(words, level, format, prompt, isMonotalk, soloSpeaker);
+        if (oa) return oa;
+        return await generatePodcastWithGeminiOnly(words, level, format, prompt, isMonotalk, soloSpeaker);
+      }
+
+      const gem = await generatePodcastWithGeminiOnly(words, level, format, prompt, isMonotalk, soloSpeaker);
+      if (gem) return gem;
+      return await generatePodcastWithOpenAI(words, level, format, prompt, isMonotalk, soloSpeaker);
     }
 
     // Curated authentic two-host episodes for Global Success Grades 10–12
@@ -3624,14 +4118,11 @@ Return strictly valid JSON:
             });
           }
           const dictWordCount = info.en ? info.en.trim().split(/\s+/).length : 99;
-          const sentEn = isEasy
-            ? `In daily life, ${info.term} helps people work better and feel happier together.`
-            : (info.en || `More and more people are paying closer attention to ${info.term} today.`);
-          const sentVi = isEasy
-            ? `Trong cuộc sống hằng ngày, ${info.vi || info.term} giúp mọi người làm việc tốt hơn và vui hơn.`
-            : (info.viSent || `Ngày càng nhiều người quan tâm hơn tới ${info.vi || info.term}.`);
-          const chosenEn = (isEasy && dictWordCount > 14) ? sentEn : (info.en || sentEn);
-          const chosenVi = (isEasy && dictWordCount > 14) ? sentVi : (info.viSent || sentVi);
+          const fallbackSent = buildGrammaticalCustomSentence(info, idx, level);
+          const sentEn = info.en && (!isEasy || dictWordCount <= 14) ? info.en : fallbackSent.en;
+          const sentVi = info.en && (!isEasy || dictWordCount <= 14) ? (info.viSent || fallbackSent.vi) : fallbackSent.vi;
+          const chosenEn = sentEn;
+          const chosenVi = sentVi;
           const sentenceIndex = turns.length;
           turns.push({ speaker: "host", name: soloSpeaker.name, gender: soloSpeaker.gender, en: chosenEn, vi: chosenVi });
           wordLocations.push({ info, sentenceIndex, sentence: chosenEn, sentenceVi: chosenVi });
@@ -3696,14 +4187,9 @@ Return strictly valid JSON:
           }
         }
         const dictWordCount = info.en ? info.en.trim().split(/\s+/).length : 99;
-        const sentEn = isEasy
-          ? `In daily life, ${info.term} helps people work better and feel happier together.`
-          : (info.en || `People are paying much closer attention to ${info.term} in everyday conversations.`);
-        const sentVi = isEasy
-          ? `Trong cuộc sống hằng ngày, ${info.vi || info.term} giúp mọi người làm việc tốt hơn và vui hơn cùng nhau.`
-          : (info.viSent || `Mọi người đang quan tâm nhiều hơn tới ${info.vi || info.term} trong đời sống hằng ngày.`);
-        let chosenEn = (isEasy && dictWordCount > 14) ? sentEn : (info.en || sentEn);
-        let chosenVi = (isEasy && dictWordCount > 14) ? sentVi : (info.viSent || sentVi);
+        const fallbackSent = buildGrammaticalCustomSentence(info, idx, level);
+        let chosenEn = (info.en && (!isEasy || dictWordCount <= 14)) ? info.en : fallbackSent.en;
+        let chosenVi = (info.en && (!isEasy || dictWordCount <= 14)) ? (info.viSent || fallbackSent.vi) : fallbackSent.vi;
 
         const nextSpeaker = (turns[turns.length - 1]?.speaker === "guest") ? "host" : "guest";
         const name = nextSpeaker === "guest" ? "Liam" : "Maya";
@@ -3713,8 +4199,8 @@ Return strictly valid JSON:
             ? (isEasy ? ["Good question! ", "Right! ", "Yes, and "] : ["Totally! ", "Great point. ", "Exactly—"])
             : (isEasy ? ["I agree! ", "Yes, that's true. ", "True! "] : ["I like that example. ", "Fair point—", "Definitely, and "]);
           const prefixEn = rx[idx % rx.length];
-          if (prefixEn.endsWith("and ") && !/^(I\b|I'|Maya|Liam)/i.test(chosenEn)) {
-            chosenEn = prefixEn + chosenEn.charAt(0).toLowerCase() + chosenEn.slice(1);
+          if (prefixEn.endsWith("and ")) {
+            chosenEn = prefixEn + safeLowerSentenceStart(chosenEn);
           } else {
             chosenEn = prefixEn + chosenEn;
           }
@@ -3738,68 +4224,204 @@ Return strictly valid JSON:
       return { title: cleanTopic, turns, wordLocations };
     }
 
+    function safeLowerSentenceStart(text) {
+      const s = String(text || "").trim();
+      if (!s) return s;
+      // Preserve pronouns, acronyms, names, days, months, and capitalized proper nouns
+      if (/^(I\b|I'|Maya|Liam|ASEAN|TV|AI|English|Vietnamese|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|[A-Z]{2,})/.test(s)) {
+        return s;
+      }
+      return s.charAt(0).toLowerCase() + s.slice(1);
+    }
+
+    const PERSON_ROLE_NOUNS = new Set([
+      "housewife", "homemaker", "breadwinner", "student", "teacher", "volunteer", "neighbor", "neighbour",
+      "doctor", "nurse", "engineer", "scientist", "artist", "singer", "musician", "judge", "teenager",
+      "customer", "worker", "manager", "counselor", "counsellor", "poacher", "victim", "tourist", "dweller",
+      "leader", "friend", "partner", "parent", "speaker", "listener", "intern", "graduate", "mentor", "athlete"
+    ]);
+
+    const UNCOUNTABLE_OR_ABSTRACT_NOUNS = new Set([
+      "housework", "homework", "laundry", "rubbish", "trash", "waste", "pollution", "music", "energy",
+      "information", "advice", "research", "knowledge", "confidence", "happiness", "kindness", "equality",
+      "cooperation", "leadership", "development", "education", "heritage", "folklore", "agriculture",
+      "depression", "cyberbullying", "overpopulation", "unemployment", "anxiety", "perseverance", "dedication",
+      "diversity", "cuisine", "urbanisation", "urbanization", "crowdfunding", "networking", "employability",
+      "captivity", "survival", "green living", "global warming", "climate change", "time management",
+      "money management", "peer pressure", "culture shock", "mass media", "social media", "wildlife conservation",
+      "facial recognition", "renewable energy", "sea level rise", "household waste", "flora and fauna", "marine life"
+    ]);
+
+    function classifyCustomTerm(info) {
+      const raw = String(info?.term || "").trim();
+      const lower = raw.toLowerCase();
+      const pos = String(info?.pos || "").toLowerCase();
+
+      // Detect verb + preposition/particle (e.g. "prepare for", "look after", "take care of")
+      const phrasalMatch = lower.match(/^([a-z-]+)\s+(?:for|after|with|on|in|at|to|of|from|about|up|down|out|off|over|into|away|care of|down on|up with)$/);
+      if (phrasalMatch || pos.includes("phrasal")) {
+        const headWord = phrasalMatch ? phrasalMatch[1] : lower.split(/\s+/)[0];
+        if (KNOWN_VERBS.has(headWord) || pos.includes("verb") || pos.includes("phrasal") || /^(prepare|look|deal|focus|depend|rely|wait|listen|apply|worry|care|agree|belong|participate|contribute|adapt|respond|recover|prevent|result|succeed|consist|lead|talk|learn|give|put|turn|cut|take|clean|tidy|wash|help|pitch|throw|carry|bring|set|work|pick|find|check)$/i.test(headWord)) {
+          return { kind: "phrasalVerb", headWord, term: raw };
+        }
+      }
+
+      if (pos.includes("adv") || KNOWN_ADVERBS.has(lower) || (/ly$/i.test(lower) && lower.length > 4 && !/^(family|only|early|daily|friendly|ugly|lovely|supply|reply|rely|apply)$/i.test(lower))) {
+        return { kind: "adverb", term: raw };
+      }
+      if (pos.includes("adj") || KNOWN_ADJECTIVES.has(lower) || (/(able|ible|ful|less|ous|ive|ic|ish|ary)$/i.test(lower) && !lower.includes(" "))) {
+        return { kind: "adjective", term: raw };
+      }
+      if ((pos.includes("verb") && !pos.includes("noun")) || (KNOWN_VERBS.has(lower) && !PERSON_ROLE_NOUNS.has(lower))) {
+        return { kind: "verb", term: raw };
+      }
+      if (PERSON_ROLE_NOUNS.has(lower)) {
+        return { kind: "personNoun", term: raw };
+      }
+      const lastWord = lower.split(/\s+/).pop() || lower;
+      const uncountableHeadNouns = /^(energy|power|water|air|food|plastic|pollution|money|time|technology|software|equipment|furniture|traffic|weather|help|advice|work|homework|housework|sunlight|electricity|wildlife|nature|carbon|trash|garbage|rubbish|climate|society|living|change|waste|media|management|education|care|transport|housing|recognition|intelligence|pressure|shock|conservation|life|health|safety|news|progress)$/;
+      const isUncountable = UNCOUNTABLE_OR_ABSTRACT_NOUNS.has(lower)
+        || uncountableHeadNouns.test(lastWord)
+        || /(tion|sion|ment|ness|ity|ism|ship|ance|ence|ing|ology|ics)$/i.test(lastWord)
+        || (/s$/i.test(lastWord) && !/(ss|us|is)$/i.test(lastWord));
+      return { kind: isUncountable ? "massNoun" : "countNoun", term: raw };
+    }
+
+    function withIndefiniteArticle(phrase) {
+      const p = String(phrase || "").trim();
+      if (!p) return p;
+      if (/^(a|an|the|my|our|your|his|her|their|this|that)\s+/i.test(p)) return p;
+      const article = /^[aeiou]/i.test(p) ? "an" : "a";
+      return `${article} ${p}`;
+    }
+
+    function buildGrammaticalCustomSentence(info, idx = 0, level = "B1") {
+      const term = info.term;
+      const vi = info.vi || term;
+      const isEasy = (level === "A1" || level === "A2");
+      const cls = classifyCustomTerm(info);
+
+      if (cls.kind === "phrasalVerb") {
+        const templates = isEasy
+          ? [
+              { en: `After school, my classmates and I stayed in the library to ${term} our English project together.`, vi: `Sau giờ học, mình và các bạn cùng lớp ở lại thư viện để ${vi} dự án tiếng Anh.` },
+              { en: `On Saturday morning, my family makes a clear checklist so we can ${term} a busy weekend calmly.`, vi: `Sáng thứ Bảy, gia đình mình lập danh sách rõ ràng để có thể ${vi} một cuối tuần bận rộn thật bình tĩnh.` },
+              { en: `When students help each other early, it is much easier to ${term} important tasks at school.`, vi: `Khi học sinh hỗ trợ nhau từ sớm, việc ${vi} những nhiệm vụ quan trọng ở trường dễ dàng hơn nhiều.` }
+            ]
+          : [
+              { en: `Whenever a big deadline approaches, our study group meets early to ${term} the upcoming presentation step by step.`, vi: `Mỗi khi đến gần hạn chót, nhóm học của mình họp sớm để ${vi} bài thuyết trình sắp tới từng bước một.` },
+              { en: `In everyday life, families feel far less stressed when everyone works together to ${term} weekly routines.`, vi: `Trong đời sống hằng ngày, gia đình ít căng thẳng hơn hẳn khi mọi người cùng nhau ${vi} lịch sinh hoạt tuần.` },
+              { en: `Taking twenty quiet minutes each evening helps students ${term} their lessons with much greater confidence.`, vi: `Dành hai mươi phút yên tĩnh mỗi tối giúp học sinh ${vi} bài vở với sự tự tin lớn hơn nhiều.` }
+            ];
+        return templates[idx % templates.length];
+      }
+
+      if (cls.kind === "verb") {
+        const templates = isEasy
+          ? [
+              { en: `Every week, students in our neighborhood try to ${term} together so daily work feels lighter.`, vi: `Mỗi tuần, học sinh trong khu phố mình cố gắng cùng nhau ${vi} để công việc nhẹ nhàng hơn.` },
+              { en: `At home, parents often encourage children to ${term} early before dinner is ready.`, vi: `Ở nhà, cha mẹ thường khuyến khích con cái ${vi} sớm trước bữa tối.` },
+              { en: `Learning how to ${term} well at school helps young people build useful habits for life.`, vi: `Học cách ${vi} tốt ở trường giúp người trẻ xây dựng thói quen hữu ích cho cuộc sống.` }
+            ]
+          : [
+              { en: `Once a team learns how to ${term} smoothly under pressure, everyday tasks feel far less overwhelming.`, vi: `Một khi cả nhóm biết cách ${vi} nhịp nhàng dưới áp lực, công việc hằng ngày sẽ nhẹ nhàng hơn hẳn.` },
+              { en: `In modern communities, people regularly collaborate to ${term} local projects that benefit everyone.`, vi: `Trong cộng đồng hiện đại, mọi người thường hợp tác để ${vi} những dự án địa phương có ích cho tất cả.` },
+              { en: `Making time to ${term} consistently each week often brings better results than rushing at the last minute.`, vi: `Dành thời gian ${vi} đều đặn mỗi tuần thường mang lại kết quả tốt hơn việc vội vàng vào phút chót.` }
+            ];
+        return templates[idx % templates.length];
+      }
+
+      if (cls.kind === "adjective") {
+        const templates = isEasy
+          ? [
+              { en: `During our school club project, having a ${term} attitude helped everyone stay calm and friendly.`, vi: `Trong dự án câu lạc bộ ở trường, giữ thái độ ${vi} giúp cả nhóm luôn bình tĩnh và thân thiện.` },
+              { en: `At home, small habits feel much easier when every family member stays ${term} and patient.`, vi: `Ở nhà, những thói quen nhỏ dễ dàng hơn nhiều khi mỗi thành viên luôn ${vi} và kiên nhẫn.` },
+              { en: `My teacher always reminds us to keep our daily study plan ${term} and clear.`, vi: `Giáo viên của mình luôn nhắc chúng mình giữ kế hoạch học tập hằng ngày thật ${vi} và rõ ràng.` }
+            ]
+          : [
+              { en: `Listeners often tell us that staying ${term} makes a noticeable difference when plans suddenly change.`, vi: `Thính giả thường chia sẻ rằng việc giữ tinh thần ${vi} tạo ra khác biệt rõ rệt khi kế hoạch bất ngờ thay đổi.` },
+              { en: `Building a ${term} routine at home takes patience at first, yet it pays off all semester.`, vi: `Xây dựng thói quen ${vi} tại nhà ban đầu cần kiên nhẫn, nhưng mang lại hiệu quả suốt cả học kỳ.` },
+              { en: `Even in busy weeks, people work more effectively when their environment remains ${term} and supportive.`, vi: `Ngay cả trong những tuần bận rộn, mọi người làm việc hiệu quả hơn khi môi trường luôn ${vi} và gắn kết.` }
+            ];
+        return templates[idx % templates.length];
+      }
+
+      if (cls.kind === "adverb") {
+        const templates = isEasy
+          ? [
+              { en: `When our class works ${term} together, we finish the group poster before lunchtime.`, vi: `Khi cả lớp cùng làm việc ${vi}, chúng mình hoàn thành áp phích nhóm trước giờ ăn trưa.` },
+              { en: `At home, speaking ${term} with family members helps solve small problems right away.`, vi: `Ở nhà, trò chuyện ${vi} với người thân giúp giải quyết những vấn đề nhỏ ngay lập tức.` }
+            ]
+          : [
+              { en: `When classmates communicate ${term} from the start, group projects rarely fall behind schedule.`, vi: `Khi bạn cùng lớp trao đổi ${vi} ngay từ đầu, các dự án nhóm hiếm khi bị trễ tiến độ.` },
+              { en: `Practicing even fifteen minutes ${term} each week steadily improves how confident you feel.`, vi: `Luyện tập dù chỉ mười lăm phút ${vi} mỗi tuần cũng giúp bạn tự tin hơn rõ rệt.` }
+            ];
+        return templates[idx % templates.length];
+      }
+
+      if (cls.kind === "personNoun") {
+        const artTerm = withIndefiniteArticle(term);
+        const templates = isEasy
+          ? [
+              { en: `My aunt is a busy ${term} who cooks healthy meals and helps everyone stay organized at home.`, vi: `Dì mình là một ${vi} bận rộn, luôn nấu những bữa ăn lành mạnh và giúp cả nhà ngăn nắp.` },
+              { en: `In our neighborhood, being ${artTerm} takes real patience, energy, and care every single day.`, vi: `Ở khu phố mình, việc làm ${vi} đòi hỏi sự kiên nhẫn, năng lượng và quan tâm mỗi ngày.` },
+              { en: `Yesterday we interviewed ${artTerm} for our school project about everyday life in the city.`, vi: `Hôm qua chúng mình đã phỏng vấn một ${vi} cho dự án ở trường về đời sống thường ngày.` }
+            ]
+          : [
+              { en: `Speaking with ${artTerm} about daily schedules reveals how much invisible effort goes into caring for others.`, vi: `Trò chuyện với một ${vi} về lịch trình hằng ngày cho thấy biết bao nỗ lực thầm lặng dành cho mọi người.` },
+              { en: `Many people underestimate how demanding life as ${artTerm} can be until they manage every duty themselves.`, vi: `Nhiều người đánh giá thấp công việc của một ${vi} cho tới khi tự mình xoay xở mọi việc.` },
+              { en: `A thoughtful ${term} often balances practical tasks with warm encouragement for people around them.`, vi: `Một ${vi} chu đáo thường cân bằng giữa công việc thực tế và sự động viên ấm áp cho mọi người.` }
+            ];
+        return templates[idx % templates.length];
+      }
+
+      if (cls.kind === "countNoun") {
+        const artTerm = withIndefiniteArticle(term);
+        const templates = isEasy
+          ? [
+              { en: `This morning, our teacher showed us how ${artTerm} can make daily life simpler for students.`, vi: `Sáng nay, thầy giáo đã chỉ cho chúng mình cách ${vi} giúp cuộc sống học sinh đơn giản hơn.` },
+              { en: `Every weekend, my family checks ${artTerm} at home so nothing gets forgotten before Monday.`, vi: `Mỗi cuối tuần, gia đình mình kiểm tra ${vi} ở nhà để không sót việc gì trước thứ Hai.` },
+              { en: `Choosing ${artTerm} carefully saved our club plenty of time during the school fair.`, vi: `Việc lựa chọn ${vi} cẩn thận đã giúp câu lạc bộ tiết kiệm rất nhiều thời gian ở hội chợ trường.` }
+            ]
+          : [
+              { en: `In practical terms, choosing ${artTerm} carefully can reshape how smoothly an entire week unfolds.`, vi: `Về mặt thực tế, lựa chọn một ${vi} phù hợp có thể thay đổi cách cả tuần diễn ra suôn sẻ ra sao.` },
+              { en: `Students often discover that ${artTerm} becomes much more valuable when shared with a supportive group.`, vi: `Học sinh thường nhận ra rằng một ${vi} trở nên giá trị hơn nhiều khi được chia sẻ cùng tập thể.` },
+              { en: `During our community workshop, ${artTerm} turned out to be the simplest detail that solved the problem.`, vi: `Trong buổi sinh hoạt cộng đồng, ${vi} hóa ra lại là chi tiết đơn giản nhất giúp giải quyết vấn đề.` }
+            ];
+        return templates[idx % templates.length];
+      }
+
+      // massNoun / uncountable / plural noun
+      const templates = isEasy
+        ? [
+            { en: `In everyday life, good ${term} helps families and classmates work better together.`, vi: `Trong đời sống hằng ngày, ${vi} tốt giúp gia đình và bạn học phối hợp với nhau hiệu quả hơn.` },
+            { en: `During our class discussion, everyone shared practical examples of ${term} from home and school.`, vi: `Trong buổi thảo luận trên lớp, ai cũng chia sẻ những ví dụ thực tế về ${vi} từ gia đình và trường học.` },
+            { en: `Paying attention to ${term} each week makes daily routines calmer and more enjoyable.`, vi: `Chú ý tới ${vi} mỗi tuần giúp nếp sinh hoạt hằng ngày nhẹ nhàng và vui vẻ hơn.` }
+          ]
+        : [
+            { en: `In real life, ${term} isn't just an abstract idea—it shows up in the choices people make every week.`, vi: `Trong thực tế, ${vi} không chỉ là khái niệm trừu tượng mà thể hiện ngay qua những lựa chọn mỗi tuần.` },
+            { en: `When communities take ${term} seriously, small everyday habits quickly add up to lasting progress.`, vi: `Khi cộng đồng coi trọng ${vi}, những thói quen nhỏ hằng ngày nhanh chóng tạo nên tiến bộ bền vững.` },
+            { en: `Understanding how ${term} works in daily routines helps students make smarter decisions under pressure.`, vi: `Hiểu cách ${vi} vận hành trong sinh hoạt hằng ngày giúp học sinh quyết định sáng suốt hơn khi áp lực.` }
+          ];
+      return templates[idx % templates.length];
+    }
     function buildSmartCustomTurnsForWord(info, idx, level) {
       const term = info.term;
       const vi = info.vi;
       if (info.en && info.viSent) {
         const leadIns = [
-          { en: `That reminds me of a great point about ${term}.`, vi: `Điều đó gợi cho mình nhớ đến một ý rất hay về ${vi}.` },
-          { en: `Have you noticed how often ${term} comes up lately?`, vi: `Bạn có để ý dạo gần đây người ta hay nhắc tới ${vi} không?` },
-          { en: `Exactly—and another thing listeners ask about is ${term}.`, vi: `Chuẩn luôn—và một điều nữa thính giả hay hỏi là về ${vi}.` }
+          { en: `That reminds me of a great example from daily life.`, vi: `Điều đó gợi cho mình nhớ đến một ví dụ rất hay trong đời sống.` },
+          { en: `Have you noticed how often this comes up in real routines lately?`, vi: `Bạn có để ý dạo gần đây điều này xuất hiện rất nhiều trong sinh hoạt không?` },
+          { en: `Exactly—and another useful example listeners ask about relates to ${vi || term}.`, vi: `Chuẩn luôn—và một ví dụ hữu ích nữa thính giả hay hỏi liên quan tới ${vi || term}.` }
         ];
         return {
           lead: idx % 2 === 0 ? leadIns[(idx / 2) % leadIns.length | 0] : null,
           main: { en: info.en, vi: info.viSent }
         };
       }
-
-      const lower = term.toLowerCase();
-      const looksAdj = /(able|ible|ful|less|ous|ive|ic|al|ant|ent|ed|ing)$/i.test(lower) && !lower.includes(" ");
-      const looksVerb = idx % 3 === 1 && !lower.includes(" ") && !/(tion|ment|ness|ity|ism|ship|ance|ence)$/i.test(lower);
-
-      if (level === "A1" || level === "A2") {
-        if (looksAdj) {
-          return {
-            lead: null,
-            main: {
-              en: `When we started this club project, having a ${term} attitude helped everyone stay calm and friendly.`,
-              vi: `Khi bắt đầu dự án câu lạc bộ, thái độ ${vi} giúp cả nhóm luôn bình tĩnh và thân thiện.`
-            }
-          };
-        }
-        return {
-          lead: null,
-          main: {
-            en: `My friend talked about ${term} yesterday after school, and it quickly became our favorite part of the plan.`,
-            vi: `Hôm qua bạn mình có nhắc đến ${vi} sau giờ học, và đó nhanh chóng thành phần thú vị nhất của kế hoạch.`
-          }
-        };
-      }
-
-      if (looksAdj) {
-        return {
-          lead: null,
-          main: {
-            en: `Listeners often tell us that staying ${term} makes a noticeable difference when plans suddenly change.`,
-            vi: `Thính giả thường chia sẻ rằng việc giữ tinh thần ${vi} tạo ra khác biệt rõ rệt khi kế hoạch bất ngờ thay đổi.`
-          }
-        };
-      }
-      if (looksVerb) {
-        return {
-          lead: null,
-          main: {
-            en: `Once teams learn how to ${term} smoothly under pressure, everyday tasks feel far less overwhelming.`,
-            vi: `Một khi cả nhóm biết cách ${vi} nhịp nhàng dưới áp lực, công việc hằng ngày sẽ nhẹ nhàng hơn hẳn.`
-          }
-        };
-      }
       return {
         lead: null,
-        main: {
-          en: `In real conversations, ${term} isn't just an abstract idea—it shows up in the choices we make every week.`,
-          vi: `Trong thực tế, ${vi} không chỉ là khái niệm trừu tượng mà thể hiện ngay qua những lựa chọn mỗi tuần.`
-        }
+        main: buildGrammaticalCustomSentence(info, idx, level)
       };
     }
 
@@ -3808,7 +4430,8 @@ Return strictly valid JSON:
       [/\bmothers and fathers commonly\b/gi, "neither mothers nor fathers usually"],
       [/\bcan\b(?!\s+not|\s*'t)/gi, "cannot"],
       [/\bshould\b(?!\s+not|\s+never)/gi, "should never"],
-      [/\bmust\b(?!\s+not)/gi, "do not need to"],
+      [/\b(i|you|we|they|people|students|parents|families|kids|children|members|teams|neighbors)\s+must\b(?!\s+not)/gi, "$1 do not have to"],
+      [/\bmust\b(?!\s+not)/gi, "does not have to"],
       [/\bare\b(?!\s+not)/gi, "are not"],
       [/\bis\b(?!\s+not)/gi, "is not"],
       [/\bwere\b(?!\s+not)/gi, "were not"],
@@ -3824,7 +4447,8 @@ Return strictly valid JSON:
       [/\bhelp\b|\bsupport\b/gi, "rarely support"],
       [/\bteaches\b/gi, "fails to teach"],
       [/\brequires\b|\bdemands\b/gi, "hardly requires"],
-      [/\bmake parents smile\b|\bgives parents time to relax\b/gi, "leaves parents feeling stressed"],
+      [/\bmake parents smile\b/gi, "leave parents feeling stressed"],
+      [/\bgives parents time to relax\b/gi, "leaves parents feeling stressed"],
       [/\bafter\b|\bfollowing\b/gi, "long before"],
       [/\bbefore\b/gi, "only after"],
       [/\bsimple\b|\bstraightforward\b|\beasy\b/gi, "unusually difficult"],
@@ -3886,7 +4510,7 @@ Return strictly valid JSON:
           .replace(/\b(mình|tôi) và (Liam|Maya) sẽ\b/giu, "$1 sẽ")
           .replace(/\b(mình|tôi) và (Liam|Maya)\b/giu, "$1")
           .replace(/,\s*(Maya|Liam)([.!?])/giu, "$2")
-          .replace(/\b(Maya|Liam)\b[!.,]?\s*/giu, "");
+          .replace(/^(Maya|Liam)[,!.]\s+/iu, "");
       } else {
         s = s
           .replace(/^(Hi|Hey|Hello|Thanks|Thank you|Right|Yes|Yeah|Sure|Indeed|Definitely|Exactly|True|Totally|Well|Good point|Fair point|Great question|Glad to be here)[,!.]?\s*(Maya|Liam)[!.,]?\s*/i, "")
@@ -3895,7 +4519,7 @@ Return strictly valid JSON:
           .replace(/\bToday\s+(Liam|Maya)\s+and\s+I\s+are\b/gi, "Today I want to talk")
           .replace(/\b(Liam|Maya)\s+and\s+I\b/gi, "I")
           .replace(/,\s*(Maya|Liam)([.!?])/gi, "$2")
-          .replace(/\b(Maya|Liam)\b[!.,]?\s*/g, "");
+          .replace(/^(Maya|Liam)[,!.]\s+/i, "");
       }
       s = s.replace(/\s{2,}/g, " ").trim();
       if (s.length) s = s.charAt(0).toUpperCase() + s.slice(1);
@@ -3903,34 +4527,7 @@ Return strictly valid JSON:
     }
 
     function buildThemeBridgedTurn(info, unitTopic, level) {
-      const term = info.term;
-      const vi = info.vi || term;
-      const topicShort = String(unitTopic || "everyday life").replace(/^Unit \d+:\s*/i, "");
-      const pos = String(info.pos || "").toLowerCase();
-      const isEasy = (level === "A1" || level === "A2");
-
-      if (pos.includes("adj")) {
-        return {
-          en: isEasy
-            ? `Also, when talking about ${topicShort.toLowerCase()}, it is good to keep our daily habits ${term} at home.`
-            : `Speaking of ${topicShort.toLowerCase()}, building more ${term} habits in everyday life really helps everyone.`,
-          vi: `Ngoài ra, khi nói về ${topicShort.toLowerCase()}, việc giữ các thói quen ${vi} trong cuộc sống hằng ngày rất có ích.`
-        };
-      }
-      if (pos.includes("verb")) {
-        return {
-          en: isEasy
-            ? `In ${topicShort.toLowerCase()}, people also try to ${term} together every week.`
-            : `Connecting back to ${topicShort.toLowerCase()}, it helps when people make time to ${term} consistently.`,
-          vi: `Trong chủ đề ${topicShort.toLowerCase()}, mọi người cũng cố gắng ${vi} cùng nhau mỗi tuần.`
-        };
-      }
-      return {
-        en: isEasy
-          ? `Another helpful idea for ${topicShort.toLowerCase()} is remembering ${term} in daily routines.`
-          : `That also connects naturally to ${topicShort.toLowerCase()}, where ${term} plays an important role every week.`,
-        vi: `Một ý hay khác gắn với ${topicShort.toLowerCase()} là nhớ đến ${vi} trong sinh hoạt hằng ngày.`
-      };
+      return buildGrammaticalCustomSentence(info, 0, level);
     }
 
     const UNIT_DOMAIN_MAP = {
@@ -4250,10 +4847,10 @@ Return strictly valid JSON:
             segments.push({ domain: "general", topicTitle: DOMAIN_AUTHENTIC_FRAMES.general.title, unitObj: null, words: customWords.slice(0, mid) });
             segments.push({ domain: "work", topicTitle: "Everyday Practice", unitObj: null, words: customWords.slice(mid) });
           } else {
-            segments.push({ domain: "general", topicTitle: customWords.slice(0, 2).join(" & "), unitObj: null, words: customWords });
+            segments.push({ domain: "general", topicTitle: "Everyday Conversations", unitObj: null, words: customWords });
           }
         } else if (customWords.length >= 2 && segments.length < 3) {
-          segments.push({ domain: "general", topicTitle: customWords.slice(0, 2).join(" & "), unitObj: null, words: customWords });
+          segments.push({ domain: "general", topicTitle: "Everyday Situations", unitObj: null, words: customWords });
         } else {
           segments[segments.length - 1].words.push(...customWords);
         }
@@ -4385,21 +4982,18 @@ Return strictly valid JSON:
             ? ["First, ", "Also, ", "Next, ", "Finally, "]
             : ["To begin with, ", "On top of that, ", "In everyday life, ", "Beyond that, "];
           const p = soloDiscourse[turnIdx % soloDiscourse.length];
-          if (!/^(I\b|I'|Maya|Liam)/i.test(text)) {
-            return p + text.charAt(0).toLowerCase() + text.slice(1);
-          }
-          return p + text;
+          return p + safeLowerSentenceStart(text);
         }
         const duoReactions = speaker === "host"
           ? (isEasy
-              ? ["That's true! ", "Yes, and ", "I agree—", "Same in our house. "]
+              ? ["That's true! ", "Yes, and ", "I agree—", "Great example! "]
               : ["Right, I see that too. ", "Exactly—and ", "Love that point. ", "True, plus "])
           : (isEasy
-              ? ["Right! ", "Good point! ", "Yes! Also, ", "That helps a lot. "]
+              ? ["Right! ", "Good point! ", "Yes! Also, ", "That makes sense! "]
               : ["Definitely! ", "Fair point. ", "Totally agree. ", "You're right, and "]);
         const prefix = duoReactions[turnIdx % duoReactions.length];
-        if ((prefix.endsWith("and ") || prefix.endsWith(", ") || prefix.endsWith("plus ") || prefix.endsWith("—")) && !/^(I\b|I'|Maya|Liam)/i.test(text)) {
-          return prefix + text.charAt(0).toLowerCase() + text.slice(1);
+        if ((prefix.endsWith("and ") || prefix.endsWith(", ") || prefix.endsWith("plus ") || prefix.endsWith("—"))) {
+          return prefix + safeLowerSentenceStart(text);
         }
         return prefix + text;
       };
@@ -4408,7 +5002,8 @@ Return strictly valid JSON:
         const openPair = isEasy ? frame.soloOpenEasy : frame.soloOpenStd;
         let openEn = openPair[0];
         if (partNum > 1) {
-          openEn = openEn.replace(/^(?:Hi|Hello|Welcome)[^.!?]*[.!?]\s*/i, `Moving to Part ${partNum}, `);
+          openEn = openEn.replace(/^(?:Hi|Hello|Welcome)[^.!?]*[.!?]\s*/i, "");
+          if (openEn) openEn = openEn.charAt(0).toUpperCase() + openEn.slice(1);
         }
         segTurns.push({
           part: partNum,
@@ -4416,7 +5011,7 @@ Return strictly valid JSON:
           speaker: "host",
           name: soloSpeaker.name,
           gender: soloSpeaker.gender,
-          en: openEn,
+          en: openEn || openPair[0],
           vi: openPair[1]
         });
 
@@ -4425,17 +5020,9 @@ Return strictly valid JSON:
           let en = info.en || "";
           let vi = info.viSent || "";
           if (!en) {
-            const pos = String(info.pos || "").toLowerCase();
-            if (pos.includes("adj")) {
-              en = `People feel happier and calmer when daily choices remain ${info.term}.`;
-              vi = `Mọi người thấy vui vẻ và bình tĩnh hơn khi các lựa chọn hằng ngày luôn ${info.vi || info.term}.`;
-            } else if (pos.includes("verb")) {
-              en = `Many neighborhoods now encourage students to ${info.term} regularly together.`;
-              vi = `Nhiều khu dân cư hiện khích lệ học sinh cùng nhau ${info.vi || info.term} thường xuyên.`;
-            } else {
-              en = `In everyday conversations, people often talk about how ${info.term} affects real life.`;
-              vi = `Trong đời sống hằng ngày, mọi người thường nói về cách ${info.vi || info.term} ảnh hưởng tới cuộc sống.`;
-            }
+            const built = buildGrammaticalCustomSentence(info, idx, level);
+            en = built.en;
+            vi = built.vi;
           }
           en = addNaturalReaction(en, "host", idx, true);
           const sIdx = segTurns.length;
@@ -4465,7 +5052,8 @@ Return strictly valid JSON:
             : cleanEn.replace(/\bI'm Liam\b/g, "I'm Maya").replace(/\bToday Maya and I\b/g, "Today Liam and I").replace(/\b(Hi|Thanks,)\s*Maya\b/gi, "$1 Liam");
         }
         if (partNum > 1 && openIdx === 0) {
-          cleanEn = cleanEn.replace(/^(?:Hi|Hello|Welcome)[^.!?]*[.!?]\s*/i, `Now let's jump into Part ${partNum}! `);
+          cleanEn = cleanEn.replace(/^(?:Hi|Hello|Welcome)[^.!?]*[.!?]\s*/i, "");
+          if (cleanEn) cleanEn = cleanEn.charAt(0).toUpperCase() + cleanEn.slice(1);
         }
         segTurns.push({
           part: partNum,
@@ -4600,7 +5188,7 @@ Return strictly valid JSON:
         const coveredIdx = new Set(task2SourceItems.map(w => w.sentenceIndex));
         const supplemented = [...task2SourceItems];
         for (let tIdx = 1; tIdx < turns.length - 1 && supplemented.length < 6; tIdx++) {
-          if (!coveredIdx.has(tIdx)) {
+          if (!coveredIdx.has(tIdx) && !turns[tIdx]?.isAnnouncement && !turns[tIdx]?.isTransition) {
             const keyCandidate = pickBestContentWordInSentence(turns[tIdx].en, "Noun", new Set(), new Set());
             supplemented.push({
               info: { term: keyCandidate?.word || cleanedWords[0] || "idea" },
@@ -4651,7 +5239,7 @@ Return strictly valid JSON:
       const task3Items = buildTask3WithPoolDistractors(uniqueVocabForTask3);
       const flashcardsList = buildEpisodeFlashcards(uniqueVocabForTask3, turns);
 
-      return {
+      const lesson = {
         title,
         level,
         formatMode: isMonotalk ? "monotalk" : "podcast",
@@ -4667,6 +5255,7 @@ Return strictly valid JSON:
         flashcards: flashcardsList,
         isAiGenerated: false
       };
+      return injectPartAnnouncementsToLesson(lesson, soloSpeaker);
     }
 
     // =========================================================================
@@ -4704,26 +5293,31 @@ Return strictly valid JSON:
 
       const statusEl = document.getElementById("loadingStatusText");
       const barEl = document.getElementById("loadingProgressBar");
-      const hasAiKey = Boolean(getGeminiApiKey());
+      const hasAiKey = hasAnyScriptAiKey();
       const activeFormat = appState.format;
 
       if (statusEl) {
         statusEl.textContent = hasAiKey
-          ? `Writing bespoke CEFR ${activeFormat === "monotalk" ? "monotalk" : "podcast dialogue"} with Gemini AI...`
+          ? `Writing bespoke CEFR ${activeFormat === "monotalk" ? "monotalk" : "podcast dialogue"} with AI...`
           : `Crafting natural ${activeFormat === "monotalk" ? "monotalk" : "podcast"} script and listening tasks...`;
       }
       if (barEl) barEl.style.width = "40%";
 
       if (hasAiKey) {
-        const aiLesson = await generatePodcastWithGeminiAI(appState.vocabulary, appState.level, activeFormat);
-        if (appState.generationCancelled) return;
-        if (aiLesson) {
-          if (barEl) barEl.style.width = "100%";
-          renderLessonPractice(aiLesson);
-          showToast(activeFormat === "monotalk" ? "AI monotalk episode ready!" : "AI podcast episode ready!", "success");
-          return;
+        try {
+          const aiLesson = await generatePodcastWithGeminiAI(appState.vocabulary, appState.level, activeFormat);
+          if (appState.generationCancelled) return;
+          if (aiLesson) {
+            if (barEl) barEl.style.width = "100%";
+            renderLessonPractice(aiLesson);
+            showToast(activeFormat === "monotalk" ? "AI monotalk episode ready!" : "AI podcast episode ready!", "success");
+            return;
+          }
+        } catch (err) {
+          appState.lastAiErrorReason = err?.message || "Unexpected AI error";
         }
-        showToast("AI busy or quota reached. Switched to built-in studio.", "warning");
+        const reasonText = appState.lastAiErrorReason ? ` (${appState.lastAiErrorReason})` : "";
+        showToast(`AI failed${reasonText}. Switched to built-in studio.`, "warning");
       }
 
       if (statusEl) statusEl.textContent = "Checking word definitions & building your episode...";
@@ -5196,7 +5790,7 @@ Return strictly valid JSON:
         const nextTurn = turns[i + 1];
         if (nextTurn) {
           const isPartBreak = (nextTurn.part || 1) !== (turns[i].part || 1);
-          const pauseMs = isPartBreak ? 600 : (nextTurn.speaker !== turns[i].speaker ? 340 : 200);
+          const pauseMs = isPartBreak ? 750 : (turns[i].isAnnouncement ? 480 : (nextTurn.speaker !== turns[i].speaker ? 340 : 200));
           await new Promise(r => setTimeout(r, pauseMs));
         }
       }
@@ -5311,11 +5905,14 @@ Return strictly valid JSON:
       const hasMultiPart = new Set(turns.map(t => t.part || 1)).size > 1;
       let lastPart = null;
       const scriptRowsHtml = turns.map(t => {
-        const speakerColor = t.speaker === "guest" ? "#6D28D9" : "#4338CA";
+        const speakerColor = t.isAnnouncement ? "#0F766E" : (t.speaker === "guest" ? "#6D28D9" : "#4338CA");
         const partHdr = (hasMultiPart && (t.part || 1) !== lastPart)
           ? `<div style="margin:8pt 0 4pt 0;font-weight:bold;color:#1E1B4B;font-size:10.5pt;border-bottom:1pt solid #E2E8F0;padding-bottom:2pt;">${escapeHtml(t.partTitle || `Extract ${t.part || 1}`)}</div>`
           : "";
         lastPart = t.part || 1;
+        if (t.isAnnouncement) {
+          return `${partHdr}<p style="margin:0 0 8pt 0;line-height:1.45;font-size:10.5pt;font-style:italic;color:#334155;background:#EEF2FF;padding:4pt 8pt;"><span style="font-weight:bold;color:${speakerColor};text-transform:uppercase;font-size:9pt;">Instruction:</span> ${escapeHtml(t.en)}</p>`;
+        }
         return `${partHdr}<p style="margin:0 0 8pt 0;line-height:1.45;font-size:11pt;"><span style="font-weight:bold;color:${speakerColor};text-transform:uppercase;font-size:9.5pt;">${escapeHtml(t.name || "Host")}:</span> ${escapeHtml(t.en)}</p>`;
       }).join("");
 
@@ -5862,6 +6459,18 @@ Return strictly valid JSON:
       const progress = document.getElementById("transcriptTaskProgress");
       const exportScriptBtn = document.getElementById("exportScriptBtn");
 
+      const doneCount = [c.t1, c.t2, c.t3].filter(Boolean).length;
+      const progLabel = document.getElementById("practiceProgressLabel");
+      if (progLabel) progLabel.textContent = `${doneCount}/3`;
+      ["t1", "t2", "t3"].forEach(k => {
+        const seg = document.getElementById(`progSeg-${k}`);
+        if (seg) {
+          seg.className = c[k]
+            ? "w-6 h-2 rounded-full bg-emerald-500 transition-colors"
+            : "w-6 h-2 rounded-full bg-slate-200 transition-colors";
+        }
+      });
+
       if (progress) {
         const pill = (done, label) => done
           ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">${label} ✓</span>`
@@ -5942,14 +6551,25 @@ Return strictly valid JSON:
       const passageEl = document.getElementById("readingPassageText");
       if (passageEl) {
         let prevPart = null;
+        let prevSpokenPart = null;
         passageEl.innerHTML = turns
           .map((t, idx) => {
             const curPart = t.part || 1;
             const partBanner = (hasMultiPart && curPart !== prevPart)
               ? `<div class="pt-2 first:pt-0 pb-1 text-[11px] font-extrabold uppercase tracking-wider text-indigo-700 border-b border-indigo-100">${escapeHtml(t.partTitle || `Extract ${curPart}`)}</div>`
               : "";
-            const showSpeakerBadge = !isMono || curPart !== prevPart;
             prevPart = curPart;
+            if (t.isAnnouncement) {
+              return `
+                ${partBanner}
+                <div data-sent-idx="${idx}" onclick="jumpToSentenceAudio(${idx})" title="Click line to play" class="bg-indigo-50/70 hover:bg-indigo-100/70 border border-indigo-100 px-2.5 py-1.5 rounded-xl transition-colors text-xs text-indigo-950 italic">
+                  <span class="inline-block px-1.5 py-0.5 rounded-md text-[10px] font-extrabold uppercase mr-1.5 bg-indigo-600 text-white not-italic">📢 Part ${curPart}</span>
+                  <span>${escapeHtml(t.en)}</span>
+                </div>
+              `;
+            }
+            const showSpeakerBadge = !isMono || curPart !== prevSpokenPart;
+            prevSpokenPart = curPart;
             const badgeCls = t.speaker === "guest"
               ? "bg-violet-100 text-violet-800"
               : "bg-indigo-100 text-indigo-800";
@@ -6018,7 +6638,7 @@ Return strictly valid JSON:
           const el = document.getElementById(id);
           if (el) {
             el.textContent = "Pending";
-            el.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600";
+            el.className = "text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-slate-100 text-slate-600";
           }
         });
         saveLessonToHistory(lesson);
@@ -6028,6 +6648,7 @@ Return strictly valid JSON:
       document.getElementById("loadingView")?.classList.add("hidden");
       document.getElementById("setupView")?.classList.add("hidden");
       document.getElementById("practiceView")?.classList.remove("hidden");
+      document.getElementById("btnResetSetup")?.classList.remove("hidden");
 
       document.getElementById("lessonTitle").textContent = lesson.title;
       document.getElementById("lessonMeta").textContent = `CEFR ${lesson.level} • ${lesson.format} • ${lesson.task1.length} items`;
@@ -6089,13 +6710,13 @@ Return strictly valid JSON:
       document.getElementById(`panel-${tabName}`)?.classList.remove("hidden");
 
       document.querySelectorAll(".task-tab").forEach(t => {
-        t.classList.remove("border-indigo-600", "ring-2", "ring-indigo-100");
-        t.classList.add("border-slate-200");
+        t.classList.remove("bg-white", "border-indigo-600", "ring-2", "ring-indigo-100", "shadow-xs");
+        t.classList.add("bg-white/60", "border-transparent");
       });
       const activeTabEl = document.getElementById(`tab-${tabName}`);
       if (activeTabEl) {
-        activeTabEl.classList.remove("border-slate-200");
-        activeTabEl.classList.add("border-indigo-600", "ring-2", "ring-indigo-100");
+        activeTabEl.classList.remove("bg-white/60", "border-transparent");
+        activeTabEl.classList.add("bg-white", "border-indigo-600", "ring-2", "ring-indigo-100", "shadow-xs");
       }
       if (tabName === "shadow") renderLabLine();
     }
@@ -6208,10 +6829,10 @@ Return strictly valid JSON:
       if (statusEl) {
         if (allAnswered) {
           statusEl.textContent = `✓ ${correctCount}/${items.length}`;
-          statusEl.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800";
+          statusEl.className = "text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-emerald-100 text-emerald-800";
         } else {
-          statusEl.textContent = `${answeredCount}/${items.length} filled`;
-          statusEl.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800";
+          statusEl.textContent = `${answeredCount}/${items.length}`;
+          statusEl.className = "text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-800";
         }
       }
       updateHistoryScore("t1", `${correctCount}/${items.length}`, allAnswered);
@@ -6226,7 +6847,7 @@ Return strictly valid JSON:
     function resetTask1() {
       renderTask1();
       const statusEl = document.getElementById("status-task1");
-      if (statusEl) { statusEl.textContent = "Pending"; statusEl.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600"; }
+      if (statusEl) { statusEl.textContent = "Pending"; statusEl.className = "text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-slate-100 text-slate-600"; }
     }
 
     // --- Task 2 ---
@@ -6323,10 +6944,10 @@ Return strictly valid JSON:
       if (statusEl) {
         if (allAnswered) {
           statusEl.textContent = `✓ ${correctCount}/${items.length}`;
-          statusEl.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800";
+          statusEl.className = "text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-emerald-100 text-emerald-800";
         } else {
-          statusEl.textContent = `${answeredCount}/${items.length} done`;
-          statusEl.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800";
+          statusEl.textContent = `${answeredCount}/${items.length}`;
+          statusEl.className = "text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-800";
         }
       }
       updateHistoryScore("t2", `${correctCount}/${items.length}`, allAnswered);
@@ -6341,7 +6962,7 @@ Return strictly valid JSON:
     function resetTask2() {
       renderTask2();
       const statusEl = document.getElementById("status-task2");
-      if (statusEl) { statusEl.textContent = "Pending"; statusEl.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600"; }
+      if (statusEl) { statusEl.textContent = "Pending"; statusEl.className = "text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-slate-100 text-slate-600"; }
     }
 
     // --- Task 3 ---
@@ -6405,10 +7026,10 @@ Return strictly valid JSON:
       if (statusEl) {
         if (allAnswered) {
           statusEl.textContent = `✓ ${correctCount}/${items.length}`;
-          statusEl.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800";
+          statusEl.className = "text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-emerald-100 text-emerald-800";
         } else {
-          statusEl.textContent = `${answeredCount}/${items.length} done`;
-          statusEl.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800";
+          statusEl.textContent = `${answeredCount}/${items.length}`;
+          statusEl.className = "text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-800";
         }
       }
       updateHistoryScore("t3", `${correctCount}/${items.length}`, allAnswered);
@@ -6423,7 +7044,7 @@ Return strictly valid JSON:
     function resetTask3() {
       renderTask3();
       const statusEl = document.getElementById("status-task3");
-      if (statusEl) { statusEl.textContent = "Pending"; statusEl.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600"; }
+      if (statusEl) { statusEl.textContent = "Pending"; statusEl.className = "text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-slate-100 text-slate-600"; }
     }
 
     // --- Persistent Flashcard Decks & Interactive Script Lookup ---
