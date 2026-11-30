@@ -78,7 +78,7 @@
             <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 leading-none truncate">
               ListenCraft <span class="text-indigo-600">AI</span>
             </h1>
-            <span class="px-1.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-[10px] font-extrabold">v2.8</span>
+            <span class="px-1.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-[10px] font-extrabold">v2.9</span>
             <span id="roleHeaderBadge" class="hidden px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider shrink-0"></span>
           </div>
           <p class="text-[10px] sm:text-[11px] text-slate-500 font-medium mt-0.5 truncate">CEFR &amp; Global Success 10–12</p>
@@ -134,48 +134,33 @@
   <!-- Toast Notification Container -->
   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
-  <!-- AI API Key Modal (Gemini & OpenAI/ChatGPT) -->
+  <!-- AI API Key Modal (Google Gemini Only) -->
   <div id="apiKeyModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
       <div class="bg-gradient-to-r from-indigo-600 to-violet-600 p-5 text-white flex items-center justify-between">
         <div>
-          <h3 class="text-base font-extrabold flex items-center gap-2"><span>🔑</span> AI Writer Key (Gemini / ChatGPT)</h3>
-          <p class="text-xs text-indigo-100 mt-0.5">Generate natural, exam-ready dialogues for any word list.</p>
+          <h3 class="text-base font-extrabold flex items-center gap-2"><span>🔑</span> Google Gemini API Key</h3>
+          <p class="text-xs text-indigo-100 mt-0.5">Tạo bài nghe hội thoại &amp; đề thi tự động hoàn toàn miễn phí.</p>
         </div>
         <button type="button" onclick="closeApiKeyModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white" aria-label="Close">✕</button>
       </div>
       <div class="p-5 space-y-4">
         <p class="text-xs text-slate-600 leading-relaxed">
-          Add a <strong>Google Gemini</strong> key (free tier supported + AI voices) or an <strong>OpenAI (ChatGPT)</strong> key to write natural, contextual listening scripts like Gemini/ChatGPT web.
+          Dán <strong>Google Gemini API Key</strong> (lấy hoàn toàn miễn phí tại <em>aistudio.google.com</em>) để AI tự động sáng tác kịch bản hội thoại tự nhiên và ra đề các Task 1, 2, 3 chuẩn Cambridge.
         </p>
         <div class="space-y-1.5">
           <div class="flex items-center justify-between">
             <label class="text-xs font-extrabold text-slate-700">Google Gemini API Key</label>
-            <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noreferrer" class="text-[11px] font-bold text-indigo-600 hover:underline">Get Gemini key →</a>
+            <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noreferrer" class="text-[11px] font-bold text-indigo-600 hover:underline">Lấy Key miễn phí →</a>
           </div>
-          <input id="geminiKeyInput" type="password" placeholder="AIzaSy..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-600 outline-none text-xs font-mono">
-        </div>
-        <div class="space-y-1.5">
-          <div class="flex items-center justify-between">
-            <label class="text-xs font-extrabold text-slate-700">OpenAI (ChatGPT) API Key <span class="text-slate-400 font-semibold">(Optional)</span></label>
-            <a href="https://platform.openai.com/api-keys" target="_blank" rel="noreferrer" class="text-[11px] font-bold text-indigo-600 hover:underline">Get OpenAI key →</a>
-          </div>
-          <input id="openaiKeyInput" type="password" placeholder="sk-..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-600 outline-none text-xs font-mono">
-        </div>
-        <div class="space-y-1.5">
-          <label class="text-xs font-extrabold text-slate-700">Script Writer Preference</label>
-          <select id="aiProviderSelect" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 outline-none focus:border-indigo-600">
-            <option value="auto">Auto (Try Gemini → OpenAI if available)</option>
-            <option value="gemini">Prefer Google Gemini</option>
-            <option value="openai">Prefer OpenAI (ChatGPT)</option>
-          </select>
+          <input id="geminiKeyInput" type="password" placeholder="Dán mã key tại đây (bắt đầu bằng AIzaSy...)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-600 outline-none text-xs font-mono">
         </div>
         <div id="aiKeyDiagnosticBox" class="hidden p-2.5 rounded-xl text-[11px] font-semibold"></div>
         <div class="flex items-center justify-between gap-2">
-          <button type="button" onclick="testSavedAiKeys()" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold">Test Key</button>
+          <button type="button" onclick="testSavedAiKeys()" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold">Kiểm tra Key</button>
           <div class="flex items-center gap-2">
-            <button type="button" onclick="clearGeminiApiKey()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Clear</button>
-            <button type="button" onclick="saveGeminiApiKey()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold">Save Key</button>
+            <button type="button" onclick="clearGeminiApiKey()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Xóa Key</button>
+            <button type="button" onclick="saveGeminiApiKey()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold">Lưu Key</button>
           </div>
         </div>
       </div>
@@ -1634,23 +1619,18 @@
     }
 
     function hasAnyScriptAiKey() {
-      return Boolean(getGeminiApiKey() || getOpenAiApiKey());
+      return Boolean(getGeminiApiKey());
     }
 
     function updateApiKeyUI() {
       const hasGemini = Boolean(getGeminiApiKey());
-      const hasOpenAi = Boolean(getOpenAiApiKey());
-      const hasKey = hasGemini || hasOpenAi;
       const label = document.getElementById("aiKeyBtnLabel");
       const btn = document.getElementById("aiKeyBtn");
       if (label) {
-        if (hasGemini && hasOpenAi) label.textContent = "AI Keys Ready";
-        else if (hasOpenAi) label.textContent = "ChatGPT Ready";
-        else if (hasGemini) label.textContent = "Gemini Ready";
-        else label.textContent = "AI Key";
+        label.textContent = hasGemini ? "Gemini Ready" : "AI Key";
       }
       if (btn) {
-        btn.className = hasKey
+        btn.className = hasGemini
           ? "h-8 sm:h-9 px-2.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition-all flex items-center gap-1 whitespace-nowrap"
           : "h-8 sm:h-9 px-2.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition-all flex items-center gap-1 whitespace-nowrap";
       }
@@ -1672,11 +1652,7 @@
 
     function openApiKeyModal() {
       const gInput = document.getElementById("geminiKeyInput");
-      const oInput = document.getElementById("openaiKeyInput");
-      const pSel = document.getElementById("aiProviderSelect");
       if (gInput) gInput.value = getGeminiApiKey();
-      if (oInput) oInput.value = getOpenAiApiKey();
-      if (pSel) pSel.value = getPreferredAiProvider();
       showAiDiagnostic("");
       document.getElementById("apiKeyModal")?.classList.remove("hidden");
     }
@@ -1687,35 +1663,20 @@
 
     function saveGeminiApiKey() {
       const gInput = document.getElementById("geminiKeyInput");
-      const oInput = document.getElementById("openaiKeyInput");
-      const pSel = document.getElementById("aiProviderSelect");
-      let gVal = String(gInput?.value || "").trim();
-      let oVal = String(oInput?.value || "").trim();
+      const gVal = String(gInput?.value || "").trim();
 
-      // Convenience: if user pasted an OpenAI sk- key into the Gemini box, route it cleanly
-      if (gVal.startsWith("sk-") && !oVal) {
-        oVal = gVal;
-        gVal = "";
-        if (gInput) gInput.value = "";
-        if (oInput) oInput.value = oVal;
-      }
-
-      if (!gVal && !oVal) {
-        showToast("Please paste a valid Gemini or OpenAI API key.", "warning");
+      if (!gVal) {
+        showToast("Vui lòng dán Google Gemini API Key hợp lệ.", "warning");
         return;
       }
-      if (gVal) localStorage.setItem(GEMINI_KEY_STORAGE, gVal);
-      else localStorage.removeItem(GEMINI_KEY_STORAGE);
-
-      if (oVal) localStorage.setItem(OPENAI_KEY_STORAGE, oVal);
-      else localStorage.removeItem(OPENAI_KEY_STORAGE);
-
-      if (pSel) localStorage.setItem(AI_PROVIDER_STORAGE, pSel.value || "auto");
+      localStorage.setItem(GEMINI_KEY_STORAGE, gVal);
+      localStorage.removeItem(OPENAI_KEY_STORAGE);
+      localStorage.removeItem(AI_PROVIDER_STORAGE);
 
       updateApiKeyUI();
       syncVoiceStudioUI();
       closeApiKeyModal();
-      showToast("AI key(s) saved! Natural AI writing mode is enabled.", "success");
+      showToast("Đã lưu Google Gemini API Key thành công!", "success");
     }
 
     function clearGeminiApiKey() {
@@ -1723,14 +1684,12 @@
       localStorage.removeItem(OPENAI_KEY_STORAGE);
       localStorage.removeItem(AI_PROVIDER_STORAGE);
       const gInput = document.getElementById("geminiKeyInput");
-      const oInput = document.getElementById("openaiKeyInput");
       if (gInput) gInput.value = "";
-      if (oInput) oInput.value = "";
       showAiDiagnostic("");
       updateApiKeyUI();
       syncVoiceStudioUI();
       closeApiKeyModal();
-      showToast("API keys removed. Using built-in studio episodes.", "info");
+      showToast("Đã xóa Gemini API Key.", "info");
     }
 
     async function discoverWorkingGeminiModel(apiKey) {
@@ -1811,45 +1770,23 @@
 
     async function testSavedAiKeys() {
       const gVal = String(document.getElementById("geminiKeyInput")?.value || "").trim();
-      const oVal = String(document.getElementById("openaiKeyInput")?.value || "").trim();
-      if (!gVal && !oVal) {
-        showAiDiagnostic("Please paste at least one API key first.", "error");
+      if (!gVal) {
+        showAiDiagnostic("Vui lòng dán Google Gemini API Key trước.", "error");
         return;
       }
-      showAiDiagnostic("Testing connection...", "info");
-      const results = [];
-      if (gVal) {
-        const gemResult = await discoverWorkingGeminiModel(gVal);
-        if (gemResult && gemResult.ok) {
-          appState.activeGeminiModel = gemResult.model;
-          appState.activeGeminiApiVersion = gemResult.apiVersion;
-          try {
-            localStorage.setItem("listencraft_gemini_model", gemResult.model);
-            localStorage.setItem("listencraft_gemini_apiver", gemResult.apiVersion);
-          } catch (_) {}
-          results.push(`Gemini (${gemResult.model}): Connected ✓`);
-        } else {
-          results.push(`Gemini error: ${gemResult?.error || "Không thể kết nối"}`);
-        }
-      }
-      if (oVal) {
+      showAiDiagnostic("Đang kiểm tra kết nối Google Gemini...", "info");
+      const gemResult = await discoverWorkingGeminiModel(gVal);
+      if (gemResult && gemResult.ok) {
+        appState.activeGeminiModel = gemResult.model;
+        appState.activeGeminiApiVersion = gemResult.apiVersion;
         try {
-          const res = await fetch("https://api.openai.com/v1/chat/completions", {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "Authorization": `Bearer ${oVal}` },
-            body: JSON.stringify({ model: "gpt-4o-mini", messages: [{ role: "user", content: "Reply OK" }], max_tokens: 10 })
-          });
-          if (res.ok) results.push("OpenAI (ChatGPT): Connected ✓");
-          else {
-            const errJson = await res.json().catch(() => ({}));
-            results.push(`OpenAI error (${res.status}): ${errJson?.error?.message || "Check key/billing"}`);
-          }
-        } catch (e) {
-          results.push(`OpenAI network error: ${e?.message || "Failed"}`);
-        }
+          localStorage.setItem("listencraft_gemini_model", gemResult.model);
+          localStorage.setItem("listencraft_gemini_apiver", gemResult.apiVersion);
+        } catch (_) {}
+        showAiDiagnostic(`Google Gemini (${gemResult.model}): Kết nối thành công ✓`, "success");
+      } else {
+        showAiDiagnostic(`Lỗi Gemini: ${gemResult?.error || "Không thể kết nối. Vui lòng kiểm tra lại Key"}`, "error");
       }
-      const allOk = results.length > 0 && results.every(r => r.includes("✓"));
-      showAiDiagnostic(results.join(" | "), allOk ? "success" : "error");
     }
 
     let customVocabCache = {};
@@ -3905,53 +3842,6 @@ Return strictly valid JSON:
       return injectPartAnnouncementsToLesson(lesson, soloSpeaker);
     }
 
-    async function generatePodcastWithOpenAI(words, level, format, prompt, isMonotalk, soloSpeaker) {
-      const openAiKey = getOpenAiApiKey();
-      if (!openAiKey) return null;
-      const openAiModels = ["gpt-4o-mini", "gpt-4o"];
-      for (const model of openAiModels) {
-        const ctrl = new AbortController();
-        const reqTimer = setTimeout(() => ctrl.abort(), 45000);
-        try {
-          const res = await fetch("https://api.openai.com/v1/chat/completions", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "Authorization": `Bearer ${openAiKey}`
-            },
-            signal: ctrl.signal,
-            body: JSON.stringify({
-              model,
-              response_format: { type: "json_object" },
-              temperature: 0.4,
-              messages: [
-                { role: "system", content: "You are an expert English ESL scriptwriter. Output strictly valid JSON matching the user schema." },
-                { role: "user", content: prompt }
-              ]
-            })
-          });
-          if (!res.ok) {
-            const errBody = await res.json().catch(() => ({}));
-            appState.lastAiErrorReason = `OpenAI (${model}) HTTP ${res.status}: ${errBody?.error?.message || "Request failed"}`;
-            console.warn(appState.lastAiErrorReason);
-            continue;
-          }
-          const data = await res.json();
-          const rawText = String(data?.choices?.[0]?.message?.content || "").trim();
-          if (!rawText) continue;
-          const parsed = extractJsonFromModelText(rawText);
-          const normalized = normalizeAiLessonPayload(parsed, words, level, isMonotalk, soloSpeaker, "ChatGPT");
-          if (normalized) return normalized;
-        } catch (err) {
-          appState.lastAiErrorReason = err?.name === "AbortError" ? "OpenAI request timed out" : (err?.message || "OpenAI error");
-          console.warn("OpenAI error:", err);
-        } finally {
-          clearTimeout(reqTimer);
-        }
-      }
-      return null;
-    }
-
     function updateGenerationLoadingUI(text, percent) {
       const statusEl = document.getElementById("loadingStatusText");
       const barEl = document.getElementById("loadingProgressBar");
@@ -4063,25 +3953,12 @@ Return strictly valid JSON:
     }
 
     async function generatePodcastWithGeminiAI(words, level, format = appState.format || "podcast") {
-      const hasGemini = Boolean(getGeminiApiKey());
-      const hasOpenAi = Boolean(getOpenAiApiKey());
-      if (!hasGemini && !hasOpenAi) return null;
-
+      if (!getGeminiApiKey()) return null;
       appState.lastAiErrorReason = "";
       const isMonotalk = format === "monotalk";
       const soloSpeaker = getSoloSpeakerInfo();
       const prompt = buildAiLessonPrompt(words, level, format, soloSpeaker);
-      const pref = getPreferredAiProvider();
-
-      if (pref === "openai") {
-        const oa = await generatePodcastWithOpenAI(words, level, format, prompt, isMonotalk, soloSpeaker);
-        if (oa) return oa;
-        return await generatePodcastWithGeminiOnly(words, level, format, prompt, isMonotalk, soloSpeaker);
-      }
-
-      const gem = await generatePodcastWithGeminiOnly(words, level, format, prompt, isMonotalk, soloSpeaker);
-      if (gem) return gem;
-      return await generatePodcastWithOpenAI(words, level, format, prompt, isMonotalk, soloSpeaker);
+      return await generatePodcastWithGeminiOnly(words, level, format, prompt, isMonotalk, soloSpeaker);
     }
 
     // Curated authentic two-host episodes for Global Success Grades 10–12
@@ -5606,8 +5483,8 @@ Return strictly valid JSON:
 
       if (!hasAiKey) {
         const wantKey = confirm(
-          "⚠️ BẠN CHƯA CẤU HÌNH API KEY (GEMINI HOẶC OPENAI)\n\n" +
-          "• Để AI tự sáng tạo kịch bản hội thoại thông minh, mạch lạc và tự nhiên 100% như khi bạn dán từ lên Gemini / ChatGPT, bạn cần dán API Key (lấy miễn phí tại aistudio.google.com).\n\n" +
+          "⚠️ BẠN CHƯA CẤU HÌNH GOOGLE GEMINI API KEY\n\n" +
+          "• Để AI tự sáng tạo kịch bản hội thoại thông minh, mạch lạc và tự nhiên 100%, bạn cần dán Gemini API Key (lấy hoàn toàn miễn phí tại aistudio.google.com).\n\n" +
           "• Bấm 'OK' để mở ô nhập Key ngay.\n" +
           "• Bấm 'Cancel' để tạo tạm bằng bộ câu mẫu cơ bản."
         );
