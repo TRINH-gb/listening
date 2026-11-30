@@ -2494,7 +2494,22 @@
     function renderVocabularyChips() {
       const container = document.getElementById("vocabChipsContainer");
       const countLabel = document.getElementById("vocabCountLabel");
-      if (countLabel) countLabel.textContent = `${appState.vocabulary.length} selected`;
+      const vLen = appState.vocabulary.length;
+      if (countLabel) {
+        if (vLen === 0) {
+          countLabel.textContent = "0 selected (tối ưu: 5–8 từ)";
+          countLabel.className = "px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-extrabold";
+        } else if (vLen >= 5 && vLen <= 8) {
+          countLabel.textContent = `${vLen} selected (chuẩn tối ưu ✓)`;
+          countLabel.className = "px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold";
+        } else if (vLen > 8) {
+          countLabel.textContent = `${vLen} selected (ưu tiên 8 từ đầu)`;
+          countLabel.className = "px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold";
+        } else {
+          countLabel.textContent = `${vLen} selected (nên thêm đạt 5–8 từ)`;
+          countLabel.className = "px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[10px] font-extrabold";
+        }
+      }
       if (!container) return;
 
       if (!appState.vocabulary.length) {
@@ -3589,6 +3604,7 @@
 
     function buildAiLessonPrompt(words, level, format, soloSpeaker) {
       const isMonotalk = format === "monotalk";
+      const focusedWords = Array.isArray(words) ? words.slice(0, 8) : [];
       const formatRule = isMonotalk
         ? `solo Monotalk (genuine single-speaker mini-talk/speech) delivered by ONE speaker ("${soloSpeaker.name}" as "host" with "gender": "${soloSpeaker.gender}"). STRICTLY ONE VOICE ONLY: NEVER greet a co-host ("Hi Maya!", "Hi Liam!"), NEVER thank another host, and NEVER write conversational Q&A back-and-forth.`
         : `two-host English Podcast conversation between a female host ("Maya" as "host" with "gender": "female") and a male guest ("Liam" as "guest" with "gender": "male"). STRICT DIALOGUE COORDINATION: Maya and Liam MUST alternate back-and-forth cleanly ("host" -> "guest" -> "host" -> "guest") — NEVER output two consecutive turns by the same speaker, and make each speaker react directly and naturally to what the other just said!`;
@@ -3601,33 +3617,46 @@
           : `STRICT CEFR ${level} (Upper-Intermediate/Advanced) COMPLEXITY: Rich native-like fluency, natural collocations, nuanced viewpoints, and varied complex sentence structures.`);
 
       return `You are ListenCraft AI — an expert English Audio Scriptwriter & ESL Assessment Designer (Cambridge / IELTS / BBC 6 Minute English style).
-First, mentally design a REALISTIC, COHERENT everyday scenario (e.g., family life at home, classmates planning a project, friends chatting about habits) where EVERY target vocabulary item fits naturally, logically, and grammatically.
-Write an authentic, engaging CEFR ${level} ${formatRule} incorporating EVERY target vocabulary item below:
-Target vocabulary: ${JSON.stringify(words)}
+
+THREE FOUNDATIONAL SCRIPTWRITING RULES (MUST OBEY):
+1. CHOOSE A CONCRETE EVERYDAY SCENARIO FIRST (SCENARIO ANCHOR):
+Before writing dialogue, identify ONE specific, realistic situation (e.g., casual conversation at a campus café, friends organizing a school club project, a high school podcast/interview about daily habits, or sharing study experiences) that logically and comfortably embraces the core vocabulary.
+State this clearly in the "scenario" field (e.g., "Two classmates chatting in a café about dividing tasks for their upcoming project and managing weekend chores").
+
+2. GRACEFUL EXCLUSION RULE ("QUY TẮC THA THỨ"):
+PRIORITIZE 100% NATURAL, GRAMMATICALLY SOUND SPOKEN ENGLISH AND COHERENCE ABOVE ALL ELSE.
+If the provided list contains 1–2 words that are completely mismatched or jarring to the chosen scenario (for instance, mixing 'photosynthesis' or 'spacecraft' with 'street food' and 'chores'), GRACEFULLY EXCLUDE those outlier words! NEVER force an incompatible word into a clumsy, robotic, or nonsensical sentence just to check a box. Integrate only the words that genuinely belong to the scenario.
+
+3. AUTHENTIC SPOKEN ENGLISH & NATURAL COLLOCATIONS:
+Write natural, conversational SPOKEN English (natural spoken fillers, discourse markers like "Honestly," "To be fair," "That makes a lot of sense," "I see what you mean") rather than rigid textbook prose.
+Strictly respect word grammar, natural phrasal verbs ("prepare for", "take out the rubbish", "set up"), and authentic collocations ("split the chores fairly", "a full-time homemaker").
+
+Target vocabulary list: ${JSON.stringify(focusedWords)}
 
 ${levelGuide}
+Format: ${formatRule}
 
-CRITICAL NATURALNESS & GRAMMAR RULES (MUST OBEY):
-1. ZERO ROBOTIC TEMPLATES: NEVER use filler sentences like "My friend talked about X yesterday" or "People think about X in daily life". Every line must advance a real story, personal example, or natural reaction.
-2. GRAMMATICAL INFLECTION & COLLOCATION: Adapt target words grammatically in context! Add articles for singular countable nouns ("a housewife", "the responsibility"), use natural plurals ("housewives", "chores"), conjugate verbs naturally ("preparing for", "prepared for"), and always include natural objects after transitive/phrasal verbs ("prepare for the weekend exam").
-3. "title": Short, punchy 3–6 word episode title (NO hashtags, NO generic "Podcast #123").
-4. "sentences": Array of ${isMonotalk ? "8–12 cohesive solo talk sentences by " + soloSpeaker.name : "10–14 natural alternating dialogue turns between Maya (host) and Liam (guest)"}.
-   - SEGMENTATION RULE: If all target words naturally fit ONE realistic topic/story, keep them in 1 unified story ("part": 1). Only split into 2 parts ("part": 1 and "part": 2, each 5–7 turns with concise "partTitle" like "Part 1 • Home Routines", "Part 2 • School Plans") if the words genuinely belong to unrelated themes. Do NOT put "Part 1" or "Part 2" announcements inside character speech — the audio player automatically announces Part 1 and Part 2 instructions.
+REQUIRED JSON SPECIFICATION:
+1. "scenario": A concise description (15–25 words) of the concrete everyday real-life situation chosen.
+2. "title": Short, punchy 3–6 word episode title (NO hashtags, NO generic "Podcast #123").
+3. "sentences": Array of ${isMonotalk ? "8–12 cohesive solo talk sentences by " + soloSpeaker.name : "10–14 natural alternating dialogue turns between Maya (host) and Liam (guest)"}.
+   - SEGMENTATION: If all integrated words fit ONE unified story, use ("part": 1). Only split into 2 parts ("part": 1 and "part": 2, each 5–7 turns with concise "partTitle") if the words genuinely belong to 2 distinct natural phases. Do NOT put "Part 1" or "Part 2" announcements inside character speech — the player announces instructions automatically.
    - Each item: { "part": 1, "partTitle": "...", "speaker": ${isMonotalk ? '"host"' : '"host" | "guest"'}, "name": "${isMonotalk ? soloSpeaker.name : '...'}", "gender": ${isMonotalk ? `"${soloSpeaker.gender}"` : '"female" | "male"'}, "en": "...", "vi": "..." }.
-5. "task1": Array of 6–8 Gap-Fill listening items strictly in chronological "sentenceIndex" order.
+4. "task1": Array of 6–8 Gap-Fill listening items strictly in chronological "sentenceIndex" order.
    - "answer" MUST be strictly ONE single word exactly as spoken in "sentences[sentenceIndex]".
-   - "maskedSentence" MUST be a grammatically complete, natural sentence at CEFR ${level} containing ONE "_____" slot in place of "answer" (do NOT leave broken grammar around the blank; strip conversational fillers like "Hi Maya!", "Yeah,").
-   - "posHint" MUST accurately match the grammatical role of "answer" in "maskedSentence": strictly one of "Noun", "Verb", "Adjective", or "Adverb" (do NOT label a verb like "prepare" as "Noun", or a clause-initial gerund as "Verb").
-   - Include: "answer", "posHint", "maskedSentence", "fullSentence" (exact "sentences[sentenceIndex]"), "sentenceVi", "sentenceIndex".
-6. "task2": Array of 6–8 Cambridge/IELTS-style True/False listening comprehension statements (strictly half true, half false) in chronological "sentenceIndex" order:
+   - "maskedSentence" MUST be a grammatically complete, natural sentence containing ONE "_____" slot in place of "answer".
+   - "posHint" MUST accurately match the grammatical role of "answer" in "maskedSentence": strictly one of "Noun", "Verb", "Adjective", or "Adverb".
+   - Include: "answer", "posHint", "maskedSentence", "fullSentence", "sentenceVi", "sentenceIndex".
+5. "task2": Array of 6–8 Cambridge/IELTS-style True/False listening comprehension statements (strictly half true, half false) in chronological "sentenceIndex" order:
    - CRITICAL: NEVER copy verbatim sentences from "sentences"! NEVER test greetings or opening welcoming lines (like "Welcome to today's talk...").
    - Paraphrase facts, habits, details, or opinions into natural third-person listening comprehension statements (8–14 words, e.g. "The speaker's father was the only earner in the family during childhood." or "Dividing household chores helps couples avoid extreme fatigue.").
    - For False statements: Formulate plausible misconceptions or direct factual contradictions based on the listening passage (e.g., claiming someone handles all chores alone, or that a habit weakens family relationships). NEVER create lazy mechanical negations like "disagrees with the idea that" or adding "not" to the raw sentence.
    - Include: "statement", "isTrue", "evidence" (exact sentence from "sentences"), "evidenceVi", "sentenceIndex".
-7. "vocabEntries": Array covering strictly the user's Target vocabulary items (${JSON.stringify(words)}) — NEVER split idioms or phrasal verbs. Include "term", "pos", "ipa", "vi", and "def" (clear Oxford-style English definition that NEVER contains the target word itself).
+6. "vocabEntries": Array covering the integrated Target vocabulary items — NEVER split idioms or phrasal verbs. Include "term", "pos", "ipa", "vi", and "def" (clear Oxford-style English definition that NEVER contains the target word itself).
 
 Return strictly valid JSON:
 {
+  "scenario": "...",
   "title": "...",
   "sentences": [{ "part": 1, "partTitle": "...", "speaker": "host", "name": "${isMonotalk ? soloSpeaker.name : "Maya"}", "gender": "${isMonotalk ? soloSpeaker.gender : "female"}", "en": "...", "vi": "..." }],
   "task1": [{ "answer": "...", "posHint": "...", "maskedSentence": "...", "fullSentence": "...", "sentenceVi": "...", "sentenceIndex": 0 }],
@@ -3788,7 +3817,7 @@ Return strictly valid JSON:
     async function generatePodcastWithOpenAI(words, level, format, prompt, isMonotalk, soloSpeaker) {
       const openAiKey = getOpenAiApiKey();
       if (!openAiKey) return null;
-      const openAiModels = ["gpt-4o-mini", "gpt-4.1-mini"];
+      const openAiModels = ["gpt-4o-mini", "gpt-4o"];
       for (const model of openAiModels) {
         const ctrl = new AbortController();
         const reqTimer = setTimeout(() => ctrl.abort(), 45000);
@@ -3803,7 +3832,7 @@ Return strictly valid JSON:
             body: JSON.stringify({
               model,
               response_format: { type: "json_object" },
-              temperature: 0.7,
+              temperature: 0.4,
               messages: [
                 { role: "system", content: "You are an expert English ESL scriptwriter. Output strictly valid JSON matching the user schema." },
                 { role: "user", content: prompt }
@@ -3846,7 +3875,7 @@ Return strictly valid JSON:
         try {
           const genConfig = {
             responseMimeType: "application/json",
-            temperature: 0.65,
+            temperature: 0.4,
             maxOutputTokens: 8192
           };
           if (typeof thinkingBudgetVal === "number" && modelName === "gemini-2.5-flash") {
@@ -5455,9 +5484,14 @@ Return strictly valid JSON:
         }
       }
 
+      const effectiveVocab = appState.vocabulary.slice(0, 8);
+      if (appState.vocabulary.length > 8) {
+        showToast("💡 Để bài nghe tự nhiên và không bị nhồi nhét, AI tập trung vào 8 từ tối ưu.", "info");
+      }
+
       if (hasAiKey) {
         try {
-          const aiLesson = await generatePodcastWithGeminiAI(appState.vocabulary, appState.level, activeFormat);
+          const aiLesson = await generatePodcastWithGeminiAI(effectiveVocab, appState.level, activeFormat);
           if (appState.generationCancelled) return;
           if (aiLesson) {
             if (barEl) barEl.style.width = "100%";
@@ -5484,13 +5518,13 @@ Return strictly valid JSON:
       }
 
       if (statusEl) statusEl.textContent = "Checking word definitions & building your episode...";
-      await enrichMissingVocabWords(appState.vocabulary).catch(() => {});
+      await enrichMissingVocabWords(effectiveVocab).catch(() => {});
       if (appState.generationCancelled) return;
 
       clearTimeout(appState.generationTimer);
       appState.generationTimer = setTimeout(() => {
         if (appState.generationCancelled) return;
-        const lesson = generateUniquePodcastLesson(appState.vocabulary, appState.level, activeFormat);
+        const lesson = generateUniquePodcastLesson(effectiveVocab, appState.level, activeFormat);
         if (barEl) barEl.style.width = "100%";
         renderLessonPractice(lesson);
       }, 200);
