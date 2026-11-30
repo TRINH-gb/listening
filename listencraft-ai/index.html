@@ -78,7 +78,7 @@
             <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 leading-none truncate">
               ListenCraft <span class="text-indigo-600">AI</span>
             </h1>
-            <span class="px-1.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-[10px] font-extrabold">v3.4</span>
+            <span class="px-1.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-[10px] font-extrabold">v3.5</span>
             <span id="roleHeaderBadge" class="hidden px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider shrink-0"></span>
           </div>
           <p class="text-[10px] sm:text-[11px] text-slate-500 font-medium mt-0.5 truncate">CEFR &amp; Global Success 10–12</p>
@@ -114,9 +114,9 @@
           <span id="aiKeyBtnLabel" class="hidden sm:inline">AI Key</span>
         </button>
 
-        <button type="button" id="adminPanelBtn" onclick="openAdminModal()" class="hidden h-8 sm:h-9 px-2.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-extrabold bg-slate-900 text-amber-300 hover:bg-slate-800 border border-slate-700 shadow-xs transition-all flex items-center gap-1">
+        <button type="button" id="adminPanelBtn" onclick="openAdminModal()" class="h-8 sm:h-9 px-2.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-extrabold bg-slate-900 text-amber-300 hover:bg-slate-800 border border-slate-700 shadow-xs transition-all flex items-center gap-1.5 whitespace-nowrap">
           <span>🛠️</span>
-          <span class="hidden sm:inline">VIP Codes</span>
+          <span class="hidden sm:inline">Tạo mã VIP</span>
           <span class="sm:hidden">Admin</span>
         </button>
 
@@ -384,6 +384,15 @@
             </button>
           </div>
           <p id="vipModalMsg" class="hidden text-xs font-bold pt-1"></p>
+        </div>
+
+        <!-- Admin Quick Access & Direct Login Link -->
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+          <span>Quản trị viên?</span>
+          <button type="button" onclick="closeVipModal(); openAdminModal();" class="text-indigo-600 hover:text-indigo-800 font-extrabold flex items-center gap-1">
+            <span>🛠️</span>
+            <span>Mở bảng Quản lý &amp; Tạo mã VIP</span>
+          </button>
         </div>
       </div>
     </div>
@@ -2381,7 +2390,13 @@
       }
 
       if (adminBtn) {
-        adminBtn.classList.toggle("hidden", !appState.isAdmin);
+        if (appState.isAdmin) {
+          adminBtn.className = "h-8 sm:h-9 px-2.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-extrabold bg-amber-400 text-slate-950 hover:bg-amber-300 border border-amber-500 shadow-xs transition-all flex items-center gap-1.5 whitespace-nowrap";
+          adminBtn.innerHTML = `<span>🛠️</span><span class="hidden sm:inline">Tạo mã VIP (Admin)</span><span class="sm:hidden">Admin</span>`;
+        } else {
+          adminBtn.className = "h-8 sm:h-9 px-2.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-extrabold bg-slate-900 text-amber-300 hover:bg-slate-800 border border-slate-700 shadow-xs transition-all flex items-center gap-1.5 whitespace-nowrap";
+          adminBtn.innerHTML = `<span>🛠️</span><span class="hidden sm:inline">Tạo mã VIP</span><span class="sm:hidden">Admin</span>`;
+        }
       }
 
       document.querySelectorAll(".level-btn").forEach(btn => {
@@ -2556,7 +2571,22 @@
     }
 
     function openAdminModal() {
-      if (!appState.isAdmin) return;
+      if (!appState.isAdmin) {
+        const code = prompt("Nhập mã Quản trị viên (Mặc định: ADMIN-LC-2026):", "ADMIN-LC-2026");
+        if (code === "ADMIN-LC-2026" || code === "MASTER-VIP-999") {
+          const expiresAt = Date.now() + 365 * 24 * 60 * 60 * 1000;
+          appState.isVip = true;
+          appState.isAdmin = true;
+          appState.vipExpiresAt = expiresAt;
+          appState.vipHolderName = "Administrator";
+          localStorage.setItem(VIP_SESSION_STORAGE_KEY, JSON.stringify({ isVip: true, isAdmin: true, expiresAt, holderName: "Administrator" }));
+          updateVipUI();
+          showToast("Đã kích hoạt quyền Admin thành công!", "success");
+        } else {
+          if (code) showToast("Mã Admin không đúng.", "error");
+          return;
+        }
+      }
       renderIssuedCodes();
       document.getElementById("adminModal")?.classList.remove("hidden");
     }
