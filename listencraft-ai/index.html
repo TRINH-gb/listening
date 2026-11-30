@@ -78,7 +78,7 @@
             <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 leading-none truncate">
               ListenCraft <span class="text-indigo-600">AI</span>
             </h1>
-            <span class="px-1.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-[10px] font-extrabold">v3.5</span>
+            <span class="px-1.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-[10px] font-extrabold">v3.6</span>
             <span id="roleHeaderBadge" class="hidden px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider shrink-0"></span>
           </div>
           <p class="text-[10px] sm:text-[11px] text-slate-500 font-medium mt-0.5 truncate">CEFR &amp; Global Success 10–12</p>
@@ -114,7 +114,7 @@
           <span id="aiKeyBtnLabel" class="hidden sm:inline">AI Key</span>
         </button>
 
-        <button type="button" id="adminPanelBtn" onclick="openAdminModal()" class="h-8 sm:h-9 px-2.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-extrabold bg-slate-900 text-amber-300 hover:bg-slate-800 border border-slate-700 shadow-xs transition-all flex items-center gap-1.5 whitespace-nowrap">
+        <button type="button" id="adminPanelBtn" onclick="openAdminModal()" class="hidden h-8 sm:h-9 px-2.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-extrabold bg-amber-400 text-slate-950 hover:bg-amber-300 border border-amber-500 shadow-xs transition-all items-center gap-1.5 whitespace-nowrap">
           <span>🛠️</span>
           <span class="hidden sm:inline">Tạo mã VIP</span>
           <span class="sm:hidden">Admin</span>
@@ -374,7 +374,7 @@
         </div>
 
         <div class="space-y-2">
-          <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-600">Activation or Admin Code</label>
+          <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-600">Nhập mã kích hoạt VIP</label>
           <div class="flex gap-2">
             <input id="vipCodeInput" type="text" placeholder="Ví dụ: GS-VIP-30-XXXX-YYYY"
               class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-600 outline-none text-sm font-bold uppercase">
@@ -385,57 +385,49 @@
           </div>
           <p id="vipModalMsg" class="hidden text-xs font-bold pt-1"></p>
         </div>
-
-        <!-- Admin Quick Access & Direct Login Link -->
-        <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-          <span>Quản trị viên?</span>
-          <button type="button" onclick="closeVipModal(); openAdminModal();" class="text-indigo-600 hover:text-indigo-800 font-extrabold flex items-center gap-1">
-            <span>🛠️</span>
-            <span>Mở bảng Quản lý &amp; Tạo mã VIP</span>
-          </button>
-        </div>
       </div>
     </div>
   </div>
 
-  <!-- Admin VIP Code Generator Modal -->
+  <!-- Admin VIP Code Generator Modal (Discreet & Private) -->
   <div id="adminModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
       <div class="bg-slate-900 p-5 text-white flex items-center justify-between">
         <div class="flex items-center gap-2">
           <span>🛠️</span>
-          <h3 class="text-base font-extrabold">VIP Code Manager</h3>
+          <h3 class="text-base font-extrabold">Tạo Mã VIP Học Viên</h3>
         </div>
         <button type="button" onclick="closeAdminModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white" aria-label="Close">✕</button>
       </div>
       <div class="p-5 space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Student Name</label>
-            <input id="studentNameInput" type="text" placeholder="Alex Nguyen" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+            <label class="block text-xs font-bold text-slate-600 mb-1">Tên học viên (Tùy chọn)</label>
+            <input id="studentNameInput" type="text" placeholder="Ví dụ: Alex Nguyen" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Duration</label>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Thời hạn VIP</label>
             <select id="vipDaysSelect" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
-              <option value="30">30 days (1 month)</option>
-              <option value="90">90 days (3 months)</option>
-              <option value="365">365 days (1 year)</option>
+              <option value="30">30 ngày (1 tháng)</option>
+              <option value="90">90 ngày (3 tháng)</option>
+              <option value="180">180 ngày (6 tháng)</option>
+              <option value="365">365 ngày (1 năm)</option>
             </select>
           </div>
         </div>
-        <button type="button" onclick="generateStudentVipCode()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold">
-          + Generate VIP Code
+        <button type="button" onclick="generateStudentVipCode()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm transition-all flex items-center justify-center gap-1.5">
+          <span>⚡</span> Tạo mã VIP mới
         </button>
-        <div id="generatedCodeBox" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-300 flex items-center justify-between">
-          <span id="generatedCodeText" class="text-sm font-extrabold text-emerald-900"></span>
-          <button type="button" onclick="copyGeneratedVipCode()" class="px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">Copy</button>
-        </div>
-        <div class="space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-extrabold text-slate-600">Issued Codes</span>
-            <button type="button" onclick="clearIssuedCodes()" class="text-[11px] font-bold text-rose-600 hover:underline">Clear history</button>
+
+        <div id="generatedCodeBox" class="hidden p-4 rounded-2xl bg-indigo-50 border border-indigo-200 space-y-2">
+          <div class="text-[11px] font-bold text-indigo-700 uppercase tracking-wider">Mã VIP vừa tạo:</div>
+          <div class="flex items-center justify-between gap-2">
+            <span id="generatedCodeText" class="text-base font-black tracking-wider text-indigo-950 font-mono"></span>
+            <button type="button" onclick="copyGeneratedVipCode()" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold flex items-center gap-1 shadow-sm transition-all">
+              <span>📋</span> Sao chép
+            </button>
           </div>
-          <div id="issuedCodesList" class="max-h-40 overflow-y-auto space-y-1.5 text-xs"></div>
+          <p class="text-[11px] text-slate-500 italic">Mã chỉ hiển thị lúc này để bảo mật danh tính & mã số. Bấm Sao chép và gửi trực tiếp cho học viên.</p>
         </div>
       </div>
     </div>
@@ -2310,6 +2302,7 @@
     // =========================================================================
     function loadVipSession() {
       try {
+        localStorage.removeItem(VIP_CODES_STORAGE_KEY);
         const raw = localStorage.getItem(VIP_SESSION_STORAGE_KEY);
         if (!raw) return;
         const parsed = JSON.parse(raw);
@@ -2392,10 +2385,9 @@
       if (adminBtn) {
         if (appState.isAdmin) {
           adminBtn.className = "h-8 sm:h-9 px-2.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-extrabold bg-amber-400 text-slate-950 hover:bg-amber-300 border border-amber-500 shadow-xs transition-all flex items-center gap-1.5 whitespace-nowrap";
-          adminBtn.innerHTML = `<span>🛠️</span><span class="hidden sm:inline">Tạo mã VIP (Admin)</span><span class="sm:hidden">Admin</span>`;
-        } else {
-          adminBtn.className = "h-8 sm:h-9 px-2.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-extrabold bg-slate-900 text-amber-300 hover:bg-slate-800 border border-slate-700 shadow-xs transition-all flex items-center gap-1.5 whitespace-nowrap";
           adminBtn.innerHTML = `<span>🛠️</span><span class="hidden sm:inline">Tạo mã VIP</span><span class="sm:hidden">Admin</span>`;
+        } else {
+          adminBtn.className = "hidden";
         }
       }
 
@@ -2530,9 +2522,16 @@
         appState.vipHolderName = "Administrator";
         localStorage.setItem(VIP_SESSION_STORAGE_KEY, JSON.stringify({ isVip: true, isAdmin: true, expiresAt, holderName: "Administrator" }));
         updateVipUI();
-        if (msg) { msg.textContent = "Đã kích hoạt quyền Admin & VIP 365 ngày!"; msg.className = "text-xs font-bold pt-1 text-emerald-600"; msg.classList.remove("hidden"); }
-        showToast("Admin mode activated! Nhấn nút 'VIP Codes' trên thanh tiêu đề để tạo mã VIP.", "success");
-        setTimeout(() => closeVipModal(), 700);
+        if (msg) {
+          msg.textContent = "✓ Xin chào Quản trị viên! Đang mở bảng tạo mã VIP...";
+          msg.className = "text-xs font-bold pt-1 text-emerald-600";
+          msg.classList.remove("hidden");
+        }
+        showToast("Đã kích hoạt quyền Quản trị viên thành công!", "success");
+        setTimeout(() => {
+          closeVipModal();
+          openAdminModal();
+        }, 500);
         return;
       }
 
@@ -2543,15 +2542,6 @@
 
       if (sigCheck.valid) {
         validDays = sigCheck.days;
-      } else {
-        // Fallback: Check local issued codes database if created on this machine
-        let issued = [];
-        try { issued = JSON.parse(localStorage.getItem(VIP_CODES_STORAGE_KEY) || "[]"); } catch (_) {}
-        const found = issued.find(item => item.code === code);
-        if (found) {
-          validDays = Number(found.days || 30);
-          holderName = found.studentName || "VIP Member";
-        }
       }
 
       if (validDays > 0) {
@@ -2572,8 +2562,10 @@
 
     function openAdminModal() {
       if (!appState.isAdmin) {
-        const code = prompt("Nhập mã Quản trị viên (Mặc định: ADMIN-LC-2026):", "ADMIN-LC-2026");
-        if (code === "ADMIN-LC-2026" || code === "MASTER-VIP-999") {
+        const code = prompt("Nhập mã bảo mật Quản trị viên:");
+        if (!code) return;
+        const clean = code.trim().toUpperCase();
+        if (clean === "ADMIN-LC-2026" || clean === "MASTER-VIP-999") {
           const expiresAt = Date.now() + 365 * 24 * 60 * 60 * 1000;
           appState.isVip = true;
           appState.isAdmin = true;
@@ -2581,13 +2573,12 @@
           appState.vipHolderName = "Administrator";
           localStorage.setItem(VIP_SESSION_STORAGE_KEY, JSON.stringify({ isVip: true, isAdmin: true, expiresAt, holderName: "Administrator" }));
           updateVipUI();
-          showToast("Đã kích hoạt quyền Admin thành công!", "success");
+          showToast("Xác thực quản trị viên thành công!", "success");
         } else {
-          if (code) showToast("Mã Admin không đúng.", "error");
+          showToast("Mã bảo mật không đúng.", "error");
           return;
         }
       }
-      renderIssuedCodes();
       document.getElementById("adminModal")?.classList.remove("hidden");
     }
 
@@ -2596,66 +2587,36 @@
     }
 
     function generateStudentVipCode() {
-      const nameInput = document.getElementById("studentNameInput");
       const daysSelect = document.getElementById("vipDaysSelect");
-      const studentName = String(nameInput?.value || "").trim() || "Học viên";
       const days = Number(daysSelect?.value || 30);
       const code = generateCryptographicVipCode(days);
 
-      let list = [];
-      try { list = JSON.parse(localStorage.getItem(VIP_CODES_STORAGE_KEY) || "[]"); } catch (_) {}
-      list.unshift({ code, studentName, days, createdAt: new Date().toLocaleDateString("vi-VN") });
-      localStorage.setItem(VIP_CODES_STORAGE_KEY, JSON.stringify(list));
+      // Do NOT keep any history list in storage to protect student privacy
+      try { localStorage.removeItem(VIP_CODES_STORAGE_KEY); } catch (_) {}
 
       const box = document.getElementById("generatedCodeBox");
       const text = document.getElementById("generatedCodeText");
       if (box && text) {
-        text.textContent = `${code} (${days} ngày)`;
+        text.textContent = code;
         box.classList.remove("hidden");
       }
-      renderIssuedCodes();
-      showToast(`Đã tạo mã ${code}! Bấm Copy để gửi cho học viên.`, "success");
+      showToast(`Đã tạo mã ${code}! Hãy bấm Sao chép để gửi cho học viên.`, "success");
     }
 
     function copyGeneratedVipCode() {
       const text = document.getElementById("generatedCodeText")?.textContent || "";
-      const code = text.split(" ")[0];
+      const code = text.trim();
       if (!code) return;
       if (navigator.clipboard?.writeText) {
-        navigator.clipboard.writeText(code).then(() => showToast(`Copied ${code}`, "success")).catch(() => {});
+        navigator.clipboard.writeText(code).then(() => showToast(`Đã sao chép: ${code}`, "success")).catch(() => {});
       } else {
         const ta = document.createElement("textarea");
         ta.value = code;
         document.body.appendChild(ta);
         ta.select();
-        try { document.execCommand("copy"); showToast(`Copied ${code}`, "success"); } catch (_) {}
+        try { document.execCommand("copy"); showToast(`Đã sao chép: ${code}`, "success"); } catch (_) {}
         ta.remove();
       }
-    }
-
-    function renderIssuedCodes() {
-      const container = document.getElementById("issuedCodesList");
-      if (!container) return;
-      let list = [];
-      try { list = JSON.parse(localStorage.getItem(VIP_CODES_STORAGE_KEY) || "[]"); } catch (_) {}
-      if (!list.length) {
-        container.innerHTML = `<div class="text-slate-400 text-center py-3">No codes generated yet.</div>`;
-        return;
-      }
-      container.innerHTML = list.map(item => `
-        <div class="p-2 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
-          <div>
-            <span class="font-extrabold text-indigo-700">${escapeHtml(item.code)}</span>
-            <span class="text-slate-600 ml-1.5">${escapeHtml(item.studentName)}</span>
-          </div>
-          <span class="text-[11px] font-bold text-slate-500">${item.days}d • ${escapeHtml(item.createdAt)}</span>
-        </div>
-      `).join("");
-    }
-
-    function clearIssuedCodes() {
-      localStorage.removeItem(VIP_CODES_STORAGE_KEY);
-      renderIssuedCodes();
     }
 
     // =========================================================================
